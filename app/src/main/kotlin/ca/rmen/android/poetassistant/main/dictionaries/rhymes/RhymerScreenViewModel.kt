@@ -20,6 +20,7 @@
 package ca.rmen.android.poetassistant.main.dictionaries.rhymes
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.R
@@ -48,6 +49,8 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
 
+internal const val ARG_INITIAL_QUERY = "initialQuery"
+
 /**
  * ViewModel for the rhymer screen.
  *
@@ -60,6 +63,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class RhymerScreenViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     settingsRepository: SettingsRepository,
     private val favoritesRepository: FavoritesRepository,
     private val lookupRhymesUseCase: LookupRhymesUseCase,
@@ -68,7 +72,7 @@ class RhymerScreenViewModel @Inject constructor(
     private val getProcessTextMenuItemsUseCase: GetProcessTextMenuItemsUseCase,
 ) : ViewModel() {
 
-    private val query = MutableStateFlow("")
+    private val query = MutableStateFlow(savedStateHandle.get<String>(ARG_INITIAL_QUERY).orEmpty())
     private val synonymFilter = MutableStateFlow<String?>(null)
 
     private val lookupSettings: Flow<LookupRhymesUseCase.RhymerLookupSettings> =
@@ -149,20 +153,6 @@ class RhymerScreenViewModel @Inject constructor(
     fun onWordSearched(query: String) {
         synonymFilter.value = null
         this.query.value = query
-    }
-
-    /**
-     * Applies the initial query (deep link).
-     *
-     * Idempotent: does nothing when a query was already applied. The
-     * fragment re-applies the initial query on every view creation, so
-     * this must neither reset a later search nor clear an active filter
-     * on a configuration change.
-     *
-     * @param query The initial query.
-     */
-    fun onInitialQuerySearched(query: String) {
-        if (this.query.value.isBlank()) this.query.value = query
     }
 
     /**

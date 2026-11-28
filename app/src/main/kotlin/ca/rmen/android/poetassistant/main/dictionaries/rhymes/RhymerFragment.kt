@@ -48,7 +48,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class RhymerFragment : Fragment(), TabMenuActions {
 
     companion object {
-        private const val ARG_INITIAL_QUERY = "initialQuery"
         fun create(initialQuery: String?): RhymerFragment = RhymerFragment().apply {
             arguments = Bundle(1).apply {
                 putString(ARG_INITIAL_QUERY, initialQuery)
@@ -112,13 +111,6 @@ class RhymerFragment : Fragment(), TabMenuActions {
                                 .nestedScroll(rememberNestedScrollInteropConnection())
                         )
                     }
-                }
-            }
-
-            // Set the initial query if one was provided
-            if (requireArguments().containsKey(ARG_INITIAL_QUERY)) {
-                requireArguments().getString(ARG_INITIAL_QUERY)?.let {
-                    viewModel.onInitialQuerySearched(it)
                 }
             }
         }
