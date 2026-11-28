@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import ca.rmen.android.poetassistant.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
@@ -82,6 +82,8 @@ class RhymerFragment : Fragment(), TabMenuActions {
         isVisibleFlow.value = false
     }
 
+    private val queryShim = MutableStateFlow<String?>(null)
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -95,6 +97,7 @@ class RhymerFragment : Fragment(), TabMenuActions {
             )
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
+                val query by queryShim.collectAsStateWithLifecycle()
                 // Large screens show alternating row colors in result lists.
                 val isLargeScreen =
                     calculateWindowSizeClass(requireActivity()).widthSizeClass != WindowWidthSizeClass.Compact
@@ -102,6 +105,10 @@ class RhymerFragment : Fragment(), TabMenuActions {
                     if (isVisible) {
                         RhymerScreen(
                             viewModel = viewModel,
+                            query = query,
+                            onQueryConsumed = { word ->
+                                queryShim.compareAndSet(word, null)
+                            },
                             shareUseCase = shareUseCase,
                             openExternalAppUseCase = openExternalAppUseCase,
                             openExternalSearchUseCase = openExternalSearchUseCase,
@@ -133,6 +140,6 @@ class RhymerFragment : Fragment(), TabMenuActions {
     }
 
     fun query(word: String) {
-        viewModel.onWordSearched(word)
+        queryShim.value = word
     }
 }
