@@ -37,16 +37,12 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
-import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
-import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
-import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RhymerScreen
 import ca.rmen.android.poetassistant.theme.AppTheme
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class RhymerFragment : Fragment(), TabMenuActions {
@@ -59,15 +55,6 @@ class RhymerFragment : Fragment(), TabMenuActions {
             }
         }
     }
-
-    @Inject
-    lateinit var shareUseCase: ShareUseCase
-
-    @Inject
-    lateinit var openExternalAppUseCase: OpenExternalAppUseCase
-
-    @Inject
-    lateinit var openExternalSearchUseCase: OpenExternalSearchUseCase
 
     private val viewModel: RhymerScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
@@ -109,9 +96,6 @@ class RhymerFragment : Fragment(), TabMenuActions {
                             onQueryConsumed = { word ->
                                 queryShim.compareAndSet(word, null)
                             },
-                            shareUseCase = shareUseCase,
-                            openExternalAppUseCase = openExternalAppUseCase,
-                            openExternalSearchUseCase = openExternalSearchUseCase,
                             onSearchInTab = (requireActivity() as OnWordClickListener)::onWordClick,
                             onSnackbarText = {
                                 Snackbar.make(requireView(), it, Snackbar.LENGTH_LONG).show()
