@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
@@ -50,7 +51,6 @@ import kotlin.time.Duration.Companion.milliseconds
  * Observes the ViewModel state, handles sharing, the snackbar interop,
  * clipboard copies, and the filter dialog.
  *
- * @param viewModel The RhymerScreenViewModel.
  * @param query The word to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.
  * @param shareRequested True when a share was requested from outside the screen.
@@ -63,7 +63,6 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 @Composable
 fun RhymerScreen(
-    viewModel: RhymerScreenViewModel,
     query: String?,
     onQueryConsumed: (String) -> Unit,
     shareRequested: Boolean,
@@ -73,6 +72,7 @@ fun RhymerScreen(
     isLargeScreen: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val viewModel: RhymerScreenViewModel = hiltViewModel()
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()

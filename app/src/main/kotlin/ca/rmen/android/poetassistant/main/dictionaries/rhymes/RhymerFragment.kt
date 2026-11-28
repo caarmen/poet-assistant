@@ -34,7 +34,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
 import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
@@ -55,7 +54,6 @@ class RhymerFragment : Fragment(), TabMenuActions {
         }
     }
 
-    private val viewModel: RhymerScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
 
     override fun onResume() {
@@ -92,7 +90,6 @@ class RhymerFragment : Fragment(), TabMenuActions {
                 AppTheme {
                     if (isVisible) {
                         RhymerScreen(
-                            viewModel = viewModel,
                             query = query,
                             onQueryConsumed = { word ->
                                 queryShim.compareAndSet(word, null)
