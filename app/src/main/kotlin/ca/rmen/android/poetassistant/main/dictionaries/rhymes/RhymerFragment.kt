@@ -70,6 +70,7 @@ class RhymerFragment : Fragment(), TabMenuActions {
     }
 
     private val queryShim = MutableStateFlow<String?>(null)
+    private val shareRequestedShim = MutableStateFlow(false)
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreateView(
@@ -85,6 +86,7 @@ class RhymerFragment : Fragment(), TabMenuActions {
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
                 val query by queryShim.collectAsStateWithLifecycle()
+                val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 // Large screens show alternating row colors in result lists.
                 val isLargeScreen =
                     calculateWindowSizeClass(requireActivity()).widthSizeClass != WindowWidthSizeClass.Compact
@@ -95,6 +97,10 @@ class RhymerFragment : Fragment(), TabMenuActions {
                             query = query,
                             onQueryConsumed = { word ->
                                 queryShim.compareAndSet(word, null)
+                            },
+                            shareRequested = shareRequested,
+                            onShareConsumed = {
+                                shareRequestedShim.compareAndSet(true, false)
                             },
                             onSearchInTab = (requireActivity() as OnWordClickListener)::onWordClick,
                             onSnackbarText = {
@@ -120,7 +126,7 @@ class RhymerFragment : Fragment(), TabMenuActions {
     }
 
     override fun onShare() {
-        viewModel.onShare()
+        shareRequestedShim.value = true
     }
 
     fun query(word: String) {
