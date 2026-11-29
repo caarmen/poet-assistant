@@ -19,6 +19,7 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.dictionary
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.main.common.models.Share
@@ -38,6 +39,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+internal const val ARG_INITIAL_QUERY = "initialQuery"
+
 /**
  * ViewModel for the Dictionary screen.
  * Manages UI state and handles user actions.
@@ -49,13 +52,14 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class DictionaryScreenViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val lookupDictionaryEntryUseCase: LookupDictionaryEntryUseCase,
     private val createDictionaryShareUseCase: CreateDictionaryShareUseCase,
     private val speakTextUseCase: SpeakTextUseCase,
     private val favoritesRepository: FavoritesRepository,
 ) : ViewModel() {
 
-    private val query = MutableStateFlow("")
+    private val query = MutableStateFlow(savedStateHandle.get<String>(ARG_INITIAL_QUERY).orEmpty())
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<DictionaryScreenState> = query.flatMapLatest { query ->
