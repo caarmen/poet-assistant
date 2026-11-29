@@ -207,7 +207,6 @@ class ReaderFragment : Fragment() {
     override fun onPause() {
         // Persist the poem on pause: a tab swipe pauses the reader
         // fragment.
-        viewModel.onPersistPoem()
         isVisibleFlow.value = false
         super.onPause()
     }

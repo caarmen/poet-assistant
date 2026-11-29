@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
@@ -75,6 +77,10 @@ fun ReaderScreen(
     val event by viewModel.event.collectAsStateWithLifecycle()
 
     val shareUseCase = remember { ShareUseCase() }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        viewModel.onPersistPoem()
+    }
 
     LaunchedEffect(event) {
         event?.let {
