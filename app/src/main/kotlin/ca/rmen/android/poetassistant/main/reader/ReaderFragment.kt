@@ -27,10 +27,12 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
@@ -38,28 +40,19 @@ import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.compat.HtmlCompat
 import ca.rmen.android.poetassistant.main.MenuHostProvider
-import ca.rmen.android.poetassistant.main.TabMenuActions
-import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.reader.data.Poem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
-import ca.rmen.android.poetassistant.main.reader.usecases.GetSaveAsFilenameUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -70,20 +63,16 @@ import javax.inject.Inject
  * needs a Context.
  */
 @AndroidEntryPoint
-class ReaderFragment : Fragment(), TabMenuActions {
-
-    @Inject
-    lateinit var shareUseCase: ShareUseCase
-
-    @Inject
-    lateinit var getSaveAsFilenameUseCase: GetSaveAsFilenameUseCase
+class ReaderFragment : Fragment() {
 
     @Inject
     lateinit var printPoemUseCase: PrintPoemUseCase
 
-    private val viewModel: ReaderScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
     private val isMenuVisible = MutableStateFlow(false)
+
+    private val menuShim = MutableStateFlow<List<ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem>>(emptyList())
+    private val menuActionsById = mutableMapOf<Int, () -> Unit>()
 
     // The host activity exposes an unattached toolbar as the MenuHost,
     // since there is no action bar anymore.
@@ -105,73 +94,50 @@ class ReaderFragment : Fragment(), TabMenuActions {
 
     private val menuProvider = object : MenuProvider {
         override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-            menuInflater.inflate(R.menu.menu_tts, menu)
             // Hide the main share action on the reader tab. The base menu
             // provider re-inflates menu_main (share visible) on every
             // invalidate while this provider is not registered.
             menu.findItem(R.id.action_share)?.isVisible = false
-            setMenuItemsEnabledState(menu)
+            menuActionsById.clear()
+            createMenuItems(menu, menuShim.value)
         }
 
         override fun onPrepareMenu(menu: Menu) {
             // In practice, onPrepareMenu isn't called.
-            setMenuItemsEnabledState(menu)
+            prepareMenuItems(menu, menuShim.value)
         }
-        private fun setMenuItemsEnabledState(menu: Menu) {
-            val hasSavedPoem = viewModel.state.value.poem is Poem.PersistedPoem
-            val hasPoemText = viewModel.state.value.textFieldValue.text.isNotEmpty()
-            menu.findItem(R.id.action_save)?.isEnabled = hasSavedPoem
-            listOf(
-                R.id.action_new,
-                R.id.action_save_as,
-                R.id.action_share,
-                R.id.action_share_poem_text,
-                R.id.action_share_poem_audio,
-                R.id.action_print,
-            ).forEach { menu.findItem(it)?.isEnabled = hasPoemText }
+        private fun createMenuItems(menu: Menu, items: List<ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem>) {
+            items.forEach {
+                if (it.children.isNotEmpty()) {
+                    val subMenu = menu.addSubMenu(it.titleResId)
+                    createMenuItems(subMenu, it.children)
+                } else {
+                    menu.add(Menu.NONE, it.id, Menu.NONE, it.titleResId).apply {
+                        isEnabled = it.enabled
+                    }
+                    menuActionsById[it.id] = it.onSelected
+                }
+            }
+        }
+        private fun prepareMenuItems(menu: Menu, items: List<ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem>) {
+            items.forEach {
+                if (it.children.isNotEmpty()) {
+                    prepareMenuItems(menu, it.children)
+                }
+                menu.findItem(it.id)?.isEnabled = it.enabled
+            }
         }
 
         override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-            when (menuItem.itemId) {
-                R.id.action_new -> {
-                    viewModel.onClearPoemRequestClicked()
-                    // Hack for https://github.com/caarmen/poet-assistant/issues/72
-                    // On some devices, showing the clear poem dialog auto-hides the app bar layout.
-                    // TODO(Step 3): replace with an onRequestAppBarExpand callback; MainScreen
-                    // will reset the TopAppBarScrollBehavior state to force the app bar expanded.
-                }
-                R.id.action_open -> openPoemLauncher.launch(arrayOf("text/plain"))
-                R.id.action_save -> viewModel.onSavePoem()
-                R.id.action_save_as -> saveAsPoemLauncher.launch(
-                    getSaveAsFilenameUseCase(viewModel.state.value.textFieldValue.text),
-                )
-                R.id.action_share, R.id.action_share_poem_text -> viewModel.onSharePoem()
-                R.id.action_share_poem_audio -> viewModel.onSharePoemAsAudio()
-                R.id.action_print -> {
-                    val activity = requireActivity()
-                    val poemText = viewModel.state.value.textFieldValue.text
-                    lifecycleScope.launch {
-                        printPoemUseCase(activity, poemText)
-                    }
-                }
-                // Items from other menus (e.g. menu_main) are not consumed here;
-                // returning false lets the MenuHost dispatch them to its own listener.
-                else -> return false
+            val action = menuActionsById[menuItem.itemId]
+            if (action != null) {
+                action()
+                return true
             }
-            return true
+            return false
         }
     }
 
-    // A canceled picker yields a null uri: do nothing.
-    private val openPoemLauncher =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            uri?.let(viewModel::onOpenPoem)
-        }
-
-    private val saveAsPoemLauncher =
-        registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-            uri?.let(viewModel::onSavePoemAs)
-        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -188,6 +154,11 @@ class ReaderFragment : Fragment(), TabMenuActions {
                     if (menuVisible) Lifecycle.State.RESUMED else Lifecycle.State.CREATED,
                 )
                 (requireActivity() as? MenuHostProvider)?.menuHost?.invalidateMenu()
+            }
+        }
+        lifecycleScope.launch {
+            menuShim.collect {
+                menuHost?.invalidateMenu()
             }
         }
     }
@@ -210,7 +181,6 @@ class ReaderFragment : Fragment(), TabMenuActions {
     override fun onPause() {
         // Persist the poem on pause: a tab swipe pauses the reader
         // fragment.
-        viewModel.onPersistPoem()
         isVisibleFlow.value = false
         super.onPause()
     }
@@ -227,11 +197,19 @@ class ReaderFragment : Fragment(), TabMenuActions {
             )
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
+                var pendingOperation: Boolean by remember { mutableStateOf(false)}
                 AppTheme {
-                    if (isVisible) {
+                    if (isVisible || pendingOperation) {
                         ReaderScreen(
-                            viewModel = viewModel,
-                            onEvent = ::onEvent,
+                            printPoemUseCase = printPoemUseCase,
+                            onMenuChanged = { menu ->
+                                menuShim.value = menu
+                            },
+                            onPendingOperation = { pending ->
+                                pendingOperation = pending
+                            },
+                            onSnackbarText = ::onSnackbarText,
+                            onTtsError = ::onTtsError,
                             onImeClosed = {
                                 // TODO(Step 3): replace with an onRequestAppBarExpand callback;
                                 // MainScreen will reset the TopAppBarScrollBehavior state to
@@ -248,56 +226,20 @@ class ReaderFragment : Fragment(), TabMenuActions {
         return view
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        val owner = viewLifecycleOwner
-        owner.lifecycleScope.launch {
-            owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // Invalidate the options menu only when the menu
-                // enablement inputs change, not on every keystroke.
-                launch {
-                    viewModel.state
-                        .map { Pair(it.poem is Poem.PersistedPoem, it.textFieldValue.text.isNotEmpty()) }
-                        .distinctUntilChanged()
-                        .collect { menuHost?.invalidateMenu() }
-                }
-                // The fragment is the single collector of the share
-                // flow: it owns the Context for the chooser.
-                launch {
-                    viewModel.share.collect { share ->
-                        share?.let {
-                            shareUseCase(it, requireContext())
-                            viewModel.onShareSent()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    override fun onShare() {
-        viewModel.onSharePoem()
-    }
-
-    private fun onEvent(event: ReaderScreenViewModel.ReaderEvent) {
+    private fun onSnackbarText(text: String) {
         val root = view ?: return
-        val message: CharSequence = when (event) {
-            is ReaderScreenViewModel.ReaderEvent.TtsError -> HtmlCompat.fromHtml(getString(R.string.tts_error))
-            is ReaderScreenViewModel.ReaderEvent.PoemOpened -> getString(R.string.file_opened, event.fileName ?: "")
-            is ReaderScreenViewModel.ReaderEvent.PoemSaved -> getString(R.string.file_saved, event.fileName ?: "")
-            is ReaderScreenViewModel.ReaderEvent.PoemOpenError -> getString(R.string.file_opened_error)
-            is ReaderScreenViewModel.ReaderEvent.PoemSaveError -> getString(R.string.file_saved_error)
-            is ReaderScreenViewModel.ReaderEvent.PoemSharedAsAudio -> getString(R.string.share_poem_audio_snackbar)
-        }
-        val snackbar = Snackbar.make(root, message, Snackbar.LENGTH_LONG)
-        if (event is ReaderScreenViewModel.ReaderEvent.TtsError) {
-            val intent = Intent("com.android.settings.TTS_SETTINGS")
-            if (intent.resolveActivity(root.context.packageManager) != null) {
-                snackbar.setAction(R.string.tts_error_open_system_settings) { startActivity(intent) }
-            } else {
-                snackbar.setAction(R.string.tts_error_open_app_settings) {
-                    startActivity(Intent(requireContext(), SettingsActivity::class.java))
-                }
+        Snackbar.make(root, text, Snackbar.LENGTH_LONG).show()
+    }
+
+    private fun onTtsError(text: String) {
+        val root = view ?: return
+        val snackbar = Snackbar.make(root, text, Snackbar.LENGTH_LONG)
+        val intent = Intent("com.android.settings.TTS_SETTINGS")
+        if (intent.resolveActivity(root.context.packageManager) != null) {
+            snackbar.setAction(R.string.tts_error_open_system_settings) { startActivity(intent) }
+        } else {
+            snackbar.setAction(R.string.tts_error_open_app_settings) {
+                startActivity(Intent(requireContext(), SettingsActivity::class.java))
             }
         }
         snackbar.show()

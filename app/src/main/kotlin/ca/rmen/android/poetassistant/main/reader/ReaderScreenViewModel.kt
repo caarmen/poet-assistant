@@ -30,6 +30,7 @@ import ca.rmen.android.poetassistant.main.reader.data.Poem
 import ca.rmen.android.poetassistant.main.reader.data.PoemFileRepository
 import ca.rmen.android.poetassistant.main.reader.data.PoemRepository
 import ca.rmen.android.poetassistant.main.reader.usecases.CreatePoemShareUseCase
+import ca.rmen.android.poetassistant.main.reader.usecases.GetSaveAsFilenameUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.GetWordCountUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.SpeakPoemToFileUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.ToggleReaderSpeechUseCase
@@ -69,6 +70,7 @@ class ReaderScreenViewModel @Inject constructor(
     private val speakPoemToFileUseCase: SpeakPoemToFileUseCase,
     private val getWordCountUseCase: GetWordCountUseCase,
     private val createPoemShareUseCase: CreatePoemShareUseCase,
+    private val getSaveAsFilenameUseCase: GetSaveAsFilenameUseCase,
 ) : ViewModel() {
 
     /**
@@ -85,7 +87,6 @@ class ReaderScreenViewModel @Inject constructor(
     }
 
     private val textFieldValue = MutableStateFlow(TextFieldValue(initialText()))
-    private val dialogState = MutableStateFlow<DialogState?>(null)
 
     /**
      * The last word count. Fed eagerly by a VM-scoped debounced
@@ -110,14 +111,12 @@ class ReaderScreenViewModel @Inject constructor(
      */
     val state: StateFlow<ReaderScreenState> = combine(
         textFieldValue,
-        dialogState,
         getTtsStateUseCase(),
         wordCount,
         poemRepository.poem,
-    ) { textFieldValue, dialogState, ttsState, wordCount, poem ->
+    ) { textFieldValue, ttsState, wordCount, poem ->
         ReaderScreenState(
             textFieldValue = textFieldValue,
-            dialogState = dialogState,
             playButtonState = toPlayButtonState(ttsState, textFieldValue.text),
             wordCount = wordCount,
             poem = poem,
@@ -170,24 +169,11 @@ class ReaderScreenViewModel @Inject constructor(
     }
 
     /**
-     * The user requested to clear the poem.
-     * We must ask for confirmation before actually clearing it.
-     */
-    fun onClearPoemRequestClicked() {
-        dialogState.value = DialogState.CLEAR_POEM
-    }
-
-    fun onClearPoemRequestDismissed() {
-        dialogState.value = null
-    }
-
-    /**
      * Clears the poem.
      */
     fun onClearPoemConfirmClicked() {
         poemRepository.clear()
         textFieldValue.value = TextFieldValue("")
-        dialogState.value = null
     }
 
     /**
@@ -221,6 +207,9 @@ class ReaderScreenViewModel @Inject constructor(
             onPoemSaved(savedPoem)
         }
     }
+
+
+    fun getSaveAsFilename() = getSaveAsFilenameUseCase(state.value.textFieldValue.text)
 
     /**
      * Saves the poem to its file. Silently no-ops when the poem is not
@@ -297,7 +286,6 @@ class ReaderScreenViewModel @Inject constructor(
      */
     private fun initialState() = ReaderScreenState(
         textFieldValue = textFieldValue.value,
-        dialogState = null,
         playButtonState = toPlayButtonState(getTtsStateUseCase.current, textFieldValue.value.text),
         wordCount = wordCount.value,
         poem = poemRepository.poem.value,

@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
@@ -50,10 +51,10 @@ import kotlin.time.Duration.Companion.milliseconds
  * Observes the ViewModel state, handles sharing, the snackbar interop,
  * clipboard copies, and the filter dialog.
  *
- * @param viewModel The ThesaurusScreenViewModel.
- * @param shareUseCase Use case for sharing content.
- * @param openExternalAppUseCase Use case for opening external apps.
- * @param openExternalSearchUseCase Use case for opening a web search.
+ * @param query The word to search, or null if no search was requested.
+ * @param onQueryConsumed Callback to indicate that the query was consumed.
+ * @param shareRequested True when a share was requested from outside the screen.
+ * @param onShareConsumed Callback to indicate that the share request was consumed.
  * @param isLargeScreen Whether the screen is large (e.g. tablet), for
  * the alternating row colors in the result list.
  * @param onSearchInTab Callback to request searching a word in another tab.
@@ -62,15 +63,16 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 @Composable
 fun ThesaurusScreen(
-    viewModel: ThesaurusScreenViewModel,
-    shareUseCase: ShareUseCase,
-    openExternalAppUseCase: OpenExternalAppUseCase,
-    openExternalSearchUseCase: OpenExternalSearchUseCase,
+    query: String?,
+    onQueryConsumed: (String) -> Unit,
+    shareRequested: Boolean,
+    onShareConsumed: () -> Unit,
     isLargeScreen: Boolean,
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val viewModel: ThesaurusScreenViewModel = hiltViewModel()
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
@@ -81,10 +83,28 @@ fun ThesaurusScreen(
     val snackbarText = snackbarTextResId?.let { stringResource(it) }
     var showRhymeFilterDialog by remember { mutableStateOf(false) }
 
+    val shareUseCase = remember { ShareUseCase() }
+    val openExternalAppUseCase = remember { OpenExternalAppUseCase() }
+    val openExternalSearchUseCase = remember { OpenExternalSearchUseCase() }
+
     LaunchedEffect(shareState) {
         shareState?.let { share ->
             shareUseCase(share, context)
             viewModel.onShareSent()
+        }
+    }
+
+    LaunchedEffect(query) {
+        query?.let {
+            viewModel.onWordSearched(it)
+            onQueryConsumed(it)
+        }
+    }
+
+    LaunchedEffect(shareRequested) {
+        if (shareRequested) {
+            viewModel.onShare()
+            onShareConsumed()
         }
     }
 

@@ -34,25 +34,19 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
-import ca.rmen.android.poetassistant.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
-import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
-import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
-import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RhymerScreen
 import ca.rmen.android.poetassistant.theme.AppTheme
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class RhymerFragment : Fragment(), TabMenuActions {
 
     companion object {
-        private const val ARG_INITIAL_QUERY = "initialQuery"
         fun create(initialQuery: String?): RhymerFragment = RhymerFragment().apply {
             arguments = Bundle(1).apply {
                 putString(ARG_INITIAL_QUERY, initialQuery)
@@ -60,16 +54,6 @@ class RhymerFragment : Fragment(), TabMenuActions {
         }
     }
 
-    @Inject
-    lateinit var shareUseCase: ShareUseCase
-
-    @Inject
-    lateinit var openExternalAppUseCase: OpenExternalAppUseCase
-
-    @Inject
-    lateinit var openExternalSearchUseCase: OpenExternalSearchUseCase
-
-    private val viewModel: RhymerScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
 
     override fun onResume() {
@@ -81,6 +65,9 @@ class RhymerFragment : Fragment(), TabMenuActions {
         super.onPause()
         isVisibleFlow.value = false
     }
+
+    private val queryShim = MutableStateFlow<String?>(null)
+    private val shareRequestedShim = MutableStateFlow(false)
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreateView(
@@ -95,16 +82,22 @@ class RhymerFragment : Fragment(), TabMenuActions {
             )
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
+                val query by queryShim.collectAsStateWithLifecycle()
+                val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 // Large screens show alternating row colors in result lists.
                 val isLargeScreen =
                     calculateWindowSizeClass(requireActivity()).widthSizeClass != WindowWidthSizeClass.Compact
                 AppTheme {
                     if (isVisible) {
                         RhymerScreen(
-                            viewModel = viewModel,
-                            shareUseCase = shareUseCase,
-                            openExternalAppUseCase = openExternalAppUseCase,
-                            openExternalSearchUseCase = openExternalSearchUseCase,
+                            query = query,
+                            onQueryConsumed = { word ->
+                                queryShim.compareAndSet(word, null)
+                            },
+                            shareRequested = shareRequested,
+                            onShareConsumed = {
+                                shareRequestedShim.compareAndSet(true, false)
+                            },
                             onSearchInTab = (requireActivity() as OnWordClickListener)::onWordClick,
                             onSnackbarText = {
                                 Snackbar.make(requireView(), it, Snackbar.LENGTH_LONG).show()
@@ -117,22 +110,15 @@ class RhymerFragment : Fragment(), TabMenuActions {
                     }
                 }
             }
-
-            // Set the initial query if one was provided
-            if (requireArguments().containsKey(ARG_INITIAL_QUERY)) {
-                requireArguments().getString(ARG_INITIAL_QUERY)?.let {
-                    viewModel.onInitialQuerySearched(it)
-                }
-            }
         }
         return view
     }
 
     override fun onShare() {
-        viewModel.onShare()
+        shareRequestedShim.value = true
     }
 
     fun query(word: String) {
-        viewModel.onWordSearched(word)
+        queryShim.value = word
     }
 }
