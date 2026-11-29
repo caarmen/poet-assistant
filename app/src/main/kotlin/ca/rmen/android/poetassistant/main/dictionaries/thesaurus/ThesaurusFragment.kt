@@ -59,6 +59,7 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
     private val viewModel: ThesaurusScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
     private val queryShim = MutableStateFlow<String?>(null)
+    private val shareRequestedShim = MutableStateFlow(false)
 
     override fun onResume() {
         super.onResume()
@@ -84,6 +85,7 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
                 val query by queryShim.collectAsStateWithLifecycle()
+                val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 // Large screens (tablets) show alternating row colors in
                 // the result list.
                 val isLargeScreen =
@@ -95,6 +97,10 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
                             query = query,
                             onQueryConsumed = { word ->
                                 queryShim.compareAndSet(word, null)
+                            },
+                            shareRequested = shareRequested,
+                            onShareConsumed = {
+                                shareRequestedShim.compareAndSet(true, false)
                             },
                             isLargeScreen = isLargeScreen,
                             onSearchInTab = (requireActivity() as OnWordClickListener)::onWordClick,
@@ -122,7 +128,7 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
     }
 
     override fun onShare() {
-        viewModel.onShare()
+        shareRequestedShim.value = true
     }
 
     fun query(word: String) {
