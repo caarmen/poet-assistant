@@ -51,6 +51,8 @@ import kotlin.time.Duration.Companion.milliseconds
  * clipboard copies, and the filter dialog.
  *
  * @param viewModel The ThesaurusScreenViewModel.
+ * @param query The word to search, or null if no search was requested.
+ * @param onQueryConsumed Callback to indicate that the query was consumed.
  * @param shareUseCase Use case for sharing content.
  * @param openExternalAppUseCase Use case for opening external apps.
  * @param openExternalSearchUseCase Use case for opening a web search.
@@ -63,6 +65,8 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun ThesaurusScreen(
     viewModel: ThesaurusScreenViewModel,
+    query: String?,
+    onQueryConsumed: (String) -> Unit,
     shareUseCase: ShareUseCase,
     openExternalAppUseCase: OpenExternalAppUseCase,
     openExternalSearchUseCase: OpenExternalSearchUseCase,
@@ -85,6 +89,13 @@ fun ThesaurusScreen(
         shareState?.let { share ->
             shareUseCase(share, context)
             viewModel.onShareSent()
+        }
+    }
+
+    LaunchedEffect(query) {
+        query?.let {
+            viewModel.onWordSearched(it)
+            onQueryConsumed(it)
         }
     }
 
