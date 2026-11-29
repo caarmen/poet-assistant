@@ -35,6 +35,7 @@ class DictionaryFragment : Fragment(), TabMenuActions {
     private val viewModel: DictionaryScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
     private val queryShim = MutableStateFlow<String?>(null)
+    private val shareRequestedShim = MutableStateFlow(false)
 
     override fun onResume() {
         super.onResume()
@@ -59,6 +60,7 @@ class DictionaryFragment : Fragment(), TabMenuActions {
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
                 val query by queryShim.collectAsStateWithLifecycle()
+                val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 AppTheme {
                     if (isVisible) {
                         DictionaryScreen(
@@ -66,6 +68,10 @@ class DictionaryFragment : Fragment(), TabMenuActions {
                             query = query,
                             onQueryConsumed = { word ->
                                 queryShim.compareAndSet(word, null)
+                            },
+                            shareRequested = shareRequested,
+                            onShareConsumed = {
+                                shareRequestedShim.compareAndSet(true, false)
                             },
                             modifier = Modifier
                                 .fillMaxSize()
@@ -86,7 +92,7 @@ class DictionaryFragment : Fragment(), TabMenuActions {
     }
 
     override fun onShare() {
-        viewModel.onShare()
+        shareRequestedShim.value = true
     }
 
     fun query(word: String) {

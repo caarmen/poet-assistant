@@ -37,6 +37,8 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScre
  * @param viewModel The DictionaryScreenViewModel.
  * @param query The word to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.
+ * @param shareRequested True when a share was requested from outside the screen.
+ * @param onShareConsumed Callback to indicate that the share request was consumed.
  * @param modifier The modifier for this composable.
  */
 @Composable
@@ -44,6 +46,8 @@ fun DictionaryScreen(
     viewModel: DictionaryScreenViewModel,
     query: String?,
     onQueryConsumed: (String) -> Unit,
+    shareRequested: Boolean,
+    onShareConsumed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -64,6 +68,13 @@ fun DictionaryScreen(
         query?.let {
             viewModel.onWordSearched(it)
             onQueryConsumed(it)
+        }
+    }
+
+    LaunchedEffect(shareRequested) {
+        if (shareRequested) {
+            viewModel.onShare()
+            onShareConsumed()
         }
     }
 
