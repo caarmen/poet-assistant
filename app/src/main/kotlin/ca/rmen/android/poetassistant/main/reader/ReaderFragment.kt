@@ -46,7 +46,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.compat.HtmlCompat
 import ca.rmen.android.poetassistant.main.MenuHostProvider
 import ca.rmen.android.poetassistant.main.reader.data.Poem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
@@ -232,7 +231,8 @@ class ReaderFragment : Fragment() {
                             onShareConsumed = {
                                 shareRequestedShim.compareAndSet(true, false)
                             },
-                            onEvent = ::onEvent,
+                            onSnackbarText = ::onSnackbarText,
+                            onTtsError = ::onTtsError,
                             onImeClosed = {
                                 // TODO(Step 3): replace with an onRequestAppBarExpand callback;
                                 // MainScreen will reset the TopAppBarScrollBehavior state to
@@ -266,25 +266,21 @@ class ReaderFragment : Fragment() {
         }
     }
 
-    private fun onEvent(event: ReaderScreenViewModel.ReaderEvent) {
+
+    private fun onSnackbarText(text: String) {
         val root = view ?: return
-        val message: CharSequence = when (event) {
-            is ReaderScreenViewModel.ReaderEvent.TtsError -> HtmlCompat.fromHtml(getString(R.string.tts_error))
-            is ReaderScreenViewModel.ReaderEvent.PoemOpened -> getString(R.string.file_opened, event.fileName ?: "")
-            is ReaderScreenViewModel.ReaderEvent.PoemSaved -> getString(R.string.file_saved, event.fileName ?: "")
-            is ReaderScreenViewModel.ReaderEvent.PoemOpenError -> getString(R.string.file_opened_error)
-            is ReaderScreenViewModel.ReaderEvent.PoemSaveError -> getString(R.string.file_saved_error)
-            is ReaderScreenViewModel.ReaderEvent.PoemSharedAsAudio -> getString(R.string.share_poem_audio_snackbar)
-        }
-        val snackbar = Snackbar.make(root, message, Snackbar.LENGTH_LONG)
-        if (event is ReaderScreenViewModel.ReaderEvent.TtsError) {
-            val intent = Intent("com.android.settings.TTS_SETTINGS")
-            if (intent.resolveActivity(root.context.packageManager) != null) {
-                snackbar.setAction(R.string.tts_error_open_system_settings) { startActivity(intent) }
-            } else {
-                snackbar.setAction(R.string.tts_error_open_app_settings) {
-                    startActivity(Intent(requireContext(), SettingsActivity::class.java))
-                }
+        Snackbar.make(root, text, Snackbar.LENGTH_LONG).show()
+    }
+
+    private fun onTtsError(text: String) {
+        val root = view ?: return
+        val snackbar = Snackbar.make(root, text, Snackbar.LENGTH_LONG)
+        val intent = Intent("com.android.settings.TTS_SETTINGS")
+        if (intent.resolveActivity(root.context.packageManager) != null) {
+            snackbar.setAction(R.string.tts_error_open_system_settings) { startActivity(intent) }
+        } else {
+            snackbar.setAction(R.string.tts_error_open_app_settings) {
+                startActivity(Intent(requireContext(), SettingsActivity::class.java))
             }
         }
         snackbar.show()
