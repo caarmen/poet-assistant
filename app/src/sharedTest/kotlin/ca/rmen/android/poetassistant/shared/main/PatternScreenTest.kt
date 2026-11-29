@@ -127,7 +127,8 @@ class PatternScreenTest {
                     query = null,
                     onQueryConsumed = {},
                     onSearchInTab = { _, _ -> },
-                    onShare = {},
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSnackbarText = { snackbarText = it },
                 )
             }
@@ -199,7 +200,8 @@ class PatternScreenTest {
                         selectedWord = word
                         selectedTab = tab
                     },
-                    onShare = {},
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSnackbarText = { },
                 )
             }
@@ -260,7 +262,8 @@ class PatternScreenTest {
                         selectedWord = word
                         selectedTab = tab
                     },
-                    onShare = {},
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSnackbarText = { },
                 )
             }
@@ -292,7 +295,8 @@ class PatternScreenTest {
                     query = null,
                     onQueryConsumed = {},
                     onSearchInTab = { _, _ -> },
-                    onShare = {},
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSnackbarText = { },
                 )
             }
@@ -322,7 +326,8 @@ class PatternScreenTest {
                     query = null,
                     onQueryConsumed = {},
                     onSearchInTab = { _, _ -> },
-                    onShare = {},
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSnackbarText = { },
                 )
             }
@@ -352,7 +357,8 @@ class PatternScreenTest {
                     query = null,
                     onQueryConsumed = {},
                     onSearchInTab = { _, _ -> },
-                    onShare = {},
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSnackbarText = { },
                 )
             }
@@ -391,7 +397,8 @@ class PatternScreenTest {
                     query = null,
                     onQueryConsumed = {},
                     onSearchInTab = { _, _ -> },
-                    onShare = {},
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSnackbarText = { },
                 )
             }

@@ -48,8 +48,9 @@ import kotlinx.coroutines.launch
  * @param viewModel The PatternScreenViewModel.
  * @param query The pattern to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.
+ * @param shareRequested True when a share was requested from outside the screen.
+ * @param onShareConsumed Callback to indicate that the share request was consumed.
  * @param onSearchInTab Callback when searching in another tab.
- * @param onShare Callback when a share action is triggered.
  * @param onSnackbarText Callback when a snackbar message should be shown.
  * @param modifier The modifier for this composable.
  */
@@ -58,8 +59,9 @@ fun PatternScreen(
     viewModel: PatternScreenViewModel,
     query: String?,
     onQueryConsumed: (String) -> Unit,
+    shareRequested: Boolean,
+    onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
-    onShare: () -> Unit,
     onSnackbarText: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -85,6 +87,13 @@ fun PatternScreen(
         query?.let {
             viewModel.onPatternSearched(it)
             onQueryConsumed(it)
+        }
+    }
+
+    LaunchedEffect(shareRequested) {
+        if (shareRequested) {
+            viewModel.onShare()
+            onShareConsumed()
         }
     }
 

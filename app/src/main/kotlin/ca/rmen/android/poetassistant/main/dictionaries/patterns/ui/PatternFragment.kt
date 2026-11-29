@@ -39,6 +39,7 @@ class PatternFragment : Fragment(), TabMenuActions {
     private val viewModel: PatternScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
     private val queryShim = MutableStateFlow<String?>(null)
+    private val shareRequestedShim = MutableStateFlow(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,6 +72,7 @@ class PatternFragment : Fragment(), TabMenuActions {
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
                 val query by queryShim.collectAsStateWithLifecycle()
+                val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 AppTheme {
                     if (isVisible) {
                         PatternScreen(
@@ -79,10 +81,11 @@ class PatternFragment : Fragment(), TabMenuActions {
                             onQueryConsumed = { word ->
                                 queryShim.compareAndSet(word, null)
                             },
-                            onSearchInTab = (requireActivity() as OnWordClickListener)::onWordClick,
-                            onShare = {
-                                viewModel.onShare()
+                            shareRequested = shareRequested,
+                            onShareConsumed = {
+                                shareRequestedShim.compareAndSet(true, false)
                             },
+                            onSearchInTab = (requireActivity() as OnWordClickListener)::onWordClick,
                             onSnackbarText = {
                                 Snackbar.make(requireView(), it, Snackbar.LENGTH_LONG).show()
                             },
@@ -98,7 +101,7 @@ class PatternFragment : Fragment(), TabMenuActions {
     }
 
     override fun onShare() {
-        viewModel.onShare()
+        shareRequestedShim.value = true
     }
 
     fun query(word: String) {
