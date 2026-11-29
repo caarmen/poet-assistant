@@ -23,4 +23,12 @@
      PagerAdapter.getFragment() builds its fragment tag from viewGroup.id. -->
 <resources>
     <item name="view_pager" type="id" />
+    <item name="action_file" type="id" />
+    <item name="action_new" type="id" />
+    <item name="action_open" type="id" />
+    <item name="action_save" type="id" />
+    <item name="action_save_as" type="id" />
+    <item name="action_print" type="id" />
+    <item name="action_share_poem_text" type="id" />
+    <item name="action_share_poem_audio" type="id" />
 </resources>

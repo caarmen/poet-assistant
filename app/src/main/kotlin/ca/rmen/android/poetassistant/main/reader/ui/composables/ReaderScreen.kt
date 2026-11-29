@@ -19,8 +19,10 @@
 
 package ca.rmen.android.poetassistant.main.reader.ui.composables
 
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.material3.AlertDialog
@@ -32,12 +34,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,24 +49,26 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.compat.HtmlCompat
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.reader.ReaderScreenViewModel
+import ca.rmen.android.poetassistant.main.reader.data.Poem
+import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
+import kotlinx.coroutines.launch
 
 const val READER_POEM_TEXT_FIELD_TAG = "Reader_Poem_Text_Field"
 const val READER_PLAY_BUTTON_TAG = "Reader_Play_Button"
 const val READER_CLEAR_CONFIRM_BUTTON_TAG = "Reader_Clear_Confirm_Button"
 
-enum class ActivityLauncherState {
-    IDLE,
-    REQUESTED,
-    LAUNCHED,
-}
+data class MenuItem(
+    val id: Int,
+    @StringRes val titleResId: Int,
+    val onSelected: () -> Unit={},
+    val enabled: Boolean=true,
+    val children: List<MenuItem> = emptyList(),
+)
 /**
  * Top-level composable for the reader screen.
  * Collects the ViewModel state and events, and observes the IME
  * insets.
  *
- * @param viewModel The ReaderScreenViewModel.
- * @param shareRequested True when a share was requested from outside the screen.
- * @param onShareConsumed Callback to indicate that the share request was consumed.
  * @param onSnackbarText Callback to request showing a snackbar message.
  * @param onTtsError Callback to request showing the TTS error snackbar,
  * which offers an action to open the system voice settings.
@@ -72,42 +78,36 @@ enum class ActivityLauncherState {
  */
 @Composable
 fun ReaderScreen(
-    viewModel: ReaderScreenViewModel,
-    shareRequested: Boolean,
-    onShareConsumed: () -> Unit,
-    shareAudioRequested: Boolean,
-    onShareAudioConsumed: () -> Unit,
-    saveRequested: Boolean,
-    onSaveConsumed: () -> Unit,
-    openPoemState: ActivityLauncherState,
-    onOpenPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
-    newPoemState: ActivityLauncherState,
-    onNewPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
-    saveAsPoemState: ActivityLauncherState,
-    onSaveAsPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
-    printRequested: Boolean,
-    onPrintConsumed: (String) -> Unit,
+    printPoemUseCase: PrintPoemUseCase,
+    onMenuChanged: (List<MenuItem>) -> Unit,
+    onPendingOperation: (Boolean) -> Unit,
     onSnackbarText: (String) -> Unit,
     onTtsError: (String) -> Unit,
     onImeClosed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val viewModel: ReaderScreenViewModel = hiltViewModel()
     val context = LocalContext.current
+    val localActivity = LocalActivity.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val shareState by viewModel.share.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsStateWithLifecycle()
+    val composableScope = rememberCoroutineScope()
 
     val shareUseCase = remember { ShareUseCase() }
 
+    var newPoemDialogState : Boolean by remember { mutableStateOf(false)}
+
     val openPoemLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            onOpenPoemStateChange(openPoemState, ActivityLauncherState.IDLE)
+            onPendingOperation(false)
             // A canceled picker yields a null uri: do nothing.
             uri?.let(viewModel::onOpenPoem)
         }
 
     val saveAsPoemLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+            onPendingOperation(false)
             uri?.let(viewModel::onSavePoemAs)
         }
 
@@ -144,51 +144,6 @@ fun ReaderScreen(
         }
     }
 
-    LaunchedEffect(shareRequested) {
-        if (shareRequested) {
-            viewModel.onSharePoem()
-            onShareConsumed()
-        }
-    }
-
-    LaunchedEffect(shareAudioRequested) {
-        if (shareAudioRequested) {
-            viewModel.onSharePoemAsAudio()
-            onShareAudioConsumed()
-        }
-    }
-
-    LaunchedEffect(saveRequested) {
-        if (saveRequested) {
-            viewModel.onSavePoem()
-            onSaveConsumed()
-        }
-    }
-
-    LaunchedEffect(openPoemState) {
-        if (openPoemState == ActivityLauncherState.REQUESTED) {
-            openPoemLauncher.launch(arrayOf("text/plain"))
-            onOpenPoemStateChange(openPoemState, ActivityLauncherState.LAUNCHED)
-        }
-    }
-
-    LaunchedEffect(saveAsPoemState) {
-        if (saveAsPoemState == ActivityLauncherState.REQUESTED) {
-            val filename = viewModel.getSaveAsFilename()
-            if (filename.isNullOrBlank()) {
-                onSaveAsPoemStateChange(saveAsPoemState, ActivityLauncherState.IDLE)
-            } else {
-                saveAsPoemLauncher.launch(filename)
-                onSaveAsPoemStateChange(saveAsPoemState, ActivityLauncherState.LAUNCHED)
-            }
-        }
-    }
-    LaunchedEffect(printRequested) {
-        if (printRequested) {
-            onPrintConsumed(viewModel.state.value.textFieldValue.text)
-        }
-    }
-
     // Expand the app bar when the keyboard closes.
     val density = LocalDensity.current
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
@@ -199,6 +154,46 @@ fun ReaderScreen(
     }
 
     var showWordCountHelpDialog by remember { mutableStateOf(false) }
+
+
+    val hasSavedPoem = state.poem is Poem.PersistedPoem
+    val hasPoemText = state.textFieldValue.text.isNotEmpty()
+    val menu: List<MenuItem> = listOf(
+        MenuItem(id=R.id.action_file, titleResId = R.string.file, children=listOf(
+            MenuItem(id = R.id.action_new, titleResId = R.string.file_new, onSelected = {
+                newPoemDialogState = true
+            }),
+            MenuItem(id = R.id.action_open, titleResId = R.string.file_open, onSelected = {
+                onPendingOperation(true)
+                openPoemLauncher.launch(arrayOf("text/plain"))
+            }),
+            MenuItem(id = R.id.action_save, titleResId = R.string.file_save, enabled=hasSavedPoem, onSelected = {
+                viewModel.onSavePoem()
+            }),
+            MenuItem(id = R.id.action_save_as, titleResId = R.string.file_save_as, enabled=hasPoemText, onSelected = {
+                val filename = viewModel.getSaveAsFilename()
+                if (!filename.isNullOrBlank()) {
+                    onPendingOperation(true)
+                    saveAsPoemLauncher.launch(filename)
+                }
+            }),
+            MenuItem(id = R.id.action_print, titleResId = R.string.file_print, enabled=hasPoemText, onSelected = {
+                localActivity?.let {
+                    composableScope.launch {
+                        printPoemUseCase(it, state.textFieldValue.text)
+                    }
+                }
+            }),
+        )),
+        MenuItem(id = R.id.action_share_poem_text, titleResId = R.string.share_poem_text, enabled=state.textFieldValue.text.isNotEmpty(), onSelected = {
+            viewModel.onSharePoem()
+        }),
+        MenuItem(id = R.id.action_share_poem_audio, titleResId = R.string.share_poem_audio, enabled=state.textFieldValue.text.isNotEmpty(), onSelected = {
+            viewModel.onSharePoemAsAudio()
+        }),
+    )
+
+    onMenuChanged(menu)
 
     ReaderScreenContent(
         state = state,
@@ -211,10 +206,7 @@ fun ReaderScreen(
     if (showWordCountHelpDialog) {
         ReaderWordCountHelpDialog(onDismiss = { showWordCountHelpDialog = false })
     }
-    if (newPoemState == ActivityLauncherState.REQUESTED || newPoemState == ActivityLauncherState.LAUNCHED) {
-        if (newPoemState == ActivityLauncherState.REQUESTED) {
-            onNewPoemStateChange(newPoemState, ActivityLauncherState.LAUNCHED)
-        }
+    if (newPoemDialogState) {
         AlertDialog(
             text = {
                 Text(
@@ -226,7 +218,7 @@ fun ReaderScreen(
                 TextButton(
                     onClick = {
                         viewModel.onClearPoemConfirmClicked()
-                        onNewPoemStateChange(newPoemState, ActivityLauncherState.IDLE)
+                        newPoemDialogState = false
                     },
                     modifier = Modifier.testTag(READER_CLEAR_CONFIRM_BUTTON_TAG)
                 ) {
@@ -236,14 +228,14 @@ fun ReaderScreen(
             dismissButton = {
                 TextButton(
                     onClick = {
-                        onNewPoemStateChange(newPoemState, ActivityLauncherState.IDLE)
+                        newPoemDialogState = false
                     }
                 ) {
                     Text(stringResource(android.R.string.cancel))
                 }
             },
             onDismissRequest = {
-                onNewPoemStateChange(newPoemState, ActivityLauncherState.IDLE)
+                newPoemDialogState = false
             },
         )
     }
