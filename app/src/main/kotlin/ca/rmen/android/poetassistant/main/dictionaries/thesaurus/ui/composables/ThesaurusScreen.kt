@@ -53,9 +53,6 @@ import kotlin.time.Duration.Companion.milliseconds
  * @param viewModel The ThesaurusScreenViewModel.
  * @param query The word to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.
- * @param shareUseCase Use case for sharing content.
- * @param openExternalAppUseCase Use case for opening external apps.
- * @param openExternalSearchUseCase Use case for opening a web search.
  * @param isLargeScreen Whether the screen is large (e.g. tablet), for
  * the alternating row colors in the result list.
  * @param onSearchInTab Callback to request searching a word in another tab.
@@ -67,9 +64,6 @@ fun ThesaurusScreen(
     viewModel: ThesaurusScreenViewModel,
     query: String?,
     onQueryConsumed: (String) -> Unit,
-    shareUseCase: ShareUseCase,
-    openExternalAppUseCase: OpenExternalAppUseCase,
-    openExternalSearchUseCase: OpenExternalSearchUseCase,
     isLargeScreen: Boolean,
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: (String) -> Unit,
@@ -84,6 +78,10 @@ fun ThesaurusScreen(
     val snackbarTextResId by viewModel.snackbarTextResId.collectAsStateWithLifecycle()
     val snackbarText = snackbarTextResId?.let { stringResource(it) }
     var showRhymeFilterDialog by remember { mutableStateOf(false) }
+
+    val shareUseCase = remember { ShareUseCase() }
+    val openExternalAppUseCase = remember { OpenExternalAppUseCase() }
+    val openExternalSearchUseCase = remember { OpenExternalSearchUseCase() }
 
     LaunchedEffect(shareState) {
         shareState?.let { share ->
