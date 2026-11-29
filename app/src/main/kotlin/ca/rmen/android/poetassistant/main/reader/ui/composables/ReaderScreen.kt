@@ -78,6 +78,8 @@ fun ReaderScreen(
     onShareConsumed: () -> Unit,
     openPoemState: ActivityLauncherState,
     onOpenPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
+    saveAsPoemState: ActivityLauncherState,
+    onSaveAsPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
     onSnackbarText: (String) -> Unit,
     onTtsError: (String) -> Unit,
     onImeClosed: () -> Unit,
@@ -95,6 +97,11 @@ fun ReaderScreen(
             onOpenPoemStateChange(openPoemState, ActivityLauncherState.IDLE)
             // A canceled picker yields a null uri: do nothing.
             uri?.let(viewModel::onOpenPoem)
+        }
+
+    val saveAsPoemLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+            uri?.let(viewModel::onSavePoemAs)
         }
 
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
@@ -141,6 +148,18 @@ fun ReaderScreen(
         if (openPoemState == ActivityLauncherState.REQUESTED) {
             openPoemLauncher.launch(arrayOf("text/plain"))
             onOpenPoemStateChange(openPoemState, ActivityLauncherState.LAUNCHED)
+        }
+    }
+
+    LaunchedEffect(saveAsPoemState) {
+        if (saveAsPoemState == ActivityLauncherState.REQUESTED) {
+            val filename = viewModel.getSaveAsFilename()
+            if (filename.isNullOrBlank()) {
+                onSaveAsPoemStateChange(saveAsPoemState, ActivityLauncherState.IDLE)
+            } else {
+                saveAsPoemLauncher.launch(filename)
+                onSaveAsPoemStateChange(saveAsPoemState, ActivityLauncherState.LAUNCHED)
+            }
         }
     }
 

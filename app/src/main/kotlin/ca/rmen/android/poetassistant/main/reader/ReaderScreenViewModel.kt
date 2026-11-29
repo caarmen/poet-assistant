@@ -30,6 +30,7 @@ import ca.rmen.android.poetassistant.main.reader.data.Poem
 import ca.rmen.android.poetassistant.main.reader.data.PoemFileRepository
 import ca.rmen.android.poetassistant.main.reader.data.PoemRepository
 import ca.rmen.android.poetassistant.main.reader.usecases.CreatePoemShareUseCase
+import ca.rmen.android.poetassistant.main.reader.usecases.GetSaveAsFilenameUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.GetWordCountUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.SpeakPoemToFileUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.ToggleReaderSpeechUseCase
@@ -69,6 +70,7 @@ class ReaderScreenViewModel @Inject constructor(
     private val speakPoemToFileUseCase: SpeakPoemToFileUseCase,
     private val getWordCountUseCase: GetWordCountUseCase,
     private val createPoemShareUseCase: CreatePoemShareUseCase,
+    private val getSaveAsFilenameUseCase: GetSaveAsFilenameUseCase,
 ) : ViewModel() {
 
     /**
@@ -221,6 +223,9 @@ class ReaderScreenViewModel @Inject constructor(
             onPoemSaved(savedPoem)
         }
     }
+
+
+    fun getSaveAsFilename() = getSaveAsFilenameUseCase(state.value.textFieldValue.text)
 
     /**
      * Saves the poem to its file. Silently no-ops when the poem is not
