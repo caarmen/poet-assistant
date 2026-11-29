@@ -50,14 +50,14 @@ const val CONFIRM_DELETE_DIALOG_CANCEL_BUTTON_TAG = "FavoritesScreen_ConfirmDele
 @Composable
 fun FavoritesScreen(
     viewModel: FavoritesScreenViewModel,
-    shareUseCase: ShareUseCase,
-    openExternalAppUseCase: OpenExternalAppUseCase,
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
+    val shareUseCase = remember { ShareUseCase() }
+    val openExternalAppUseCase = remember { OpenExternalAppUseCase() }
     val favorites by viewModel.favorites.collectAsStateWithLifecycle(emptyList())
     val layout by viewModel.layout.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
