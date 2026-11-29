@@ -76,6 +76,8 @@ fun ReaderScreen(
     viewModel: ReaderScreenViewModel,
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
+    shareAudioRequested: Boolean,
+    onShareAudioConsumed: () -> Unit,
     saveRequested: Boolean,
     onSaveConsumed: () -> Unit,
     openPoemState: ActivityLauncherState,
@@ -143,6 +145,13 @@ fun ReaderScreen(
         if (shareRequested) {
             viewModel.onSharePoem()
             onShareConsumed()
+        }
+    }
+
+    LaunchedEffect(shareAudioRequested) {
+        if (shareAudioRequested) {
+            viewModel.onSharePoemAsAudio()
+            onShareAudioConsumed()
         }
     }
 
