@@ -53,6 +53,8 @@ import kotlin.time.Duration.Companion.milliseconds
  * @param viewModel The ThesaurusScreenViewModel.
  * @param query The word to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.
+ * @param shareRequested True when a share was requested from outside the screen.
+ * @param onShareConsumed Callback to indicate that the share request was consumed.
  * @param isLargeScreen Whether the screen is large (e.g. tablet), for
  * the alternating row colors in the result list.
  * @param onSearchInTab Callback to request searching a word in another tab.
@@ -64,6 +66,8 @@ fun ThesaurusScreen(
     viewModel: ThesaurusScreenViewModel,
     query: String?,
     onQueryConsumed: (String) -> Unit,
+    shareRequested: Boolean,
+    onShareConsumed: () -> Unit,
     isLargeScreen: Boolean,
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: (String) -> Unit,
@@ -94,6 +98,13 @@ fun ThesaurusScreen(
         query?.let {
             viewModel.onWordSearched(it)
             onQueryConsumed(it)
+        }
+    }
+
+    LaunchedEffect(shareRequested) {
+        if (shareRequested) {
+            viewModel.onShare()
+            onShareConsumed()
         }
     }
 
