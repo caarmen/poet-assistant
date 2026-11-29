@@ -23,6 +23,7 @@ import android.content.ClipData
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
@@ -47,8 +48,6 @@ import kotlinx.coroutines.launch
  * @param viewModel The PatternScreenViewModel.
  * @param query The pattern to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.
- * @param shareUseCase Use case for sharing content.
- * @param openExternalAppUseCase Use case for opening external apps.
  * @param onSearchInTab Callback when searching in another tab.
  * @param onShare Callback when a share action is triggered.
  * @param onSnackbarText Callback when a snackbar message should be shown.
@@ -59,8 +58,6 @@ fun PatternScreen(
     viewModel: PatternScreenViewModel,
     query: String?,
     onQueryConsumed: (String) -> Unit,
-    shareUseCase: ShareUseCase,
-    openExternalAppUseCase: OpenExternalAppUseCase,
     onSearchInTab: (String, Tab) -> Unit,
     onShare: () -> Unit,
     onSnackbarText: (String) -> Unit,
@@ -69,6 +66,8 @@ fun PatternScreen(
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
+    val shareUseCase = remember { ShareUseCase() }
+    val openExternalAppUseCase = remember { OpenExternalAppUseCase() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val shareState by viewModel.share.collectAsStateWithLifecycle()
     val layout by viewModel.layout.collectAsStateWithLifecycle()

@@ -126,8 +126,6 @@ class PatternScreenTest {
                     viewModel = viewModel,
                     query = null,
                     onQueryConsumed = {},
-                    shareUseCase = shareUseCase,
-                    openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
                     onShare = {},
                     onSnackbarText = { snackbarText = it },
@@ -197,8 +195,6 @@ class PatternScreenTest {
                     viewModel = viewModel,
                     query = null,
                     onQueryConsumed = {},
-                    shareUseCase = shareUseCase,
-                    openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { word, tab ->
                         selectedWord = word
                         selectedTab = tab
@@ -260,8 +256,6 @@ class PatternScreenTest {
                     viewModel = viewModel,
                     query = null,
                     onQueryConsumed = {},
-                    shareUseCase = shareUseCase,
-                    openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { word, tab ->
                         selectedWord = word
                         selectedTab = tab
@@ -297,8 +291,6 @@ class PatternScreenTest {
                     viewModel = viewModel,
                     query = null,
                     onQueryConsumed = {},
-                    shareUseCase = shareUseCase,
-                    openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
                     onShare = {},
                     onSnackbarText = { },
@@ -329,8 +321,6 @@ class PatternScreenTest {
                     viewModel = viewModel,
                     query = null,
                     onQueryConsumed = {},
-                    shareUseCase = shareUseCase,
-                    openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
                     onShare = {},
                     onSnackbarText = { },
@@ -361,8 +351,6 @@ class PatternScreenTest {
                     viewModel = viewModel,
                     query = null,
                     onQueryConsumed = {},
-                    shareUseCase = shareUseCase,
-                    openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
                     onShare = {},
                     onSnackbarText = { },
@@ -402,8 +390,6 @@ class PatternScreenTest {
                     viewModel = viewModel,
                     query = null,
                     onQueryConsumed = {},
-                    shareUseCase = shareUseCase,
-                    openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
                     onShare = {},
                     onSnackbarText = { },
