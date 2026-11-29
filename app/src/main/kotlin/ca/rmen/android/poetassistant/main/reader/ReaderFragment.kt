@@ -27,7 +27,6 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -50,7 +49,6 @@ import ca.rmen.android.poetassistant.main.MenuHostProvider
 import ca.rmen.android.poetassistant.main.reader.data.Poem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ActivityLauncherState
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
-import ca.rmen.android.poetassistant.main.reader.usecases.GetSaveAsFilenameUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
@@ -72,9 +70,6 @@ import javax.inject.Inject
 class ReaderFragment : Fragment() {
 
     @Inject
-    lateinit var getSaveAsFilenameUseCase: GetSaveAsFilenameUseCase
-
-    @Inject
     lateinit var printPoemUseCase: PrintPoemUseCase
 
     private val viewModel: ReaderScreenViewModel by viewModels()
@@ -83,6 +78,7 @@ class ReaderFragment : Fragment() {
     private val shareRequestedShim = MutableStateFlow(false)
 
     private val openPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
+    private val saveAsPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
 
     // The host activity exposes an unattached toolbar as the MenuHost,
     // since there is no action bar anymore.
@@ -141,9 +137,7 @@ class ReaderFragment : Fragment() {
                 }
                 R.id.action_open -> openPoemStateShim.value = ActivityLauncherState.REQUESTED
                 R.id.action_save -> viewModel.onSavePoem()
-                R.id.action_save_as -> saveAsPoemLauncher.launch(
-                    getSaveAsFilenameUseCase(viewModel.state.value.textFieldValue.text),
-                )
+                R.id.action_save_as -> saveAsPoemStateShim.value = ActivityLauncherState.REQUESTED
                 R.id.action_share, R.id.action_share_poem_text -> shareRequestedShim.value = true
                 R.id.action_share_poem_audio -> viewModel.onSharePoemAsAudio()
                 R.id.action_print -> {
@@ -161,10 +155,6 @@ class ReaderFragment : Fragment() {
         }
     }
 
-    private val saveAsPoemLauncher =
-        registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-            uri?.let(viewModel::onSavePoemAs)
-        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -221,8 +211,9 @@ class ReaderFragment : Fragment() {
                 val isVisible by isVisibleFlow.collectAsState()
                 val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 val openPoemState by openPoemStateShim.collectAsStateWithLifecycle()
+                val saveAsPoemState by saveAsPoemStateShim.collectAsStateWithLifecycle()
                 AppTheme {
-                    if (isVisible || openPoemState == ActivityLauncherState.LAUNCHED) {
+                    if (isVisible || openPoemState == ActivityLauncherState.LAUNCHED || saveAsPoemState == ActivityLauncherState.LAUNCHED) {
                         ReaderScreen(
                             viewModel = viewModel,
                             shareRequested = shareRequested,
@@ -232,6 +223,10 @@ class ReaderFragment : Fragment() {
                             openPoemState = openPoemState,
                             onOpenPoemStateChange = { previous, current ->
                                 openPoemStateShim.compareAndSet(expect=previous, update=current)
+                            },
+                            saveAsPoemState = saveAsPoemState,
+                            onSaveAsPoemStateChange = { previous, current ->
+                                saveAsPoemStateShim.compareAndSet(expect=previous, update=current)
                             },
                             onSnackbarText = ::onSnackbarText,
                             onTtsError = ::onTtsError,
