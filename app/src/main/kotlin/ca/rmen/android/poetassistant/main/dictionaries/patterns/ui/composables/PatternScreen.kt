@@ -45,6 +45,8 @@ import kotlinx.coroutines.launch
  * Collects share flow and triggers share actions.
  *
  * @param viewModel The PatternScreenViewModel.
+ * @param query The pattern to search, or null if no search was requested.
+ * @param onQueryConsumed Callback to indicate that the query was consumed.
  * @param shareUseCase Use case for sharing content.
  * @param openExternalAppUseCase Use case for opening external apps.
  * @param onSearchInTab Callback when searching in another tab.
@@ -55,6 +57,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun PatternScreen(
     viewModel: PatternScreenViewModel,
+    query: String?,
+    onQueryConsumed: (String) -> Unit,
     shareUseCase: ShareUseCase,
     openExternalAppUseCase: OpenExternalAppUseCase,
     onSearchInTab: (String, Tab) -> Unit,
@@ -75,6 +79,13 @@ fun PatternScreen(
         shareState?.let { share ->
             shareUseCase(share, context)
             viewModel.onShareSent()
+        }
+    }
+
+    LaunchedEffect(query) {
+        query?.let {
+            viewModel.onPatternSearched(it)
+            onQueryConsumed(it)
         }
     }
 

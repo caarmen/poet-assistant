@@ -124,6 +124,8 @@ class PatternScreenTest {
             AppTheme {
                 PatternScreen(
                     viewModel = viewModel,
+                    query = null,
+                    onQueryConsumed = {},
                     shareUseCase = shareUseCase,
                     openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
@@ -193,6 +195,8 @@ class PatternScreenTest {
             AppTheme {
                 PatternScreen(
                     viewModel = viewModel,
+                    query = null,
+                    onQueryConsumed = {},
                     shareUseCase = shareUseCase,
                     openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { word, tab ->
@@ -254,6 +258,8 @@ class PatternScreenTest {
             AppTheme {
                 PatternScreen(
                     viewModel = viewModel,
+                    query = null,
+                    onQueryConsumed = {},
                     shareUseCase = shareUseCase,
                     openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { word, tab ->
@@ -289,6 +295,8 @@ class PatternScreenTest {
             AppTheme {
                 PatternScreen(
                     viewModel = viewModel,
+                    query = null,
+                    onQueryConsumed = {},
                     shareUseCase = shareUseCase,
                     openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
@@ -319,6 +327,8 @@ class PatternScreenTest {
             AppTheme {
                 PatternScreen(
                     viewModel = viewModel,
+                    query = null,
+                    onQueryConsumed = {},
                     shareUseCase = shareUseCase,
                     openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
@@ -349,6 +359,8 @@ class PatternScreenTest {
             AppTheme {
                 PatternScreen(
                     viewModel = viewModel,
+                    query = null,
+                    onQueryConsumed = {},
                     shareUseCase = shareUseCase,
                     openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
@@ -388,6 +400,8 @@ class PatternScreenTest {
             AppTheme {
                 PatternScreen(
                     viewModel = viewModel,
+                    query = null,
+                    onQueryConsumed = {},
                     shareUseCase = shareUseCase,
                     openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = { _, _ -> },
