@@ -48,6 +48,8 @@ import java.io.File
 
 object ActivityTestRules {
 
+    private val TAG = ActivityTestRules::class.java.name
+
     @EntryPoint
     @InstallIn(SingletonComponent::class)
     interface ActivityTestRulesEntryPoint {
@@ -82,7 +84,12 @@ object ActivityTestRules {
         for (idlingResource in idlingResourceList) {
             IdlingRegistry.getInstance().unregister(idlingResource)
         }
-        WotdPeriodicWork.cancel(targetContext)
+        try {
+            WotdPeriodicWork.cancel(targetContext)
+        } catch (e: IllegalStateException) {
+            // This sometimes happens on the first instrumentation test run in the suite
+            Log.v(TAG, "Failed to cancel work manager on activity finished")
+        }
         cleanup(targetContext)
         val tts = EntryPointAccessors.fromApplication(targetContext.applicationContext, ActivityTestRulesEntryPoint::class.java).tts()
         getInstrumentation().runOnMainSync { tts.shutdown() }
