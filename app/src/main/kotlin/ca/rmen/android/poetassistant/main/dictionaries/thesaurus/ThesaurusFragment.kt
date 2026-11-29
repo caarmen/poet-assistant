@@ -34,7 +34,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
 import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
@@ -55,7 +55,6 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
         }
     }
 
-    private val viewModel: ThesaurusScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
     private val queryShim = MutableStateFlow<String?>(null)
     private val shareRequestedShim = MutableStateFlow(false)
@@ -82,6 +81,7 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
             setContent {
+                val viewModel: ThesaurusScreenViewModel = hiltViewModel()
                 val isVisible by isVisibleFlow.collectAsState()
                 val query by queryShim.collectAsStateWithLifecycle()
                 val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
