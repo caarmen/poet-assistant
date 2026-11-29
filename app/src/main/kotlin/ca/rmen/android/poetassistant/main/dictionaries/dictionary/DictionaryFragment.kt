@@ -15,13 +15,10 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
-import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
-import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DictionaryScreen
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class DictionaryFragment : Fragment(), TabMenuActions {
@@ -34,12 +31,6 @@ class DictionaryFragment : Fragment(), TabMenuActions {
             }
         }
     }
-
-    @Inject
-    lateinit var shareUseCase: ShareUseCase
-
-    @Inject
-    lateinit var openExternalSearchUseCase: OpenExternalSearchUseCase
 
     private val viewModel: DictionaryScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
@@ -76,8 +67,6 @@ class DictionaryFragment : Fragment(), TabMenuActions {
                             onQueryConsumed = { word ->
                                 queryShim.compareAndSet(word, null)
                             },
-                            shareUseCase = shareUseCase,
-                            openExternalSearchUseCase = openExternalSearchUseCase,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .nestedScroll(rememberNestedScrollInteropConnection())
