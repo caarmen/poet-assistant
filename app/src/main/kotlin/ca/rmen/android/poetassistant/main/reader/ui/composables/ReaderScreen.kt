@@ -44,7 +44,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.compat.HtmlCompat
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.reader.DialogState
 import ca.rmen.android.poetassistant.main.reader.ReaderScreenViewModel
 
 const val READER_POEM_TEXT_FIELD_TAG = "Reader_Poem_Text_Field"
@@ -82,6 +81,8 @@ fun ReaderScreen(
     onSaveConsumed: () -> Unit,
     openPoemState: ActivityLauncherState,
     onOpenPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
+    newPoemState: ActivityLauncherState,
+    onNewPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
     saveAsPoemState: ActivityLauncherState,
     onSaveAsPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
     onSnackbarText: (String) -> Unit,
@@ -203,7 +204,10 @@ fun ReaderScreen(
     if (showWordCountHelpDialog) {
         ReaderWordCountHelpDialog(onDismiss = { showWordCountHelpDialog = false })
     }
-    if (state.dialogState == DialogState.CLEAR_POEM) {
+    if (newPoemState == ActivityLauncherState.REQUESTED || newPoemState == ActivityLauncherState.LAUNCHED) {
+        if (newPoemState == ActivityLauncherState.REQUESTED) {
+            onNewPoemStateChange(newPoemState, ActivityLauncherState.LAUNCHED)
+        }
         AlertDialog(
             text = {
                 Text(
@@ -213,7 +217,10 @@ fun ReaderScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = viewModel::onClearPoemConfirmClicked,
+                    onClick = {
+                        viewModel.onClearPoemConfirmClicked()
+                        onNewPoemStateChange(newPoemState, ActivityLauncherState.IDLE)
+                    },
                     modifier = Modifier.testTag(READER_CLEAR_CONFIRM_BUTTON_TAG)
                 ) {
                     Text(stringResource(R.string.action_clear))
@@ -221,13 +228,15 @@ fun ReaderScreen(
             },
             dismissButton = {
                 TextButton(
-                    onClick = viewModel::onClearPoemRequestDismissed,
+                    onClick = {
+                        onNewPoemStateChange(newPoemState, ActivityLauncherState.IDLE)
+                    }
                 ) {
                     Text(stringResource(android.R.string.cancel))
                 }
             },
             onDismissRequest = {
-                viewModel.onClearPoemRequestDismissed()
+                onNewPoemStateChange(newPoemState, ActivityLauncherState.IDLE)
             },
         )
     }
