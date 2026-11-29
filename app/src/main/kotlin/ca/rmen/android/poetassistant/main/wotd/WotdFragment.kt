@@ -31,7 +31,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
 import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
@@ -48,7 +48,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 @AndroidEntryPoint
 class WotdFragment : Fragment(), TabMenuActions {
 
-    private val viewModel: WotdScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
     private val shareRequestedShim = MutableStateFlow(false)
 
@@ -73,6 +72,7 @@ class WotdFragment : Fragment(), TabMenuActions {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
             setContent {
+                val viewModel: WotdScreenViewModel = hiltViewModel()
                 val isVisible by isVisibleFlow.collectAsState()
                 val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 AppTheme {
