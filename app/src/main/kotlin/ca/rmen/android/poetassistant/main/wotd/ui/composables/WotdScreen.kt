@@ -23,6 +23,7 @@ import android.content.ClipData
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
@@ -44,8 +45,6 @@ import kotlin.time.Duration.Companion.milliseconds
  * Collects share flow and triggers share actions.
  *
  * @param viewModel The WotdScreenViewModel.
- * @param shareUseCase Use case for sharing content.
- * @param openExternalAppUseCase Use case for opening external apps.
  * @param onSearchInTab Callback to request searching a word in another tab.
  * @param onSnackbarText Callback to request showing a snackbar message.
  * @param modifier The modifier for this composable.
@@ -53,8 +52,6 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun WotdScreen(
     viewModel: WotdScreenViewModel,
-    shareUseCase: ShareUseCase,
-    openExternalAppUseCase: OpenExternalAppUseCase,
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -62,6 +59,8 @@ fun WotdScreen(
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
+    val shareUseCase = remember { ShareUseCase() }
+    val openExternalAppUseCase = remember { OpenExternalAppUseCase() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val shareState by viewModel.share.collectAsStateWithLifecycle()
     val layout by viewModel.layout.collectAsStateWithLifecycle()
