@@ -42,13 +42,12 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.compat.HtmlCompat
 import ca.rmen.android.poetassistant.main.MenuHostProvider
-import ca.rmen.android.poetassistant.main.TabMenuActions
-import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.reader.data.Poem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
 import ca.rmen.android.poetassistant.main.reader.usecases.GetSaveAsFilenameUseCase
@@ -70,10 +69,7 @@ import javax.inject.Inject
  * needs a Context.
  */
 @AndroidEntryPoint
-class ReaderFragment : Fragment(), TabMenuActions {
-
-    @Inject
-    lateinit var shareUseCase: ShareUseCase
+class ReaderFragment : Fragment() {
 
     @Inject
     lateinit var getSaveAsFilenameUseCase: GetSaveAsFilenameUseCase
@@ -84,6 +80,7 @@ class ReaderFragment : Fragment(), TabMenuActions {
     private val viewModel: ReaderScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
     private val isMenuVisible = MutableStateFlow(false)
+    private val shareRequestedShim = MutableStateFlow(false)
 
     // The host activity exposes an unattached toolbar as the MenuHost,
     // since there is no action bar anymore.
@@ -145,7 +142,7 @@ class ReaderFragment : Fragment(), TabMenuActions {
                 R.id.action_save_as -> saveAsPoemLauncher.launch(
                     getSaveAsFilenameUseCase(viewModel.state.value.textFieldValue.text),
                 )
-                R.id.action_share, R.id.action_share_poem_text -> viewModel.onSharePoem()
+                R.id.action_share, R.id.action_share_poem_text -> shareRequestedShim.value = true
                 R.id.action_share_poem_audio -> viewModel.onSharePoemAsAudio()
                 R.id.action_print -> {
                     val activity = requireActivity()
@@ -227,10 +224,15 @@ class ReaderFragment : Fragment(), TabMenuActions {
             )
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
+                val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 AppTheme {
                     if (isVisible) {
                         ReaderScreen(
                             viewModel = viewModel,
+                            shareRequested = shareRequested,
+                            onShareConsumed = {
+                                shareRequestedShim.compareAndSet(true, false)
+                            },
                             onEvent = ::onEvent,
                             onImeClosed = {
                                 // TODO(Step 3): replace with an onRequestAppBarExpand callback;
@@ -261,22 +263,8 @@ class ReaderFragment : Fragment(), TabMenuActions {
                         .distinctUntilChanged()
                         .collect { menuHost?.invalidateMenu() }
                 }
-                // The fragment is the single collector of the share
-                // flow: it owns the Context for the chooser.
-                launch {
-                    viewModel.share.collect { share ->
-                        share?.let {
-                            shareUseCase(it, requireContext())
-                            viewModel.onShareSent()
-                        }
-                    }
-                }
             }
         }
-    }
-
-    override fun onShare() {
-        viewModel.onSharePoem()
     }
 
     private fun onEvent(event: ReaderScreenViewModel.ReaderEvent) {

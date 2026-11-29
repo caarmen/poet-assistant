@@ -32,11 +32,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.reader.DialogState
 import ca.rmen.android.poetassistant.main.reader.ReaderScreenViewModel
 
@@ -50,6 +52,8 @@ const val READER_CLEAR_CONFIRM_BUTTON_TAG = "Reader_Clear_Confirm_Button"
  * insets.
  *
  * @param viewModel The ReaderScreenViewModel.
+ * @param shareRequested True when a share was requested from outside the screen.
+ * @param onShareConsumed Callback to indicate that the share request was consumed.
  * @param onEvent Callback for one-time events (snackbars). The
  * fragment resolves the message and any action.
  * @param onImeClosed Called when the keyboard closes, to expand the
@@ -59,17 +63,37 @@ const val READER_CLEAR_CONFIRM_BUTTON_TAG = "Reader_Clear_Confirm_Button"
 @Composable
 fun ReaderScreen(
     viewModel: ReaderScreenViewModel,
+    shareRequested: Boolean,
+    onShareConsumed: () -> Unit,
     onEvent: (ReaderScreenViewModel.ReaderEvent) -> Unit,
     onImeClosed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val shareState by viewModel.share.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsStateWithLifecycle()
+
+    val shareUseCase = remember { ShareUseCase() }
 
     LaunchedEffect(event) {
         event?.let {
             onEvent(it)
             viewModel.onEventHandled()
+        }
+    }
+
+    LaunchedEffect(shareState) {
+        shareState?.let { share ->
+            shareUseCase(share, context)
+            viewModel.onShareSent()
+        }
+    }
+
+    LaunchedEffect(shareRequested) {
+        if (shareRequested) {
+            viewModel.onSharePoem()
+            onShareConsumed()
         }
     }
 
