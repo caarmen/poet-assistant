@@ -45,6 +45,8 @@ import kotlin.time.Duration.Companion.milliseconds
  * Collects share flow and triggers share actions.
  *
  * @param viewModel The WotdScreenViewModel.
+ * @param shareRequested True when a share was requested from outside the screen.
+ * @param onShareConsumed Callback to indicate that the share request was consumed.
  * @param onSearchInTab Callback to request searching a word in another tab.
  * @param onSnackbarText Callback to request showing a snackbar message.
  * @param modifier The modifier for this composable.
@@ -52,6 +54,8 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun WotdScreen(
     viewModel: WotdScreenViewModel,
+    shareRequested: Boolean,
+    onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -71,6 +75,13 @@ fun WotdScreen(
         shareState?.let { share ->
             shareUseCase(share, context)
             viewModel.onShareSent()
+        }
+    }
+
+    LaunchedEffect(shareRequested) {
+        if (shareRequested) {
+            viewModel.onShare()
+            onShareConsumed()
         }
     }
 
