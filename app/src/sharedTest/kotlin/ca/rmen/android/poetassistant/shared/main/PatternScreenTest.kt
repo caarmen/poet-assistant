@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import ca.rmen.android.poetassistant.R
@@ -97,6 +98,7 @@ class PatternScreenTest {
         hiltTestRule.inject()
         context = InstrumentationRegistry.getInstrumentation().targetContext
         viewModel = PatternScreenViewModel(
+            savedStateHandle = SavedStateHandle(),
             settingsRepository = settingsRepository,
             lookupPatternUseCase = lookupPatternUseCase,
             favoritesRepository = favoritesRepository,

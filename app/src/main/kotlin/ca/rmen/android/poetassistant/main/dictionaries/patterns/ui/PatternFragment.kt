@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
+import ca.rmen.android.poetassistant.main.dictionaries.patterns.ARG_INITIAL_QUERY
 import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PatternScreen
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternScreenViewModel
@@ -27,8 +28,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class PatternFragment : Fragment(), TabMenuActions {
 
     companion object {
-        private const val ARG_INITIAL_QUERY = "initialQuery"
-
         fun create(initialQuery: String?): PatternFragment = PatternFragment().apply {
             arguments = Bundle(1).apply {
                 putString(ARG_INITIAL_QUERY, initialQuery)
@@ -40,14 +39,6 @@ class PatternFragment : Fragment(), TabMenuActions {
     private val isVisibleFlow = MutableStateFlow(false)
     private val queryShim = MutableStateFlow<String?>(null)
     private val shareRequestedShim = MutableStateFlow(false)
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        // If we have an initial query, perform the search
-        arguments?.getString(ARG_INITIAL_QUERY)?.let { query ->
-            viewModel.onPatternSearched(query)
-        }
-    }
 
     override fun onResume() {
         super.onResume()
