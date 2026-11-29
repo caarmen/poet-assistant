@@ -76,6 +76,7 @@ class ReaderFragment : Fragment() {
     private val isVisibleFlow = MutableStateFlow(false)
     private val isMenuVisible = MutableStateFlow(false)
     private val shareRequestedShim = MutableStateFlow(false)
+    private val shareAudioRequestShim = MutableStateFlow(false)
 
     private val saveRequestedShim = MutableStateFlow(false)
     private val openPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
@@ -140,7 +141,7 @@ class ReaderFragment : Fragment() {
                 R.id.action_save -> saveRequestedShim.value = true
                 R.id.action_save_as -> saveAsPoemStateShim.value = ActivityLauncherState.REQUESTED
                 R.id.action_share, R.id.action_share_poem_text -> shareRequestedShim.value = true
-                R.id.action_share_poem_audio -> viewModel.onSharePoemAsAudio()
+                R.id.action_share_poem_audio -> shareAudioRequestShim.value = true
                 R.id.action_print -> {
                     val activity = requireActivity()
                     val poemText = viewModel.state.value.textFieldValue.text
@@ -211,6 +212,7 @@ class ReaderFragment : Fragment() {
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
                 val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
+                val shareAudioRequested by shareAudioRequestShim.collectAsStateWithLifecycle()
                 val saveRequested by saveRequestedShim.collectAsStateWithLifecycle()
                 val openPoemState by openPoemStateShim.collectAsStateWithLifecycle()
                 val saveAsPoemState by saveAsPoemStateShim.collectAsStateWithLifecycle()
@@ -221,6 +223,10 @@ class ReaderFragment : Fragment() {
                             shareRequested = shareRequested,
                             onShareConsumed = {
                                 shareRequestedShim.compareAndSet(true, false)
+                            },
+                            shareAudioRequested = shareAudioRequested,
+                            onShareAudioConsumed = {
+                                shareAudioRequestShim.compareAndSet(expect=true, update=false)
                             },
                             saveRequested = saveRequested,
                             onSaveConsumed = {
