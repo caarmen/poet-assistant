@@ -34,6 +34,8 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScre
  * Observes the ViewModel state and displays the appropriate UI.
  *
  * @param viewModel The DictionaryScreenViewModel.
+ * @param query The word to search, or null if no search was requested.
+ * @param onQueryConsumed Callback to indicate that the query was consumed.
  * @param shareUseCase Use case for sharing content.
  * @param openExternalSearchUseCase Use case for opening external search.
  * @param modifier The modifier for this composable.
@@ -41,6 +43,8 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScre
 @Composable
 fun DictionaryScreen(
     viewModel: DictionaryScreenViewModel,
+    query: String?,
+    onQueryConsumed: (String) -> Unit,
     shareUseCase: ShareUseCase,
     openExternalSearchUseCase: OpenExternalSearchUseCase,
     modifier: Modifier = Modifier,
@@ -54,6 +58,13 @@ fun DictionaryScreen(
         shareState?.let {
             shareUseCase(it, context)
             viewModel.onShareSent()
+        }
+    }
+
+    LaunchedEffect(query) {
+        query?.let {
+            viewModel.onWordSearched(it)
+            onQueryConsumed(it)
         }
     }
 
