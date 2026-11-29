@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import ca.rmen.android.poetassistant.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
@@ -71,6 +71,7 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
 
     private val viewModel: ThesaurusScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
+    private val queryShim = MutableStateFlow<String?>(null)
 
     override fun onResume() {
         super.onResume()
@@ -95,6 +96,7 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
             )
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
+                val query by queryShim.collectAsStateWithLifecycle()
                 // Large screens (tablets) show alternating row colors in
                 // the result list.
                 val isLargeScreen =
@@ -103,6 +105,10 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
                     if (isVisible) {
                         ThesaurusScreen(
                             viewModel = viewModel,
+                            query = query,
+                            onQueryConsumed = { word ->
+                                queryShim.compareAndSet(word, null)
+                            },
                             shareUseCase = shareUseCase,
                             openExternalAppUseCase = openExternalAppUseCase,
                             openExternalSearchUseCase = openExternalSearchUseCase,
@@ -136,6 +142,6 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
     }
 
     fun query(word: String) {
-        viewModel.onWordSearched(word)
+        queryShim.value = word
     }
 }
