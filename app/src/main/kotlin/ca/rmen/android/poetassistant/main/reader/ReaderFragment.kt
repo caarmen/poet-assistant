@@ -27,9 +27,11 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
@@ -79,6 +81,7 @@ class ReaderFragment : Fragment() {
     private val shareAudioRequestShim = MutableStateFlow(false)
 
     private val saveRequestedShim = MutableStateFlow(false)
+    private val printRequestedShim = MutableStateFlow(false)
     private val newPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
     private val openPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
     private val saveAsPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
@@ -143,13 +146,7 @@ class ReaderFragment : Fragment() {
                 R.id.action_save_as -> saveAsPoemStateShim.value = ActivityLauncherState.REQUESTED
                 R.id.action_share, R.id.action_share_poem_text -> shareRequestedShim.value = true
                 R.id.action_share_poem_audio -> shareAudioRequestShim.value = true
-                R.id.action_print -> {
-                    val activity = requireActivity()
-                    val poemText = viewModel.state.value.textFieldValue.text
-                    lifecycleScope.launch {
-                        printPoemUseCase(activity, poemText)
-                    }
-                }
+                R.id.action_print -> printRequestedShim.value = true
                 // Items from other menus (e.g. menu_main) are not consumed here;
                 // returning false lets the MenuHost dispatch them to its own listener.
                 else -> return false
@@ -211,6 +208,7 @@ class ReaderFragment : Fragment() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
             setContent {
+                val localActivity = LocalActivity.current
                 val isVisible by isVisibleFlow.collectAsState()
                 val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 val shareAudioRequested by shareAudioRequestShim.collectAsStateWithLifecycle()
@@ -218,6 +216,8 @@ class ReaderFragment : Fragment() {
                 val newPoemState by newPoemStateShim.collectAsStateWithLifecycle()
                 val openPoemState by openPoemStateShim.collectAsStateWithLifecycle()
                 val saveAsPoemState by saveAsPoemStateShim.collectAsStateWithLifecycle()
+                val printRequested by printRequestedShim.collectAsStateWithLifecycle()
+                val composableScope = rememberCoroutineScope()
                 AppTheme {
                     if (isVisible || openPoemState == ActivityLauncherState.LAUNCHED || saveAsPoemState == ActivityLauncherState.LAUNCHED) {
                         ReaderScreen(
@@ -245,6 +245,15 @@ class ReaderFragment : Fragment() {
                             saveAsPoemState = saveAsPoemState,
                             onSaveAsPoemStateChange = { previous, current ->
                                 saveAsPoemStateShim.compareAndSet(expect=previous, update=current)
+                            },
+                            printRequested = printRequested,
+                            onPrintConsumed = { poemText ->
+                                printRequestedShim.compareAndSet(expect=true, update=false)
+                                localActivity?.let {
+                                    composableScope.launch {
+                                        printPoemUseCase(it, poemText)
+                                    }
+                                }
                             },
                             onSnackbarText = ::onSnackbarText,
                             onTtsError = ::onTtsError,
