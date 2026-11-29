@@ -79,6 +79,7 @@ class ReaderFragment : Fragment() {
     private val shareAudioRequestShim = MutableStateFlow(false)
 
     private val saveRequestedShim = MutableStateFlow(false)
+    private val newPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
     private val openPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
     private val saveAsPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
 
@@ -131,7 +132,7 @@ class ReaderFragment : Fragment() {
         override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
             when (menuItem.itemId) {
                 R.id.action_new -> {
-                    viewModel.onClearPoemRequestClicked()
+                    newPoemStateShim.value = ActivityLauncherState.REQUESTED
                     // Hack for https://github.com/caarmen/poet-assistant/issues/72
                     // On some devices, showing the clear poem dialog auto-hides the app bar layout.
                     // TODO(Step 3): replace with an onRequestAppBarExpand callback; MainScreen
@@ -214,6 +215,7 @@ class ReaderFragment : Fragment() {
                 val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 val shareAudioRequested by shareAudioRequestShim.collectAsStateWithLifecycle()
                 val saveRequested by saveRequestedShim.collectAsStateWithLifecycle()
+                val newPoemState by newPoemStateShim.collectAsStateWithLifecycle()
                 val openPoemState by openPoemStateShim.collectAsStateWithLifecycle()
                 val saveAsPoemState by saveAsPoemStateShim.collectAsStateWithLifecycle()
                 AppTheme {
@@ -231,6 +233,10 @@ class ReaderFragment : Fragment() {
                             saveRequested = saveRequested,
                             onSaveConsumed = {
                                 saveRequestedShim.compareAndSet(expect=true, update=false)
+                            },
+                            newPoemState = newPoemState,
+                            onNewPoemStateChange = { previous, current ->
+                                newPoemStateShim.compareAndSet(expect=previous, update=current)
                             },
                             openPoemState = openPoemState,
                             onOpenPoemStateChange = { previous, current ->
