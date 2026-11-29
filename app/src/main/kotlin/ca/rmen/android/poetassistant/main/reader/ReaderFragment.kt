@@ -77,6 +77,7 @@ class ReaderFragment : Fragment() {
     private val isMenuVisible = MutableStateFlow(false)
     private val shareRequestedShim = MutableStateFlow(false)
 
+    private val saveRequestedShim = MutableStateFlow(false)
     private val openPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
     private val saveAsPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
 
@@ -136,7 +137,7 @@ class ReaderFragment : Fragment() {
                     // will reset the TopAppBarScrollBehavior state to force the app bar expanded.
                 }
                 R.id.action_open -> openPoemStateShim.value = ActivityLauncherState.REQUESTED
-                R.id.action_save -> viewModel.onSavePoem()
+                R.id.action_save -> saveRequestedShim.value = true
                 R.id.action_save_as -> saveAsPoemStateShim.value = ActivityLauncherState.REQUESTED
                 R.id.action_share, R.id.action_share_poem_text -> shareRequestedShim.value = true
                 R.id.action_share_poem_audio -> viewModel.onSharePoemAsAudio()
@@ -210,6 +211,7 @@ class ReaderFragment : Fragment() {
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
                 val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
+                val saveRequested by saveRequestedShim.collectAsStateWithLifecycle()
                 val openPoemState by openPoemStateShim.collectAsStateWithLifecycle()
                 val saveAsPoemState by saveAsPoemStateShim.collectAsStateWithLifecycle()
                 AppTheme {
@@ -219,6 +221,10 @@ class ReaderFragment : Fragment() {
                             shareRequested = shareRequested,
                             onShareConsumed = {
                                 shareRequestedShim.compareAndSet(true, false)
+                            },
+                            saveRequested = saveRequested,
+                            onSaveConsumed = {
+                                saveRequestedShim.compareAndSet(expect=true, update=false)
                             },
                             openPoemState = openPoemState,
                             onOpenPoemStateChange = { previous, current ->

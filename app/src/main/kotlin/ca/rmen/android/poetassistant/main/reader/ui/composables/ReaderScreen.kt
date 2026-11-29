@@ -76,6 +76,8 @@ fun ReaderScreen(
     viewModel: ReaderScreenViewModel,
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
+    saveRequested: Boolean,
+    onSaveConsumed: () -> Unit,
     openPoemState: ActivityLauncherState,
     onOpenPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
     saveAsPoemState: ActivityLauncherState,
@@ -141,6 +143,13 @@ fun ReaderScreen(
         if (shareRequested) {
             viewModel.onSharePoem()
             onShareConsumed()
+        }
+    }
+
+    LaunchedEffect(saveRequested) {
+        if (saveRequested) {
+            viewModel.onSavePoem()
+            onSaveConsumed()
         }
     }
 
