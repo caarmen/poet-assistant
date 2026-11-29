@@ -348,8 +348,6 @@ class WotdScreenTest {
             AppTheme {
                 WotdScreen(
                     viewModel = viewModel,
-                    shareUseCase = shareUseCase,
-                    openExternalAppUseCase = openExternalAppUseCase,
                     onSearchInTab = onSearchInTab,
                     onSnackbarText = onSnackbarText,
                 )

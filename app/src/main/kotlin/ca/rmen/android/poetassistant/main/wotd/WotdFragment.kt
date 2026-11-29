@@ -32,17 +32,13 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.TabMenuActions
-import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
-import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WotdScreen
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.MutableStateFlow
-import javax.inject.Inject
 
 /**
  * Fragment hosting the Compose WOTD history screen.
@@ -50,12 +46,6 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class WotdFragment : Fragment(), TabMenuActions {
-
-    @Inject
-    lateinit var shareUseCase: ShareUseCase
-
-    @Inject
-    lateinit var openExternalAppUseCase: OpenExternalAppUseCase
 
     private val viewModel: WotdScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
@@ -86,8 +76,6 @@ class WotdFragment : Fragment(), TabMenuActions {
                     if (isVisible) {
                         WotdScreen(
                             viewModel = viewModel,
-                            shareUseCase = shareUseCase,
-                            openExternalAppUseCase = openExternalAppUseCase,
                             onSearchInTab = (requireActivity() as OnWordClickListener)::onWordClick,
                             onSnackbarText = {
                                 Snackbar.make(requireView(), it, Snackbar.LENGTH_LONG).show()
