@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
@@ -34,7 +35,6 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScre
  * Top-level composable for the Dictionary screen.
  * Observes the ViewModel state and displays the appropriate UI.
  *
- * @param viewModel The DictionaryScreenViewModel.
  * @param query The word to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.
  * @param shareRequested True when a share was requested from outside the screen.
@@ -43,13 +43,13 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScre
  */
 @Composable
 fun DictionaryScreen(
-    viewModel: DictionaryScreenViewModel,
     query: String?,
     onQueryConsumed: (String) -> Unit,
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val viewModel: DictionaryScreenViewModel = hiltViewModel()
     val context = LocalContext.current
     val shareUseCase = remember { ShareUseCase() }
     val openExternalSearchUseCase = remember { OpenExternalSearchUseCase() }
