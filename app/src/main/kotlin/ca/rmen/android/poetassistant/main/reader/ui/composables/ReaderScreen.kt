@@ -85,6 +85,8 @@ fun ReaderScreen(
     onNewPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
     saveAsPoemState: ActivityLauncherState,
     onSaveAsPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
+    printRequested: Boolean,
+    onPrintConsumed: (String) -> Unit,
     onSnackbarText: (String) -> Unit,
     onTtsError: (String) -> Unit,
     onImeClosed: () -> Unit,
@@ -179,6 +181,11 @@ fun ReaderScreen(
                 saveAsPoemLauncher.launch(filename)
                 onSaveAsPoemStateChange(saveAsPoemState, ActivityLauncherState.LAUNCHED)
             }
+        }
+    }
+    LaunchedEffect(printRequested) {
+        if (printRequested) {
+            onPrintConsumed(viewModel.state.value.textFieldValue.text)
         }
     }
 
