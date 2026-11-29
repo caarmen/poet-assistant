@@ -91,14 +91,6 @@
                     android:scheme="poetassistant" />
             </intent-filter>
 
-            <!-- We will play plain text in the reader tab -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-
-                <data android:mimeType="text/plain" />
-            </intent-filter>
         </activity>
         <activity android:name=".main.dictionaries.search.RhymerRouterActivity"
             android:theme="@android:style/Theme.NoDisplay"

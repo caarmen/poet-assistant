@@ -347,7 +347,7 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         fileTree(mapOf(
             "dir" to layout.buildDirectory,
             "includes" to listOf("intermediates/classes/debug/transformDebugClassesWithAsm/dirs/ca/rmen/android/poetassistant/**/*.class"),
-            "excludes" to listOf("**/R.class", "**/R*.class", "**/Manifest.class", "**/Manifest*.class", "**/BuildConfig.class",
+            "excludes" to listOf("**/R.class", "**/Manifest.class", "**/Manifest*.class", "**/BuildConfig.class",
                 // Ignore compose previews.
                 "**/ca/rmen/android/poetassistant/**/previews/**/*.class",
                 "**/*_Impl*.class",

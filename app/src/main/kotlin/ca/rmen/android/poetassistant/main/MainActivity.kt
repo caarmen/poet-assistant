@@ -69,7 +69,6 @@ import ca.rmen.android.poetassistant.main.dictionaries.search.Search
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.SuggestionsRepository
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.SuggestionsViewModel
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
-import ca.rmen.android.poetassistant.main.reader.ReaderFragment
 import ca.rmen.android.poetassistant.main.ui.composables.MainScreen
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.settings.SettingsRepository
@@ -276,13 +275,6 @@ open class MainActivityImpl : AppCompatActivity(), MenuHostProvider, OnWordClick
             // We got here from a deep link
             Intent.ACTION_VIEW -> {
                 handleDeepLink(intent.data)
-            }
-            // Load some shared text into the reader tab
-            Intent.ACTION_SEND -> {
-                viewPager.setCurrentItem(mPagerAdapter.getPositionForTab(Tab.READER), false)
-                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
-                val readerFragment = mPagerAdapter.getFragment(viewPager, Tab.READER) as ReaderFragment
-                readerFragment.setPoem(sharedText)
             }
         }
     }
