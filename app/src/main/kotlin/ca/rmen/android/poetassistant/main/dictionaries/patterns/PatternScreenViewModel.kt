@@ -20,6 +20,7 @@
 package ca.rmen.android.poetassistant.main.dictionaries.patterns
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.R
@@ -44,6 +45,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+internal const val ARG_INITIAL_QUERY = "initialQuery"
+
 /**
  * ViewModel for the Pattern screen.
  * Manages UI state and handles actions for pattern search.
@@ -56,6 +59,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class PatternScreenViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     settingsRepository: SettingsRepository,
     private val lookupPatternUseCase: LookupPatternUseCase,
     private val createPatternShareUseCase: CreatePatternShareUseCase,
@@ -63,7 +67,7 @@ class PatternScreenViewModel @Inject constructor(
     private val getProcessTextMenuItemsUseCase: GetProcessTextMenuItemsUseCase,
 ) : ViewModel() {
 
-    private val query = MutableStateFlow("")
+    private val query = MutableStateFlow(savedStateHandle.get<String>(ARG_INITIAL_QUERY).orEmpty())
 
 
     /**
