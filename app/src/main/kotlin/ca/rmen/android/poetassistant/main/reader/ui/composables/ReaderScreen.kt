@@ -19,6 +19,8 @@
 
 package ca.rmen.android.poetassistant.main.reader.ui.composables
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.material3.AlertDialog
@@ -49,6 +51,11 @@ const val READER_POEM_TEXT_FIELD_TAG = "Reader_Poem_Text_Field"
 const val READER_PLAY_BUTTON_TAG = "Reader_Play_Button"
 const val READER_CLEAR_CONFIRM_BUTTON_TAG = "Reader_Clear_Confirm_Button"
 
+enum class ActivityLauncherState {
+    IDLE,
+    REQUESTED,
+    LAUNCHED,
+}
 /**
  * Top-level composable for the reader screen.
  * Collects the ViewModel state and events, and observes the IME
@@ -69,6 +76,8 @@ fun ReaderScreen(
     viewModel: ReaderScreenViewModel,
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
+    openPoemState: ActivityLauncherState,
+    onOpenPoemStateChange: (ActivityLauncherState, ActivityLauncherState) -> Unit,
     onSnackbarText: (String) -> Unit,
     onTtsError: (String) -> Unit,
     onImeClosed: () -> Unit,
@@ -80,6 +89,13 @@ fun ReaderScreen(
     val event by viewModel.event.collectAsStateWithLifecycle()
 
     val shareUseCase = remember { ShareUseCase() }
+
+    val openPoemLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            onOpenPoemStateChange(openPoemState, ActivityLauncherState.IDLE)
+            // A canceled picker yields a null uri: do nothing.
+            uri?.let(viewModel::onOpenPoem)
+        }
 
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
         viewModel.onPersistPoem()
@@ -118,6 +134,13 @@ fun ReaderScreen(
         if (shareRequested) {
             viewModel.onSharePoem()
             onShareConsumed()
+        }
+    }
+
+    LaunchedEffect(openPoemState) {
+        if (openPoemState == ActivityLauncherState.REQUESTED) {
+            openPoemLauncher.launch(arrayOf("text/plain"))
+            onOpenPoemStateChange(openPoemState, ActivityLauncherState.LAUNCHED)
         }
     }
 

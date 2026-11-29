@@ -48,6 +48,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.MenuHostProvider
 import ca.rmen.android.poetassistant.main.reader.data.Poem
+import ca.rmen.android.poetassistant.main.reader.ui.composables.ActivityLauncherState
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
 import ca.rmen.android.poetassistant.main.reader.usecases.GetSaveAsFilenameUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
@@ -80,6 +81,8 @@ class ReaderFragment : Fragment() {
     private val isVisibleFlow = MutableStateFlow(false)
     private val isMenuVisible = MutableStateFlow(false)
     private val shareRequestedShim = MutableStateFlow(false)
+
+    private val openPoemStateShim = MutableStateFlow(ActivityLauncherState.IDLE)
 
     // The host activity exposes an unattached toolbar as the MenuHost,
     // since there is no action bar anymore.
@@ -136,7 +139,7 @@ class ReaderFragment : Fragment() {
                     // TODO(Step 3): replace with an onRequestAppBarExpand callback; MainScreen
                     // will reset the TopAppBarScrollBehavior state to force the app bar expanded.
                 }
-                R.id.action_open -> openPoemLauncher.launch(arrayOf("text/plain"))
+                R.id.action_open -> openPoemStateShim.value = ActivityLauncherState.REQUESTED
                 R.id.action_save -> viewModel.onSavePoem()
                 R.id.action_save_as -> saveAsPoemLauncher.launch(
                     getSaveAsFilenameUseCase(viewModel.state.value.textFieldValue.text),
@@ -157,12 +160,6 @@ class ReaderFragment : Fragment() {
             return true
         }
     }
-
-    // A canceled picker yields a null uri: do nothing.
-    private val openPoemLauncher =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            uri?.let(viewModel::onOpenPoem)
-        }
 
     private val saveAsPoemLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -223,13 +220,18 @@ class ReaderFragment : Fragment() {
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
                 val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
+                val openPoemState by openPoemStateShim.collectAsStateWithLifecycle()
                 AppTheme {
-                    if (isVisible) {
+                    if (isVisible || openPoemState == ActivityLauncherState.LAUNCHED) {
                         ReaderScreen(
                             viewModel = viewModel,
                             shareRequested = shareRequested,
                             onShareConsumed = {
                                 shareRequestedShim.compareAndSet(true, false)
+                            },
+                            openPoemState = openPoemState,
+                            onOpenPoemStateChange = { previous, current ->
+                                openPoemStateShim.compareAndSet(expect=previous, update=current)
                             },
                             onSnackbarText = ::onSnackbarText,
                             onTtsError = ::onTtsError,
