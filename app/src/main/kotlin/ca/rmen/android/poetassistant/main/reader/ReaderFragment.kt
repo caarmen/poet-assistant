@@ -72,16 +72,6 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ReaderFragment : Fragment(), TabMenuActions {
 
-    companion object {
-        private const val ARG_INITIAL_POEM = "initial_poem"
-
-        fun create(initialPoem: String?): ReaderFragment = ReaderFragment().apply {
-            arguments = Bundle(1).apply {
-                putString(ARG_INITIAL_POEM, initialPoem)
-            }
-        }
-    }
-
     @Inject
     lateinit var shareUseCase: ShareUseCase
 
@@ -200,16 +190,6 @@ class ReaderFragment : Fragment(), TabMenuActions {
                 (requireActivity() as? MenuHostProvider)?.menuHost?.invalidateMenu()
             }
         }
-        // Apply the poem shared into the app once per fragment instance,
-        // then clear the argument: rotation and process death must not
-        // re-apply it over the user's edits.
-        if (requireArguments().containsKey(ARG_INITIAL_POEM)) {
-            val initialPoem = requireArguments().getString(ARG_INITIAL_POEM)
-            requireArguments().remove(ARG_INITIAL_POEM)
-            if (!initialPoem.isNullOrEmpty()) {
-                viewModel.onInitialPoemLoaded(initialPoem)
-            }
-        }
     }
 
     override fun setMenuVisibility(menuVisible: Boolean) {
@@ -297,16 +277,6 @@ class ReaderFragment : Fragment(), TabMenuActions {
 
     override fun onShare() {
         viewModel.onSharePoem()
-    }
-
-    /**
-     * The entry point for text shared into the app (ACTION_SEND):
-     * appends the shared text to the poem.
-     *
-     * @param text The shared text.
-     */
-    fun setPoem(text: String?) {
-        text?.let { viewModel.onInitialPoemLoaded(it) }
     }
 
     private fun onEvent(event: ReaderScreenViewModel.ReaderEvent) {

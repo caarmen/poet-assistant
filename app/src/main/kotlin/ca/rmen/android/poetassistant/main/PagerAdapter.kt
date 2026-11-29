@@ -57,7 +57,6 @@ class PagerAdapter// Text shared from another app:// Deep link to query in a spe
     private var mInitialRhymeQuery: String? = null
     private var mInitialThesaurusQuery: String? = null
     private var mInitialDictionaryQuery: String? = null
-    private var mInitialPoemText: String? = null
 
     fun setExtraTab(tab: Tab?) {
         Log.v(TAG, "setExtraTab $tab")
@@ -76,7 +75,7 @@ class PagerAdapter// Text shared from another app:// Deep link to query in a spe
             Tab.RHYMER -> RhymerFragment.create(mInitialRhymeQuery)
             Tab.THESAURUS -> ThesaurusFragment.create(mInitialThesaurusQuery)
             Tab.DICTIONARY -> DictionaryFragment.create(mInitialDictionaryQuery)
-            else -> ReaderFragment.create(mInitialPoemText)
+            else -> ReaderFragment()
         }
     }
 
@@ -197,10 +196,6 @@ class PagerAdapter// Text shared from another app:// Deep link to query in a spe
                     mInitialDictionaryQuery = initialQuery.lastPathSegment
                 }
             }
-        }
-        // Text shared from another app:
-        else if (Intent.ACTION_SEND == intent.action) {
-            mInitialPoemText = intent.getStringExtra(Intent.EXTRA_TEXT)
         }
     }
 }

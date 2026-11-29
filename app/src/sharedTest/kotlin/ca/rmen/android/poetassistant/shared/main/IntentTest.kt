@@ -22,7 +22,6 @@ package ca.rmen.android.poetassistant.shared.main
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -41,7 +40,6 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerRight
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DICTIONARY_SCREEN_CONTENT_EMPTY_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_SCREEN_CONTENT_EMPTY_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_SCREEN_CONTENT_EMPTY_TAG
-import ca.rmen.android.poetassistant.main.reader.ui.composables.READER_POEM_TEXT_FIELD_TAG
 import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -101,25 +99,6 @@ class IntentTest {
         activityTestRule.launchActivity(Intent())
         launchNewIntent(Intent.ACTION_VIEW, "poetassistant://dictionary/muffin")
         checkDictionaryOnly(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
-    }
-
-    @Test
-    fun onNewIntentSendTest() {
-        activityTestRule.launchActivity(Intent())
-        val poemText = "Dare to be honest and fear no labor." // Robert Burns
-        launchNewIntent(Intent.ACTION_SEND, Intent.EXTRA_TEXT, poemText)
-        checkTitleStripOrTab(composeTestRule, R.string.tab_reader)
-        composeTestRule.onNodeWithTag(READER_POEM_TEXT_FIELD_TAG).assertIsDisplayed().assertTextEquals(poemText)
-    }
-
-    @Test
-    fun onCreateSendTest() {
-        val intent = Intent(Intent.ACTION_SEND)
-        val poemText = "Dare to be honest and fear no labor." // Robert Burns
-        intent.putExtra(Intent.EXTRA_TEXT, poemText)
-        activityTestRule.launchActivity(intent)
-        checkTitleStripOrTab(composeTestRule, R.string.tab_reader)
-        composeTestRule.onNodeWithTag(READER_POEM_TEXT_FIELD_TAG).assertIsDisplayed().assertTextEquals(poemText)
     }
 
     @Test

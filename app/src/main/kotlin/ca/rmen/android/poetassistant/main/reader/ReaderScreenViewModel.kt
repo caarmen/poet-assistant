@@ -170,20 +170,6 @@ class ReaderScreenViewModel @Inject constructor(
     }
 
     /**
-     * Appends text shared into the app to the poem: sharing must not
-     * replace the user's work. Persists at once, keeping any file
-     * binding.
-     *
-     * @param text The shared text.
-     */
-    fun onInitialPoemLoaded(text: String) {
-        val currentText = textFieldValue.value.text
-        val newText = if (currentText.isBlank()) text else "$currentText\n$text"
-        poemRepository.updatePoemText(newText)
-        textFieldValue.value = TextFieldValue(newText)
-    }
-
-    /**
      * The user requested to clear the poem.
      * We must ask for confirmation before actually clearing it.
      */
