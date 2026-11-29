@@ -40,6 +40,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.compat.HtmlCompat
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.reader.DialogState
 import ca.rmen.android.poetassistant.main.reader.ReaderScreenViewModel
@@ -56,8 +57,9 @@ const val READER_CLEAR_CONFIRM_BUTTON_TAG = "Reader_Clear_Confirm_Button"
  * @param viewModel The ReaderScreenViewModel.
  * @param shareRequested True when a share was requested from outside the screen.
  * @param onShareConsumed Callback to indicate that the share request was consumed.
- * @param onEvent Callback for one-time events (snackbars). The
- * fragment resolves the message and any action.
+ * @param onSnackbarText Callback to request showing a snackbar message.
+ * @param onTtsError Callback to request showing the TTS error snackbar,
+ * which offers an action to open the system voice settings.
  * @param onImeClosed Called when the keyboard closes, to expand the
  * app bar.
  * @param modifier The modifier for this composable.
@@ -67,7 +69,8 @@ fun ReaderScreen(
     viewModel: ReaderScreenViewModel,
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
-    onEvent: (ReaderScreenViewModel.ReaderEvent) -> Unit,
+    onSnackbarText: (String) -> Unit,
+    onTtsError: (String) -> Unit,
     onImeClosed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -82,11 +85,26 @@ fun ReaderScreen(
         viewModel.onPersistPoem()
     }
 
+    val eventSnackbarText = when (val currentEvent = event) {
+        null -> null
+        is ReaderScreenViewModel.ReaderEvent.TtsError ->
+            HtmlCompat.fromHtml(stringResource(R.string.tts_error)).toString()
+        is ReaderScreenViewModel.ReaderEvent.PoemOpened ->
+            stringResource(R.string.file_opened, currentEvent.fileName ?: "")
+        is ReaderScreenViewModel.ReaderEvent.PoemSaved ->
+            stringResource(R.string.file_saved, currentEvent.fileName ?: "")
+        is ReaderScreenViewModel.ReaderEvent.PoemOpenError ->
+            stringResource(R.string.file_opened_error)
+        is ReaderScreenViewModel.ReaderEvent.PoemSaveError ->
+            stringResource(R.string.file_saved_error)
+        is ReaderScreenViewModel.ReaderEvent.PoemSharedAsAudio ->
+            stringResource(R.string.share_poem_audio_snackbar)
+    }
+
     LaunchedEffect(event) {
-        event?.let {
-            onEvent(it)
-            viewModel.onEventHandled()
-        }
+        val text = eventSnackbarText ?: return@LaunchedEffect
+        if (event is ReaderScreenViewModel.ReaderEvent.TtsError) onTtsError(text) else onSnackbarText(text)
+        viewModel.onEventHandled()
     }
 
     LaunchedEffect(shareState) {
