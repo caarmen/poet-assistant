@@ -118,6 +118,8 @@ class FavoritesScreenTest {
             AppTheme {
                 FavoritesScreen(
                     viewModel = viewModel,
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSearchInTab = { _, _ -> },
                     onSnackbarText = { snackbarText = it },
                 )
@@ -181,6 +183,8 @@ class FavoritesScreenTest {
             AppTheme {
                 FavoritesScreen(
                     viewModel = viewModel,
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSearchInTab = { word, tab ->
                         selectedWord = word
                         selectedTab = tab
@@ -238,6 +242,8 @@ class FavoritesScreenTest {
             AppTheme {
                 FavoritesScreen(
                     viewModel = viewModel,
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSearchInTab = { word, tab ->
                         selectedWord = word
                         selectedTab = tab
@@ -270,6 +276,8 @@ class FavoritesScreenTest {
             AppTheme {
                 FavoritesScreen(
                     viewModel = viewModel,
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSearchInTab = { _, _ -> },
                     onSnackbarText = { },
                 )
@@ -302,6 +310,8 @@ class FavoritesScreenTest {
             AppTheme {
                 FavoritesScreen(
                     viewModel = viewModel,
+                    shareRequested = false,
+                    onShareConsumed = {},
                     onSearchInTab = { _, _ -> },
                     onSnackbarText = { },
                 )

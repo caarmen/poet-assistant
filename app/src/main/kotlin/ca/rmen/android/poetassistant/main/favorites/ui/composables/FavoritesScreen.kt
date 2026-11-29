@@ -50,6 +50,8 @@ const val CONFIRM_DELETE_DIALOG_CANCEL_BUTTON_TAG = "FavoritesScreen_ConfirmDele
 @Composable
 fun FavoritesScreen(
     viewModel: FavoritesScreenViewModel,
+    shareRequested: Boolean,
+    onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -71,6 +73,13 @@ fun FavoritesScreen(
         shareState?.let {
             shareUseCase( it, context)
             viewModel.onShareSent()
+        }
+    }
+
+    LaunchedEffect(shareRequested) {
+        if (shareRequested) {
+            viewModel.onShare()
+            onShareConsumed()
         }
     }
 

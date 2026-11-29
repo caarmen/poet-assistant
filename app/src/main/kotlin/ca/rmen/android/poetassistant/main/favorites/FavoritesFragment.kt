@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
 import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FavoritesScreen
@@ -27,6 +28,7 @@ class FavoritesFragment : Fragment(), TabMenuActions {
 
     private val viewModel: FavoritesScreenViewModel by viewModels()
     private val isVisibleFlow = MutableStateFlow(false)
+    private val shareRequestedShim = MutableStateFlow(false)
 
     override fun onResume() {
         super.onResume()
@@ -50,10 +52,15 @@ class FavoritesFragment : Fragment(), TabMenuActions {
             )
             setContent {
                 val isVisible by isVisibleFlow.collectAsState()
+                val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 AppTheme {
                     if (isVisible) {
                         FavoritesScreen(
                             viewModel = viewModel,
+                            shareRequested = shareRequested,
+                            onShareConsumed = {
+                                shareRequestedShim.compareAndSet(true, false)
+                            },
                             onSearchInTab = (requireActivity() as OnWordClickListener)::onWordClick,
                             onSnackbarText = {
                                 Snackbar.make(requireView(), it, Snackbar.LENGTH_LONG).show()
@@ -70,7 +77,7 @@ class FavoritesFragment : Fragment(), TabMenuActions {
     }
 
     override fun onShare() {
-        viewModel.onShare()
+        shareRequestedShim.value = true
     }
 
 }
