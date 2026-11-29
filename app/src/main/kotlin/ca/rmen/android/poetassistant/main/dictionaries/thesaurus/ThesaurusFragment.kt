@@ -48,7 +48,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class ThesaurusFragment : Fragment(), TabMenuActions {
 
     companion object {
-        private const val ARG_INITIAL_QUERY = "initialQuery"
         fun create(initialQuery: String?): ThesaurusFragment = ThesaurusFragment().apply {
             arguments = Bundle(1).apply {
                 putString(ARG_INITIAL_QUERY, initialQuery)
@@ -112,15 +111,6 @@ class ThesaurusFragment : Fragment(), TabMenuActions {
                                 .nestedScroll(rememberNestedScrollInteropConnection())
                         )
                     }
-                }
-            }
-
-            // Set the initial query if one was provided. Idempotent: on a
-            // configuration change this must not reset a later search nor
-            // clear an active filter.
-            if (requireArguments().containsKey(ARG_INITIAL_QUERY)) {
-                requireArguments().getString(ARG_INITIAL_QUERY)?.let {
-                    viewModel.onInitialQuerySearched(it)
                 }
             }
         }
