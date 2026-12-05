@@ -53,10 +53,8 @@ private fun MainScreenContentPreview(
             showTabText = showTabText,
             showTabIcons = showTabIcons,
             isLargeScreen = false,
-            suggestions = emptyList(),
             menuItems = { emptyList() },
             onMenuItemClick = {},
-            onQueryChange = {},
             onSearch = {},
             onExpandedChange = {},
             content = { padding ->

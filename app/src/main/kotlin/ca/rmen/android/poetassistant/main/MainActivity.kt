@@ -28,7 +28,6 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.annotation.MainThread
 import androidx.viewpager.widget.ViewPager
 import androidx.appcompat.app.AppCompatActivity
@@ -54,7 +53,6 @@ import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.core.view.doOnAttach
 import androidx.fragment.app.commitNow
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import ca.rmen.android.poetassistant.BuildConfig
 import ca.rmen.android.poetassistant.Constants
@@ -67,7 +65,6 @@ import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.search.Search
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.SuggestionsRepository
-import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.SuggestionsViewModel
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.ui.composables.MainScreen
 import ca.rmen.android.poetassistant.settings.SettingsActivity
@@ -135,7 +132,6 @@ open class MainActivityImpl : AppCompatActivity(), MenuHostProvider, OnWordClick
     override val menuHost: MenuHost
         get() = menuToolbar
 
-    private val suggestionsViewModel: SuggestionsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Log.d(TAG, "onCreate: savedInstanceState = $savedInstanceState")
@@ -186,7 +182,6 @@ open class MainActivityImpl : AppCompatActivity(), MenuHostProvider, OnWordClick
         val showTabIcons = resources.getBoolean(R.bool.tab_icons)
         setContent {
             AppTheme {
-                val suggestions by suggestionsViewModel.suggestions.collectAsStateWithLifecycle()
                 val tabsState by tabs
                 val selectedTabIndexState by selectedTabIndex
                 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class) val isLargeScreen =
@@ -198,14 +193,9 @@ open class MainActivityImpl : AppCompatActivity(), MenuHostProvider, OnWordClick
                     showTabText = showTabText,
                     showTabIcons = showTabIcons,
                     isLargeScreen = isLargeScreen,
-                    suggestions = suggestions,
                     menuItems = { buildMenuItems(menuToolbar.menu) },
                     onMenuItemClick = { id -> menuToolbar.menu.performIdentifierAction(id, 0) },
-                    onQueryChange = suggestionsViewModel::setTypedText,
                     onSearch = { term ->
-                        lifecycleScope.launch {
-                            mSearch.addSuggestions(term)
-                        }
                         mSearch.search(term)
                     },
                     onExpandedChange = { /* no AppBarLayout to expand anymore */ },

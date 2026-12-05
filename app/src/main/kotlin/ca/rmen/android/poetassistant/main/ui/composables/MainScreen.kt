@@ -23,11 +23,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import ca.rmen.android.poetassistant.main.Tab
-import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.SuggestionsViewModel.SearchSuggestion
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 
 /**
- * Stateful app shell: top bar with [MainSearchBar] and a [PrimaryTabRow], plus a
+ * Stateful app shell: top bar with [ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar]
+ * and a [androidx.compose.material3.PrimaryTabRow], plus a
  * caller-provided [content] slot. In Step 1 this is a thin forwarder with
  * plain data + callbacks (no ViewModel yet); Step 2 adds a MainScreenViewModel.
  *
@@ -42,10 +42,8 @@ fun MainScreen(
     showTabText: Boolean,
     showTabIcons: Boolean,
     isLargeScreen: Boolean,
-    suggestions: List<SearchSuggestion>,
     menuItems: () -> List<SearchBarMenuItem>,
     onMenuItemClick: (Int) -> Unit,
-    onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
     onExpandedChange: (Boolean) -> Unit,
     content: @Composable (PaddingValues) -> Unit,
@@ -58,10 +56,8 @@ fun MainScreen(
         showTabText = showTabText,
         showTabIcons = showTabIcons,
         isLargeScreen = isLargeScreen,
-        suggestions = suggestions,
         menuItems = menuItems,
         onMenuItemClick = onMenuItemClick,
-        onQueryChange = onQueryChange,
         onSearch = onSearch,
         onExpandedChange = onExpandedChange,
         content = content,

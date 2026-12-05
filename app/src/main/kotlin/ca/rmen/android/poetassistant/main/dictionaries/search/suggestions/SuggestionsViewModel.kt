@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -49,6 +50,12 @@ class SuggestionsViewModel @Inject constructor(
     private val typedText = MutableStateFlow("")
     fun setTypedText(typedText: String) {
         this.typedText.value = typedText
+    }
+
+    fun addSuggestion(suggestion: String) {
+        viewModelScope.launch {
+            suggestionsRepository.addSuggestion(suggestion)
+        }
     }
 
     @OptIn(FlowPreview::class)
