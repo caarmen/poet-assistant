@@ -66,10 +66,11 @@ const val SEARCH_INPUT_FIELD_TAG = "Search_Input_Field_Tag"
  * immutable snapshot of an `android.view.MenuItem` (submenus become children).
  */
 data class SearchBarMenuItem(
-    val id: Int,
     val title: String,
     val enabled: Boolean = true,
+    val id: Int = -1, // TODO remove this
     val children: List<SearchBarMenuItem> = emptyList(),
+    val onSelected: () -> Unit = {}
 )
 
 /**

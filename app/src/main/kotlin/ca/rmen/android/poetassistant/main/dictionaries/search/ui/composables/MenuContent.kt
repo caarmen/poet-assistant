@@ -39,7 +39,7 @@ import androidx.compose.runtime.setValue
 @Composable
 fun MenuContent(
     items: List<SearchBarMenuItem>,
-    onItemClick: (Int) -> Unit,
+    onItemClick: (Int) -> Unit, // TODO remove this
 ) {
     // Lives inside the menu content, so it resets when the menu closes.
     var openedParentId by remember { mutableStateOf<Int?>(null) }
@@ -54,7 +54,10 @@ fun MenuContent(
                     { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null) }
                 } else null,
                 onClick = {
-                    if (item.children.isEmpty()) onItemClick(item.id)
+                    if (item.children.isEmpty()) {
+                        onItemClick(item.id)
+                        item.onSelected()
+                    }
                     else openedParentId = item.id
                 },
             )
@@ -72,7 +75,10 @@ fun MenuContent(
             DropdownMenuItem(
                 text = { Text(child.title) },
                 enabled = child.enabled,
-                onClick = { onItemClick(child.id) },
+                onClick = {
+                    onItemClick(child.id)
+                    child.onSelected()
+                },
             )
         }
     }

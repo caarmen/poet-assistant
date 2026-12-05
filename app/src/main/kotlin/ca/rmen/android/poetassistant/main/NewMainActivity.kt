@@ -67,10 +67,28 @@ open class NewMainActivityImpl : ComponentActivity() {
             var shareRequestedThesaurus by rememberSaveable { mutableStateOf(false) }
             var shareRequestedDictionary by rememberSaveable { mutableStateOf(false) }
             var menuItems by remember { mutableStateOf(listOf<SearchBarMenuItem>()) }
+            fun onShareMenuItemSelected() {
+                when (pages[pagerState.currentPage]) {
+                    Tab.RHYMER -> {
+                        shareRequestedRhymer = true
+                    }
+
+                    Tab.THESAURUS -> {
+                        shareRequestedThesaurus = true
+                    }
+
+                    Tab.DICTIONARY -> {
+                        shareRequestedDictionary = true
+                    }
+
+                    else -> {}
+                }
+            }
+
             menuItems = listOf(
                 SearchBarMenuItem(
-                    id = R.id.action_share,
                     title = stringResource(R.string.share),
+                    onSelected = ::onShareMenuItemSelected,
                 )
             )
 
@@ -99,33 +117,6 @@ open class NewMainActivityImpl : ComponentActivity() {
                 }
             }
 
-            fun onMenuItemSelected(menuItemId: Int) {
-                when (menuItemId) {
-                    R.id.action_share -> {
-                        when (pages[pagerState.currentPage]) {
-                            Tab.RHYMER -> {
-                                shareRequestedRhymer = true
-                            }
-
-                            Tab.THESAURUS -> {
-                                shareRequestedThesaurus = true
-                            }
-
-                            Tab.DICTIONARY -> {
-                                shareRequestedDictionary = true
-                            }
-
-                            else -> {}
-                        }
-                    }
-
-                    else -> {
-
-                    }
-                }
-
-            }
-
             AppTheme {
                 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class) val isLargeScreen =
                     calculateWindowSizeClass(this).widthSizeClass != WindowWidthSizeClass.Compact
@@ -142,7 +133,6 @@ open class NewMainActivityImpl : ComponentActivity() {
                             MainSearchBar(
                                 isLargeScreen = isLargeScreen,
                                 menuItems = { menuItems },
-                                onMenuItemClick = ::onMenuItemSelected,
                                 onSearch = { queryTerm ->
                                     queryRhymer = queryTerm
                                     queryThesaurus = queryTerm

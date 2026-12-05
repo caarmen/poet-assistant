@@ -11,10 +11,10 @@ import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.Sugges
 fun MainSearchBar(
     isLargeScreen: Boolean,
     menuItems: () -> List<SearchBarMenuItem>,
-    onMenuItemClick: (Int) -> Unit,
     onSearch: (String) -> Unit,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onMenuItemClick: (Int) -> Unit = {},
 ) {
     val suggestionsViewModel: SuggestionsViewModel = hiltViewModel()
     val suggestions by suggestionsViewModel.suggestions.collectAsStateWithLifecycle()
