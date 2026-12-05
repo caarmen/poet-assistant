@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -48,7 +49,7 @@ import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.AboutActivity
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DictionaryScreen
@@ -80,12 +81,27 @@ open class NewMainActivityImpl : ComponentActivity() {
     @Inject
     lateinit var printPoemUseCase: PrintPoemUseCase
 
+    private val mainScreenViewModel: MainScreenViewModel by viewModels()
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == Intent.ACTION_VIEW) {
+            processIntent(intent)
+        }
+    }
+
+    fun processIntent(intent: Intent) {
+        intent.data?.let { uri ->
+            mainScreenViewModel.onDeepLinkReceived(uri)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        processIntent(intent)
 
         setContent {
-            val mainScreenViewModel: MainScreenViewModel = hiltViewModel()
             val defaultPages = listOf(
                 Tab.RHYMER,
                 Tab.THESAURUS,
@@ -93,11 +109,13 @@ open class NewMainActivityImpl : ComponentActivity() {
                 Tab.READER,
                 Tab.FAVORITES,
             )
+
             val coroutineScope = rememberCoroutineScope()
             val snackbarHostState = remember { SnackbarHostState() }
             val showTabText = resources.getBoolean(R.bool.tab_text)
             val showTabIcons = resources.getBoolean(R.bool.tab_icons)
 
+            val deepLinkSearch = mainScreenViewModel.deepLinkSearch.collectAsStateWithLifecycle()
             var pages by rememberSaveable { mutableStateOf(defaultPages) }
             val pagerState = rememberPagerState(pageCount = {
                 pages.size
@@ -245,6 +263,23 @@ open class NewMainActivityImpl : ComponentActivity() {
             fun showSnackbar(text: String) {
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(message = text)
+                }
+            }
+            LaunchedEffect(deepLinkSearch) {
+                snapshotFlow { deepLinkSearch.value }.collect { dls ->
+                    dls?.let {
+                        when (it) {
+                            is DeepLinkSearch.TabSearch -> {
+                                onSearchInTab(it.word, it.tab)
+                            }
+
+                            is DeepLinkSearch.GlobalSearch -> {
+                                search(it.word)
+                                pagerState.scrollToPage(Tab.DICTIONARY.ordinal)
+                            }
+                        }
+                        mainScreenViewModel.onDeepLinkProcessed()
+                    }
                 }
             }
 

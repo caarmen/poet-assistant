@@ -279,7 +279,8 @@ object TestAppUtils {
                     SemanticsProperties.EditableText, AnnotatedString("")))
     }
 
-    fun onNewIntent(activity: MainActivity, intent: Intent) {
-        activity.handleNewIntent(intent)
+    fun onNewIntent(activity: NewMainActivity, intent: Intent) {
+        activity.processIntent(intent)
     }
+
 }

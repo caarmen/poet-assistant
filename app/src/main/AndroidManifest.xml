@@ -70,6 +70,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+        </activity>
+        <activity
+            android:name=".main.NewMainActivity"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:theme="@style/AppTheme.NoActionBar"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true" >
             <!-- Deep links -->
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.VIEW" />
@@ -90,15 +98,8 @@
                     android:host="query"
                     android:scheme="poetassistant" />
             </intent-filter>
-
         </activity>
-        <activity
-            android:name=".main.NewMainActivity"
-            android:label="@string/app_name"
-            android:launchMode="singleTask"
-            android:theme="@style/AppTheme.NoActionBar"
-            android:windowSoftInputMode="adjustResize"
-            android:exported="true" />
+
 
         <activity android:name=".main.dictionaries.search.RhymerRouterActivity"
             android:theme="@android:style/Theme.NoDisplay"
