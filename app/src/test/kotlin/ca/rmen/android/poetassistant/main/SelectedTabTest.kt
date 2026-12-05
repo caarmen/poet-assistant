@@ -22,7 +22,7 @@ package ca.rmen.android.poetassistant.main
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -56,8 +56,8 @@ class SelectedTabTest {
     val composeTestRule = createEmptyComposeRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
-        PoetAssistantActivityTestRule(MainActivity::class.java, false)
+    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> =
+        PoetAssistantActivityTestRule(NewMainActivity::class.java, false)
 
     @Test
     fun openAfterLastDictionary() {
@@ -75,7 +75,7 @@ class SelectedTabTest {
         // robolectric. Works on an instrumented test on an emulator. :shrug:
         // Just click on the tab, good enough for this test.
         testSaveTab({
-            composeTestRule.onNodeWithTag("tab_Favorites").performClick()
+            composeTestRule.onNodeWithTag(MAIN_PAGER_TAG).performScrollToIndex(4)
         }, R.string.tab_favorites, R.string.tab_favorites)
     }
 
@@ -100,13 +100,13 @@ class SelectedTabTest {
     }
 
     private fun testSaveTab(openTabAction: () -> Unit, @StringRes expectedTabBeforeStop: Int, @StringRes expectedTabAfterRestart: Int) {
-        var scenario = ActivityScenario.launch(MainActivity::class.java)
+        var scenario = ActivityScenario.launch(NewMainActivity::class.java)
         openTabAction()
         composeTestRule.waitForIdle()
         checkTitleStripOrTab(composeTestRule, expectedTabBeforeStop)
 
         scenario.close()
-        scenario = ActivityScenario.launch(MainActivity::class.java)
+        scenario = ActivityScenario.launch(NewMainActivity::class.java)
         composeTestRule.waitForIdle()
         checkTitleStripOrTab(composeTestRule, expectedTabAfterRestart)
         scenario.close()

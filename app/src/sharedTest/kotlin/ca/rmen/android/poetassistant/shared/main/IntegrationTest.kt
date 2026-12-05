@@ -30,7 +30,7 @@ import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.checkClipboard
-import ca.rmen.android.poetassistant.main.MainActivity
+import ca.rmen.android.poetassistant.main.NewMainActivity
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.TestAppUtils.addFilter
 import ca.rmen.android.poetassistant.main.TestAppUtils.openFilter
@@ -58,8 +58,8 @@ class IntegrationTest {
     val composeTestRule = createEmptyComposeRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
-        PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> =
+        PoetAssistantActivityTestRule(NewMainActivity::class.java, true)
 
     @Test
     fun copyTest() {

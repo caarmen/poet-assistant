@@ -50,6 +50,7 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PATTERN_HEADER_HELP_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PATTERN_ITEM_STAR_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PATTERN_SCREEN_CONTENT_MAX_RESULTS_TAG
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_STAR_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SEARCH_INPUT_FIELD_TAG
 import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -72,7 +73,7 @@ class SearchTest {
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> = PoetAssistantActivityTestRule(NewMainActivity::class.java, true)
 
     @Test
     fun searchSuggestionsTest() {
@@ -152,7 +153,7 @@ class SearchTest {
     @Test
     fun patternSearchWithFavoriteTest() {
         search(composeTestRule, "hello")
-        starQueryWord(composeTestRule)
+        starQueryWord(composeTestRule, testTag = RHYMER_HEADER_STAR_TAG)
         // For some reason, sometimes the view scrolls up, hiding the search field :(
         // Scroll down so we can search again.
         onView(withId(android.R.id.content)).perform(swipeDown())

@@ -65,7 +65,7 @@ class ShareTest {
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantIntentsTestRule<MainActivity> = PoetAssistantIntentsTestRule(MainActivity::class.java)
+    val activityTestRule: PoetAssistantIntentsTestRule<NewMainActivity> = PoetAssistantIntentsTestRule(NewMainActivity::class.java)
 
     @Test
     fun sharePoemTest() {

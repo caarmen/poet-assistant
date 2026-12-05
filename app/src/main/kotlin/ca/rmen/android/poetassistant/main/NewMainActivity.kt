@@ -71,6 +71,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+const val MAIN_PAGER_TAG = "Main_Pager"
+
 @AndroidEntryPoint
 class NewMainActivity : NewMainActivityImpl()
 open class NewMainActivityImpl : ComponentActivity() {
@@ -352,7 +354,7 @@ open class NewMainActivityImpl : ComponentActivity() {
                     HorizontalPager(
                         state = pagerState,
                         beyondViewportPageCount = 5,
-                        modifier = Modifier.padding(contentPadding)
+                        modifier = Modifier.padding(contentPadding).testTag(MAIN_PAGER_TAG)
                     ) { page ->
                         when (pages[page]) {
                             Tab.RHYMER -> {

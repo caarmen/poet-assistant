@@ -27,7 +27,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.checkRhymes
-import ca.rmen.android.poetassistant.main.MainActivity
+import ca.rmen.android.poetassistant.main.NewMainActivity
 import ca.rmen.android.poetassistant.main.TestAppUtils.search
 import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
@@ -54,8 +54,8 @@ class RhymeSettingsTest {
     val composeTestRule = createEmptyComposeRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
-        PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> =
+        PoetAssistantActivityTestRule(NewMainActivity::class.java, true)
 
     @Test
     fun testMatchAORAOEnabled() {

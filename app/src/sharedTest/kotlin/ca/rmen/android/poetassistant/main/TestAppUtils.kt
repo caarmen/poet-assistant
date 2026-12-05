@@ -258,6 +258,7 @@ object TestAppUtils {
             .assert(
                 SemanticsMatcher.expectValue(
                 SemanticsProperties.EditableText, AnnotatedString("")))
+            .performClick()
             .performTextInput(poem)
         poemText.assertTextContains(poem, ignoreCase=true)
         playButton.assertIsEnabled()
