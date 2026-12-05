@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
@@ -44,7 +45,6 @@ import kotlin.time.Duration.Companion.milliseconds
  * Observes the ViewModel state and displays the history.
  * Collects share flow and triggers share actions.
  *
- * @param viewModel The WotdScreenViewModel.
  * @param shareRequested True when a share was requested from outside the screen.
  * @param onShareConsumed Callback to indicate that the share request was consumed.
  * @param onSearchInTab Callback to request searching a word in another tab.
@@ -53,7 +53,7 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 @Composable
 fun WotdScreen(
-    viewModel: WotdScreenViewModel,
+    viewModel: WotdScreenViewModel = hiltViewModel(),
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
