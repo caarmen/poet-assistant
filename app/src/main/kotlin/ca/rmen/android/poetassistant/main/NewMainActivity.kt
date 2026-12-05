@@ -33,8 +33,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
+import androidx.compose.ui.res.stringResource
+import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RhymerScreen
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
+import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.ThesaurusScreen
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -56,6 +59,15 @@ open class NewMainActivityImpl : ComponentActivity() {
             })
             var queryRhymer by rememberSaveable { mutableStateOf<String?>(null) }
             var queryThesaurus by rememberSaveable { mutableStateOf<String?>(null) }
+            var shareRequestedRhymer by rememberSaveable { mutableStateOf(false) }
+            var shareRequestedThesaurus by rememberSaveable { mutableStateOf(false) }
+            var menuItems by remember { mutableStateOf(listOf<SearchBarMenuItem>()) }
+            menuItems = listOf(
+                SearchBarMenuItem(
+                    id = R.id.action_share,
+                    title = stringResource(R.string.share),
+                )
+            )
 
             fun onSearchInTab(word: String, tab: Tab) {
                 when (tab) {
@@ -71,10 +83,32 @@ open class NewMainActivityImpl : ComponentActivity() {
                     pagerState.scrollToPage(tab.ordinal)
                 }
             }
+
             fun showSnackbar(text: String) {
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar(message=text)
+                    snackbarHostState.showSnackbar(message = text)
                 }
+            }
+
+            fun onMenuItemSelected(menuItemId: Int) {
+                when (menuItemId) {
+                    R.id.action_share -> {
+                        when (pagerState.currentPage) {
+                            Tab.RHYMER.ordinal -> {
+                                shareRequestedRhymer = true
+                            }
+
+                            Tab.THESAURUS.ordinal -> {
+                                shareRequestedThesaurus = true
+                            }
+                        }
+                    }
+
+                    else -> {
+
+                    }
+                }
+
             }
 
             AppTheme {
@@ -92,8 +126,8 @@ open class NewMainActivityImpl : ComponentActivity() {
                         ) {
                             MainSearchBar(
                                 isLargeScreen = isLargeScreen,
-                                menuItems = { emptyList() },
-                                onMenuItemClick = {},
+                                menuItems = { menuItems },
+                                onMenuItemClick = ::onMenuItemSelected,
                                 onSearch = { queryTerm ->
                                     queryRhymer = queryTerm
                                     queryThesaurus = queryTerm
@@ -133,8 +167,10 @@ open class NewMainActivityImpl : ComponentActivity() {
                                         onQueryConsumed = {
                                             queryRhymer = null
                                         },
-                                        shareRequested = false,
-                                        onShareConsumed = { },
+                                        shareRequested = shareRequestedRhymer,
+                                        onShareConsumed = {
+                                            shareRequestedRhymer = false
+                                        },
                                         onSearchInTab = ::onSearchInTab,
                                         onSnackbarText = ::showSnackbar,
                                         isLargeScreen = isLargeScreen,
@@ -155,8 +191,9 @@ open class NewMainActivityImpl : ComponentActivity() {
                                         onQueryConsumed = {
                                             queryThesaurus = null
                                         },
-                                        shareRequested = false,
+                                        shareRequested = shareRequestedThesaurus,
                                         onShareConsumed = {
+                                            shareRequestedThesaurus = false
                                         },
                                         isLargeScreen = isLargeScreen,
                                         onSearchInTab = ::onSearchInTab,
