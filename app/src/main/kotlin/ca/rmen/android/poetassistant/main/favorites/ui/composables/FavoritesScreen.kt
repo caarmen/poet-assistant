@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
@@ -49,7 +50,7 @@ const val CONFIRM_DELETE_DIALOG_CONFIRM_BUTTON_TAG = "FavoritesScreen_ConfirmDel
 const val CONFIRM_DELETE_DIALOG_CANCEL_BUTTON_TAG = "FavoritesScreen_ConfirmDeleteDialog_CancelButton"
 @Composable
 fun FavoritesScreen(
-    viewModel: FavoritesScreenViewModel,
+    viewModel: FavoritesScreenViewModel = hiltViewModel(),
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
