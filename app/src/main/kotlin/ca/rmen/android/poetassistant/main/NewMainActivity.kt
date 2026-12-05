@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -25,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.AboutActivity
@@ -72,6 +76,8 @@ open class NewMainActivityImpl : ComponentActivity() {
             )
             val coroutineScope = rememberCoroutineScope()
             val snackbarHostState = remember { SnackbarHostState() }
+            val showTabText = resources.getBoolean(R.bool.tab_text)
+            val showTabIcons = resources.getBoolean(R.bool.tab_icons)
 
             var pages by rememberSaveable { mutableStateOf(defaultPages) }
             val pagerState = rememberPagerState(pageCount = {
@@ -211,9 +217,20 @@ open class NewMainActivityImpl : ComponentActivity() {
                                 onExpandedChange = {},
                             )
                             PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
-                                pages.forEachIndexed { index, title ->
+                                pages.forEachIndexed { index, tab ->
+                                    val tabLabel = tabName(tab)
                                     Tab(
-                                        text = { Text(title.name) },
+                                        text = if (showTabText) {
+                                            { Text(tabLabel) }
+                                        } else null,
+                                        icon = if (showTabIcons) {
+                                            {
+                                                Icon(
+                                                    painterResource(tabIcon(tab)),
+                                                    contentDescription = tabLabel
+                                                )
+                                            }
+                                        } else null,
                                         selected = pagerState.currentPage == index,
                                         onClick = {
                                             coroutineScope.launch {
@@ -346,4 +363,29 @@ open class NewMainActivityImpl : ComponentActivity() {
             }
         }
     }
+}
+
+@Composable
+private fun tabName(tab: Tab): String = when (tab) {
+    Tab.PATTERN -> stringResource(R.string.tab_pattern)
+    Tab.FAVORITES -> stringResource(R.string.tab_favorites)
+    Tab.WOTD -> stringResource(R.string.tab_wotd)
+    Tab.RHYMER -> stringResource(R.string.tab_rhymer)
+    Tab.THESAURUS -> stringResource(R.string.tab_thesaurus)
+    Tab.DICTIONARY -> stringResource(R.string.tab_dictionary)
+    Tab.READER -> stringResource(R.string.tab_reader)
+}
+
+@DrawableRes
+private fun tabIcon(tab: Tab): Int = when (tab) {
+    // Use the vector _default variants: the ic_tab_* top-level drawables are
+    // state-list selectors, which painterResource cannot load in tests. Tab
+    // already tints the icon based on the selected state.
+    Tab.PATTERN -> R.drawable.ic_tab_pattern_default
+    Tab.FAVORITES -> R.drawable.ic_tab_star_default
+    Tab.WOTD -> R.drawable.ic_tab_wotd_default
+    Tab.RHYMER -> R.drawable.ic_tab_rhymer_default
+    Tab.THESAURUS -> R.drawable.ic_tab_thesaurus_default
+    Tab.DICTIONARY -> R.drawable.ic_tab_dictionary_default
+    Tab.READER -> R.drawable.ic_tab_reader_default
 }
