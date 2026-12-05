@@ -20,9 +20,6 @@
 package ca.rmen.android.poetassistant.main
 
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.test.TouchInjectionScope
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onLast
@@ -118,10 +115,19 @@ class ATtsTest {
     fun voicePitchTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_voice_preview_title)
-        clickSlider(SETTINGS_VOICE_PITCH_SLIDER_TAG) { centerRight }
+        composeTestRule
+            .onNodeWithTag(SETTINGS_VOICE_PITCH_SLIDER_TAG)
+            .performTouchInput {
+                swipeRight(startX = centerX, endX = centerRight.x - sliderEdgeMargin)
+            }
         clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_voice_preview_title)
-        clickSlider(SETTINGS_VOICE_PITCH_SLIDER_TAG) { centerLeft }
+        composeTestRule
+            .onNodeWithTag(SETTINGS_VOICE_PITCH_SLIDER_TAG)
+            .performTouchInput {
+                swipeLeft(startX = centerRight.x - sliderEdgeMargin, endX = centerLeft.x + sliderEdgeMargin)
+            }
         clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_voice_preview_title)
+        composeTestRule.waitForIdle()
     }
 
     @Test
@@ -216,9 +222,4 @@ class ATtsTest {
         return defaultSpeechTime
     }
 
-    private fun clickSlider(testTag: String, position: TouchInjectionScope.() -> Offset) {
-        composeTestRule
-            .onNodeWithTag(testTag)
-            .performTouchInput { click(position()) }
-    }
 }
