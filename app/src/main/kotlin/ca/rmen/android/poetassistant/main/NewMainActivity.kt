@@ -48,6 +48,7 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.AboutActivity
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DictionaryScreen
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
+import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PatternScreen
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RhymerScreen
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
@@ -90,11 +91,13 @@ open class NewMainActivityImpl : ComponentActivity() {
             var queryRhymer by rememberSaveable { mutableStateOf<String?>(null) }
             var queryThesaurus by rememberSaveable { mutableStateOf<String?>(null) }
             var queryDictionary by rememberSaveable { mutableStateOf<String?>(null) }
+            var queryPattern by rememberSaveable { mutableStateOf<String?>(null) }
             var shareRequestedRhymer by rememberSaveable { mutableStateOf(false) }
             var shareRequestedThesaurus by rememberSaveable { mutableStateOf(false) }
             var shareRequestedDictionary by rememberSaveable { mutableStateOf(false) }
             var shareRequestedWotd by rememberSaveable { mutableStateOf(false) }
             var shareRequestedFavorites by rememberSaveable { mutableStateOf(false) }
+            var shareRequestedPattern by rememberSaveable { mutableStateOf(false) }
             var menuItems by remember { mutableStateOf(listOf<SearchBarMenuItem>()) }
             fun onShareMenuItemSelected() {
                 when (pagerState.currentPage) {
@@ -113,14 +116,31 @@ open class NewMainActivityImpl : ComponentActivity() {
                     Tab.FAVORITES.ordinal -> {
                         shareRequestedFavorites = true
                     }
+
+                    Tab.PATTERN.ordinal -> {
+                        shareRequestedPattern = true
+                    }
                 }
             }
 
             fun search(queryTerm: String) {
-                pages = defaultPages
-                queryRhymer = queryTerm
-                queryThesaurus = queryTerm
-                queryDictionary = queryTerm
+                if (queryTerm.contains("?") || queryTerm.contains("*")) {
+                    queryPattern = queryTerm
+                    pages = defaultPages + Tab.PATTERN
+                    coroutineScope.launch {
+                        pagerState.scrollToPage(pages.size - 1)
+                    }
+                } else {
+                    pages = defaultPages
+                    queryRhymer = queryTerm
+                    queryThesaurus = queryTerm
+                    queryDictionary = queryTerm
+                    if (pagerState.currentPage >= 3) {
+                        coroutineScope.launch {
+                            pagerState.scrollToPage(0)
+                        }
+                    }
+                }
             }
 
             menuItems = listOf(
@@ -341,6 +361,29 @@ open class NewMainActivityImpl : ComponentActivity() {
                                         shareRequested = shareRequestedFavorites,
                                         onShareConsumed = {
                                             shareRequestedFavorites = false
+                                        },
+                                        onSearchInTab = ::onSearchInTab,
+                                        onSnackbarText = ::showSnackbar,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .nestedScroll(rememberNestedScrollInteropConnection())
+                                    )
+                                }
+                            }
+
+                            Tab.PATTERN -> {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    PatternScreen(
+                                        query = queryPattern,
+                                        onQueryConsumed = {
+                                            queryPattern = null
+                                        },
+                                        shareRequested = shareRequestedPattern,
+                                        onShareConsumed = {
+                                            shareRequestedPattern = false
                                         },
                                         onSearchInTab = ::onSearchInTab,
                                         onSnackbarText = ::showSnackbar,
