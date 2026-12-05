@@ -97,7 +97,7 @@ class TaskStackTest {
 
         // Wait for the MainActivity to appear
         val waitForMainActivity = ActivityStageIdlingResource(
-                MainActivity::class.java.name,
+                NewMainActivity::class.java.name,
                 Stage.RESUMED)
         IdlingRegistry.getInstance().register(waitForMainActivity)
 

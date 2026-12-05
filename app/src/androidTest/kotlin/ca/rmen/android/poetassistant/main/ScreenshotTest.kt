@@ -30,6 +30,7 @@ import androidx.test.runner.screenshot.ScreenCapture
 import androidx.test.runner.screenshot.ScreenCaptureProcessor
 import androidx.test.runner.screenshot.Screenshot
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_STAR_TAG
 import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
 import ca.rmen.android.poetassistant.settings.Theme
 import ca.rmen.android.poetassistant.settings.usecases.ApplyThemeUseCase
@@ -71,8 +72,8 @@ class ScreenshotTest {
 
     @JvmField
     @Rule(order=2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(
-        MainActivity::class.java, true
+    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> = PoetAssistantActivityTestRule(
+        NewMainActivity::class.java, true
     )
 
     @Inject
@@ -130,7 +131,7 @@ class ScreenshotTest {
         for (word in words) {
             TestAppUtils.search(composeTestRule, word)
             Espresso.onIdle()
-            TestAppUtils.starQueryWord(composeTestRule)
+            TestAppUtils.starQueryWord(composeTestRule, testTag = RHYMER_HEADER_STAR_TAG)
         }
     }
 

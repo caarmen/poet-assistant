@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
@@ -56,7 +57,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun PatternScreen(
-    viewModel: PatternScreenViewModel,
+    viewModel: PatternScreenViewModel = hiltViewModel(),
     query: String?,
     onQueryConsumed: (String) -> Unit,
     shareRequested: Boolean,
