@@ -1,6 +1,7 @@
 package ca.rmen.android.poetassistant.main
 
 import android.content.Intent
+import android.content.res.Resources
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -55,6 +56,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.Mai
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.ThesaurusScreen
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FavoritesScreen
+import ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
 import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
@@ -107,7 +109,6 @@ open class NewMainActivityImpl : ComponentActivity() {
             var shareRequestedWotd by rememberSaveable { mutableStateOf(false) }
             var shareRequestedFavorites by rememberSaveable { mutableStateOf(false) }
             var shareRequestedPattern by rememberSaveable { mutableStateOf(false) }
-            var menuItems by remember { mutableStateOf(listOf<SearchBarMenuItem>()) }
             fun onShareMenuItemSelected() {
                 when (pages[pagerState.currentPage]) {
                     Tab.RHYMER -> {
@@ -160,7 +161,8 @@ open class NewMainActivityImpl : ComponentActivity() {
                 }
             }
 
-            menuItems = listOf(
+            var readerMenuItems by remember { mutableStateOf(listOf<SearchBarMenuItem>()) }
+            val commonMenuItems = listOf(
                 SearchBarMenuItem(
                     title = stringResource(R.string.action_random_word),
                     onSelected = {
@@ -204,6 +206,11 @@ open class NewMainActivityImpl : ComponentActivity() {
                     }
                 )
             )
+            val menuItems = if (pagerState.currentPage == Tab.READER.ordinal) {
+                readerMenuItems + commonMenuItems
+            } else {
+                commonMenuItems
+            }
 
             fun onSearchInTab(word: String, tab: Tab) {
                 when (tab) {
@@ -381,6 +388,8 @@ open class NewMainActivityImpl : ComponentActivity() {
                                     ReaderScreen(
                                         printPoemUseCase = printPoemUseCase,
                                         onMenuChanged = { menu ->
+                                            readerMenuItems =
+                                                createMenuItems(resources, mutableListOf(), menu)
                                         },
                                         onSnackbarText = ::showSnackbar,
                                         onTtsError = {},
@@ -456,13 +465,38 @@ open class NewMainActivityImpl : ComponentActivity() {
                                             .nestedScroll(rememberNestedScrollInteropConnection())
                                     )
                                 }
-
                         }
                     }
                 }
             }
         }
     }
+}
+
+private fun createMenuItems(
+    resources: Resources,
+    menu: MutableList<SearchBarMenuItem>,
+    items: List<MenuItem>
+): List<SearchBarMenuItem> {
+    items.forEach {
+        if (it.children.isNotEmpty()) {
+            val subMenu = SearchBarMenuItem(
+                title = resources.getString(it.titleResId),
+                enabled = it.enabled,
+                children = createMenuItems(resources, mutableListOf(), it.children),
+            )
+            menu.add(subMenu)
+        } else {
+            menu.add(
+                SearchBarMenuItem(
+                    title = resources.getString(it.titleResId),
+                    enabled = it.enabled,
+                    onSelected = it.onSelected,
+                )
+            )
+        }
+    }
+    return menu
 }
 
 @Composable
