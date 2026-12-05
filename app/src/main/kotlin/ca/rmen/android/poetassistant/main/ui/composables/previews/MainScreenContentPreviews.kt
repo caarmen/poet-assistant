@@ -53,7 +53,7 @@ private fun MainScreenContentPreview(
             showTabText = showTabText,
             showTabIcons = showTabIcons,
             isLargeScreen = false,
-            menuItems = emptyList(),
+            menuItems = { emptyList() },
             onMenuItemClick = {},
             onSearch = {},
             onExpandedChange = {},

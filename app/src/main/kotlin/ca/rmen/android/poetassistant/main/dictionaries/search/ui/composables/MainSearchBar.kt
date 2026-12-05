@@ -10,7 +10,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.Sugges
 @Composable
 fun MainSearchBar(
     isLargeScreen: Boolean,
-    menuItems: List<SearchBarMenuItem>,
+    menuItems: () -> List<SearchBarMenuItem>,
     onMenuItemClick: (Int) -> Unit,
     onSearch: (String) -> Unit,
     onExpandedChange: (Boolean) -> Unit,
