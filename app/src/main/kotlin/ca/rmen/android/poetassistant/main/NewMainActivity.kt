@@ -1,5 +1,6 @@
 package ca.rmen.android.poetassistant.main
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -36,11 +37,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.stringResource
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.about.AboutActivity
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DictionaryScreen
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RhymerScreen
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.ThesaurusScreen
+import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -87,8 +90,20 @@ open class NewMainActivityImpl : ComponentActivity() {
 
             menuItems = listOf(
                 SearchBarMenuItem(
+                    title = stringResource(R.string.action_settings),
+                    onSelected = {
+                        startActivity(Intent(this, SettingsActivity::class.java))
+                    }
+                ),
+                SearchBarMenuItem(
                     title = stringResource(R.string.share),
                     onSelected = ::onShareMenuItemSelected,
+                ),
+                SearchBarMenuItem(
+                    title = stringResource(R.string.action_about),
+                    onSelected = {
+                        startActivity(Intent(this, AboutActivity::class.java))
+                    }
                 )
             )
 
