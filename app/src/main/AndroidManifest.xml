@@ -58,7 +58,7 @@
             You'd have to swipe the view to scroll it up, to reveal the new lines.
         -->
         <activity
-            android:name=".main.NewMainActivity"
+            android:name=".main.MainActivity"
             android:label="@string/app_name"
             android:launchMode="singleTask"
             android:theme="@style/Theme.Material3.DayNight.NoActionBar"
@@ -136,13 +136,13 @@
         <activity
             android:name=".about.AboutActivity"
             android:label="@string/app_name"
-            android:parentActivityName=".main.NewMainActivity"
+            android:parentActivityName=".main.MainActivity"
             android:theme="@style/Theme.Material3.DayNight.NoActionBar">
             tools:ignore="UnusedAttribute">
             <!-- Parent activity meta-data to support 4.0 -->
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="ca.rmen.android.poetassistant.main.NewMainActivity" />
+                android:value="ca.rmen.android.poetassistant.main.MainActivity" />
         </activity>
         <activity
             android:name=".about.LicenseActivity"
@@ -158,13 +158,13 @@
         <activity
             android:name=".settings.SettingsActivity"
             android:label="@string/title_activity_settings"
-            android:parentActivityName=".main.NewMainActivity"
+            android:parentActivityName=".main.MainActivity"
             android:theme="@style/Theme.Material3.DayNight.NoActionBar"
             tools:ignore="UnusedAttribute">
             <!-- Parent activity meta-data to support 4.0 -->
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="ca.rmen.android.poetassistant.main.NewMainActivity" />
+                android:value="ca.rmen.android.poetassistant.main.MainActivity" />
         </activity>
 
         <provider

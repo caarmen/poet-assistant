@@ -74,8 +74,8 @@ const val MAIN_PAGER_TAG = "Main_Pager"
 const val TABS_TITLE_STRIP_LABEL_TAG = "Tabs_TitleStrip_Label"
 
 @AndroidEntryPoint
-class NewMainActivity : NewMainActivityImpl()
-open class NewMainActivityImpl : ComponentActivity() {
+class MainActivity : MainActivityImpl()
+open class MainActivityImpl : ComponentActivity() {
 
     @Inject
     lateinit var getRandomWordUseCase: GetRandomWordUseCase

@@ -32,7 +32,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.NewMainActivity
+import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestUiUtils
 import ca.rmen.android.poetassistant.main.rules.RetryTestRule
 import ca.rmen.android.poetassistant.rules.PoetAssistantComposeTestRule
@@ -63,7 +63,7 @@ class AboutScreenTest {
     val retry = RetryTestRule()
 
     @get:Rule(order = 2)
-    val composeTestRule = createAndroidComposeRule<NewMainActivity>()
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @get:Rule(order = 3)
     val poetAssistantComposeTestRule = PoetAssistantComposeTestRule(composeTestRule)

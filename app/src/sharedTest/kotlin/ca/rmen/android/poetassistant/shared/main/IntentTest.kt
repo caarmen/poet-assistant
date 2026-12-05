@@ -32,7 +32,7 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstDefinition
 import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstSynonym
 import ca.rmen.android.poetassistant.main.CustomChecks.checkRhymes
-import ca.rmen.android.poetassistant.main.NewMainActivity
+import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestAppUtils
 import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
@@ -62,8 +62,8 @@ class IntentTest {
     val composeTestRule = createEmptyComposeRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> =
-        PoetAssistantActivityTestRule(NewMainActivity::class.java, false)
+    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
+        PoetAssistantActivityTestRule(MainActivity::class.java, false)
 
     @Test
     fun onNewIntentViewQueryTest() {

@@ -33,7 +33,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
-import ca.rmen.android.poetassistant.main.NewMainActivity
+import ca.rmen.android.poetassistant.main.MainActivity
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -178,7 +178,7 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
     }
 
     private fun getMainActivityIntent(): PendingIntent {
-        val intent = Intent(context, NewMainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val intent = Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
     }
 

@@ -26,7 +26,7 @@ import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import androidx.test.runner.lifecycle.Stage
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.NewMainActivity
+import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.rules.ActivityStageIdlingResource
@@ -55,8 +55,8 @@ class FavoritesTest {
     val composeTestRule = createEmptyComposeRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> =
-        PoetAssistantActivityTestRule(NewMainActivity::class.java, true)
+    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
+        PoetAssistantActivityTestRule(MainActivity::class.java, true)
 
 
     @Test

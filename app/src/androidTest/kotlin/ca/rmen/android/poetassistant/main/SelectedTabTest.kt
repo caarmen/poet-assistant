@@ -58,7 +58,7 @@ class SelectedTabTest {
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> = PoetAssistantActivityTestRule(NewMainActivity::class.java, false)
+    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(MainActivity::class.java, false)
 
     @Test
     fun dictionaryDeepLinkAfterThesaurusTabSaved() {

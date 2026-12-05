@@ -29,7 +29,7 @@ import androidx.activity.viewModels
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NavUtils
-import ca.rmen.android.poetassistant.main.NewMainActivity
+import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.settings.usecases.OpenSystemTtsSettingsUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.RestartTtsUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.StopTtsUseCase
@@ -91,7 +91,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun onOpenNewMain() {
-        startActivity(Intent(this, NewMainActivity::class.java))
+        startActivity(Intent(this, MainActivity::class.java))
     }
 
     override fun onResume() {

@@ -59,7 +59,7 @@ class PoemSaveTest {
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> = object : PoetAssistantActivityTestRule<NewMainActivity>(NewMainActivity::class.java, true) {
+    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = object : PoetAssistantActivityTestRule<MainActivity>(MainActivity::class.java, true) {
         override fun beforeActivityLaunched() {
             super.beforeActivityLaunched()
             fakeExistingPoemFilePref()
