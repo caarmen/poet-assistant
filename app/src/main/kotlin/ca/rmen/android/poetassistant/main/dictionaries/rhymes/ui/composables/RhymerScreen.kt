@@ -64,7 +64,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun RhymerScreen(
     query: String?,
-    onQueryConsumed: (String) -> Unit,
+    onQueryConsumed: () -> Unit,
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
@@ -97,7 +97,7 @@ fun RhymerScreen(
     LaunchedEffect(query) {
         query?.let {
             viewModel.onWordSearched(it)
-            onQueryConsumed(it)
+            onQueryConsumed()
         }
     }
 

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -44,33 +43,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.AboutActivity
-import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DictionaryScreen
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
-import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PatternScreen
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RhymerScreen
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.ThesaurusScreen
-import ca.rmen.android.poetassistant.main.favorites.ui.composables.FavoritesScreen
 import ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem
-import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
 import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
-import ca.rmen.android.poetassistant.main.wotd.ui.composables.WotdScreen
+import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
+import ca.rmen.android.poetassistant.main.ui.composables.MainTabContent
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-const val MAIN_PAGER_TAG = "Main_Pager"
 const val TABS_TITLE_STRIP_LABEL_TAG = "Tabs_TitleStrip_Label"
 
 @AndroidEntryPoint
@@ -358,132 +349,37 @@ open class MainActivityImpl : ComponentActivity() {
                             .padding(contentPadding)
                             .testTag(MAIN_PAGER_TAG)
                     ) { page ->
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            when (pages[page]) {
-                                Tab.RHYMER -> {
-                                    RhymerScreen(
-                                        query = queryRhymer,
-                                        onQueryConsumed = {
-                                            queryRhymer = null
-                                        },
-                                        shareRequested = shareRequestedRhymer,
-                                        onShareConsumed = {
-                                            shareRequestedRhymer = false
-                                        },
-                                        onSearchInTab = ::onSearchInTab,
-                                        onSnackbarText = ::showSnackbar,
-                                        isLargeScreen = isLargeScreen,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .nestedScroll(rememberNestedScrollInteropConnection())
-                                    )
-                                }
-
-                                Tab.THESAURUS -> {
-                                    ThesaurusScreen(
-                                        query = queryThesaurus,
-                                        onQueryConsumed = {
-                                            queryThesaurus = null
-                                        },
-                                        shareRequested = shareRequestedThesaurus,
-                                        onShareConsumed = {
-                                            shareRequestedThesaurus = false
-                                        },
-                                        isLargeScreen = isLargeScreen,
-                                        onSearchInTab = ::onSearchInTab,
-                                        onSnackbarText = ::showSnackbar,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .nestedScroll(rememberNestedScrollInteropConnection())
-                                    )
-                                }
-
-                                Tab.DICTIONARY -> {
-                                    DictionaryScreen(
-                                        query = queryDictionary,
-                                        onQueryConsumed = {
-                                            queryDictionary = null
-                                        },
-                                        shareRequested = shareRequestedDictionary,
-                                        onShareConsumed = {
-                                            shareRequestedDictionary = false
-                                        },
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .nestedScroll(rememberNestedScrollInteropConnection())
-                                    )
-                                }
-
-                                Tab.READER -> {
-                                    ReaderScreen(
-                                        printPoemUseCase = printPoemUseCase,
-                                        onMenuChanged = { menu ->
-                                            readerMenuItems =
-                                                createMenuItems(resources, mutableListOf(), menu)
-                                        },
-                                        onSnackbarText = ::showSnackbar,
-                                        onTtsError = {},
-                                        onImeClosed = {
-                                            // TODO(Step 3): replace with an onRequestAppBarExpand callback;
-                                            // MainScreen will reset the TopAppBarScrollBehavior state to
-                                            // force the app bar expanded.
-                                        },
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .nestedScroll(rememberNestedScrollInteropConnection()),
-                                    )
-
-                                }
-
-                                Tab.FAVORITES -> {
-                                    FavoritesScreen(
-                                        shareRequested = shareRequestedFavorites,
-                                        onShareConsumed = {
-                                            shareRequestedFavorites = false
-                                        },
-                                        onSearchInTab = ::onSearchInTab,
-                                        onSnackbarText = ::showSnackbar,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .nestedScroll(rememberNestedScrollInteropConnection())
-                                    )
-                                }
-
-                                Tab.PATTERN -> {
-                                    PatternScreen(
-                                        query = queryPattern,
-                                        onQueryConsumed = {
-                                            queryPattern = null
-                                        },
-                                        shareRequested = shareRequestedPattern,
-                                        onShareConsumed = {
-                                            shareRequestedPattern = false
-                                        },
-                                        onSearchInTab = ::onSearchInTab,
-                                        onSnackbarText = ::showSnackbar,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .nestedScroll(rememberNestedScrollInteropConnection())
-                                    )
-                                }
-
-                                Tab.WOTD ->
-                                    WotdScreen(
-                                        shareRequested = shareRequestedWotd,
-                                        onShareConsumed = {
-                                            shareRequestedWotd = false
-                                        },
-                                        onSearchInTab = ::onSearchInTab,
-                                        onSnackbarText = ::showSnackbar,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .nestedScroll(rememberNestedScrollInteropConnection())
-                                    )
-                            }
-                        }
+                        val tab = pages[page]
+                        MainTabContent(
+                            isLargeScreen = isLargeScreen,
+                            tab = tab,
+                            printPoemUseCase = printPoemUseCase,
+                            onQueryDictionaryConsumed = { queryDictionary = null },
+                            onQueryPatternConsumed = { queryPattern = null },
+                            onQueryRhymerConsumed = { queryRhymer = null },
+                            onQueryThesaurusConsumed = { queryThesaurus = null },
+                            onReaderMenuChanged = { menu ->
+                                readerMenuItems = createMenuItems(resources, mutableListOf(), menu)
+                            },
+                            onSearchInTab = ::onSearchInTab,
+                            onShareDictionaryConsumed = { shareRequestedDictionary = false },
+                            onShareFavoritesConsumed = { shareRequestedFavorites = false },
+                            onShareRhymerConsumed = { shareRequestedRhymer = false },
+                            onSharePatternConsumed = { shareRequestedPattern = false },
+                            onShareThesaurusConsumed = { shareRequestedThesaurus = false },
+                            onShareWotdConsumed = { shareRequestedWotd = false },
+                            onSnackbarText = ::showSnackbar,
+                            queryDictionary = queryDictionary,
+                            queryPattern = queryPattern,
+                            queryRhymer = queryRhymer,
+                            queryThesaurus = queryThesaurus,
+                            shareRequestedDictionary = shareRequestedDictionary,
+                            shareRequestedFavorites = shareRequestedFavorites,
+                            shareRequestedPattern = shareRequestedPattern,
+                            shareRequestedRhymer = shareRequestedRhymer,
+                            shareRequestedThesaurus = shareRequestedThesaurus,
+                            shareRequestedWotd = shareRequestedWotd,
+                        )
                     }
                 }
             }
