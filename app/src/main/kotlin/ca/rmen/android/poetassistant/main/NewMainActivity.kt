@@ -36,6 +36,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.stringResource
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DictionaryScreen
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RhymerScreen
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
@@ -55,14 +56,16 @@ open class NewMainActivityImpl : ComponentActivity() {
             val coroutineScope = rememberCoroutineScope()
             val snackbarHostState = remember { SnackbarHostState() }
 
-            val pages = listOf(Tab.RHYMER, Tab.THESAURUS)
+            val pages = listOf(Tab.RHYMER, Tab.THESAURUS, Tab.DICTIONARY)
             val pagerState = rememberPagerState(pageCount = {
                 pages.size
             })
             var queryRhymer by rememberSaveable { mutableStateOf<String?>(null) }
             var queryThesaurus by rememberSaveable { mutableStateOf<String?>(null) }
+            var queryDictionary by rememberSaveable { mutableStateOf<String?>(null) }
             var shareRequestedRhymer by rememberSaveable { mutableStateOf(false) }
             var shareRequestedThesaurus by rememberSaveable { mutableStateOf(false) }
+            var shareRequestedDictionary by rememberSaveable { mutableStateOf(false) }
             var menuItems by remember { mutableStateOf(listOf<SearchBarMenuItem>()) }
             menuItems = listOf(
                 SearchBarMenuItem(
@@ -77,8 +80,12 @@ open class NewMainActivityImpl : ComponentActivity() {
                         queryRhymer = word
                     }
 
-                    else -> {
+                    Tab.THESAURUS -> {
                         queryThesaurus = word
+                    }
+
+                    else -> {
+                        queryDictionary = word
                     }
                 }
                 coroutineScope.launch {
@@ -102,6 +109,10 @@ open class NewMainActivityImpl : ComponentActivity() {
 
                             Tab.THESAURUS -> {
                                 shareRequestedThesaurus = true
+                            }
+
+                            Tab.DICTIONARY -> {
+                                shareRequestedDictionary = true
                             }
 
                             else -> {}
@@ -135,6 +146,7 @@ open class NewMainActivityImpl : ComponentActivity() {
                                 onSearch = { queryTerm ->
                                     queryRhymer = queryTerm
                                     queryThesaurus = queryTerm
+                                    queryDictionary = queryTerm
                                 },
                                 onExpandedChange = {},
                             )
@@ -185,7 +197,7 @@ open class NewMainActivityImpl : ComponentActivity() {
                                 }
                             }
 
-                            else -> {
+                            Tab.THESAURUS -> {
                                 Box(
                                     modifier = Modifier.fillMaxSize(),
                                     contentAlignment = Alignment.Center
@@ -202,6 +214,27 @@ open class NewMainActivityImpl : ComponentActivity() {
                                         isLargeScreen = isLargeScreen,
                                         onSearchInTab = ::onSearchInTab,
                                         onSnackbarText = ::showSnackbar,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .nestedScroll(rememberNestedScrollInteropConnection())
+                                    )
+                                }
+                            }
+
+                            else -> {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    DictionaryScreen(
+                                        query = queryDictionary,
+                                        onQueryConsumed = {
+                                            queryDictionary = null
+                                        },
+                                        shareRequested = shareRequestedDictionary,
+                                        onShareConsumed = {
+                                            shareRequestedDictionary = false
+                                        },
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .nestedScroll(rememberNestedScrollInteropConnection())
