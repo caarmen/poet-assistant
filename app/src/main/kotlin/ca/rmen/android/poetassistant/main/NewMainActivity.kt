@@ -44,11 +44,28 @@ open class NewMainActivityImpl : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
+            val coroutineScope = rememberCoroutineScope()
             val pages = listOf(Tab.RHYMER, Tab.THESAURUS)
             val pagerState = rememberPagerState(pageCount = {
                 pages.size
             })
-            var query by rememberSaveable { mutableStateOf<String?>(null) }
+            var queryRhymer by rememberSaveable { mutableStateOf<String?>(null) }
+            var queryThesaurus by rememberSaveable { mutableStateOf<String?>(null) }
+
+            fun onSearchInTab(word: String, tab: Tab) {
+                when (tab) {
+                    Tab.RHYMER -> {
+                        queryRhymer = word
+                    }
+
+                    else -> {
+                        queryThesaurus = word
+                    }
+                }
+                coroutineScope.launch {
+                    pagerState.scrollToPage(tab.ordinal)
+                }
+            }
 
             AppTheme {
                 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class) val isLargeScreen =
@@ -65,12 +82,12 @@ open class NewMainActivityImpl : ComponentActivity() {
                                 menuItems = { emptyList() },
                                 onMenuItemClick = {},
                                 onSearch = { queryTerm ->
-                                    query = queryTerm
+                                    queryRhymer = queryTerm
+                                    queryThesaurus = queryTerm
                                 },
                                 onExpandedChange = {},
                             )
                             PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
-                                val coroutineScope = rememberCoroutineScope()
                                 pages.forEachIndexed { index, title ->
                                     Tab(
                                         text = { Text(title.name) },
@@ -99,12 +116,13 @@ open class NewMainActivityImpl : ComponentActivity() {
                                     contentAlignment = Alignment.Center
                                 ) {
                                     RhymerScreen(
-                                        query = query,
-                                        onQueryConsumed = { word ->
+                                        query = queryRhymer,
+                                        onQueryConsumed = {
+                                            queryRhymer = null
                                         },
                                         shareRequested = false,
                                         onShareConsumed = { },
-                                        onSearchInTab = { word, tab -> },
+                                        onSearchInTab = ::onSearchInTab,
                                         onSnackbarText = {},
                                         isLargeScreen = isLargeScreen,
                                         modifier = Modifier
@@ -113,20 +131,22 @@ open class NewMainActivityImpl : ComponentActivity() {
                                     )
                                 }
                             }
+
                             else -> {
                                 Box(
                                     modifier = Modifier.fillMaxSize(),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     ThesaurusScreen(
-                                        query = query,
-                                        onQueryConsumed = { word ->
+                                        query = queryThesaurus,
+                                        onQueryConsumed = {
+                                            queryThesaurus = null
                                         },
                                         shareRequested = false,
                                         onShareConsumed = {
                                         },
                                         isLargeScreen = isLargeScreen,
-                                        onSearchInTab = { word, tab -> },
+                                        onSearchInTab = ::onSearchInTab,
                                         onSnackbarText = {
                                         },
                                         modifier = Modifier
