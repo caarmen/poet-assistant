@@ -54,6 +54,8 @@ import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.Mai
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.ThesaurusScreen
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FavoritesScreen
+import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
+import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WotdScreen
 import ca.rmen.android.poetassistant.settings.SettingsActivity
@@ -69,6 +71,9 @@ open class NewMainActivityImpl : ComponentActivity() {
     @Inject
     lateinit var getRandomWordUseCase: GetRandomWordUseCase
 
+    @Inject
+    lateinit var printPoemUseCase: PrintPoemUseCase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -77,6 +82,7 @@ open class NewMainActivityImpl : ComponentActivity() {
                 Tab.RHYMER,
                 Tab.THESAURUS,
                 Tab.DICTIONARY,
+                Tab.READER,
                 Tab.FAVORITES,
             )
             val coroutineScope = rememberCoroutineScope()
@@ -95,6 +101,7 @@ open class NewMainActivityImpl : ComponentActivity() {
             var shareRequestedRhymer by rememberSaveable { mutableStateOf(false) }
             var shareRequestedThesaurus by rememberSaveable { mutableStateOf(false) }
             var shareRequestedDictionary by rememberSaveable { mutableStateOf(false) }
+            var shareRequestedReader by rememberSaveable { mutableStateOf(false) }
             var shareRequestedWotd by rememberSaveable { mutableStateOf(false) }
             var shareRequestedFavorites by rememberSaveable { mutableStateOf(false) }
             var shareRequestedPattern by rememberSaveable { mutableStateOf(false) }
@@ -111,6 +118,10 @@ open class NewMainActivityImpl : ComponentActivity() {
 
                     Tab.DICTIONARY.ordinal -> {
                         shareRequestedDictionary = true
+                    }
+
+                    Tab.READER.ordinal -> {
+                        shareRequestedReader = true
                     }
 
                     Tab.FAVORITES.ordinal -> {
@@ -352,6 +363,30 @@ open class NewMainActivityImpl : ComponentActivity() {
                                 }
                             }
 
+                            Tab.READER -> {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    ReaderScreen(
+                                        printPoemUseCase = printPoemUseCase,
+                                        onMenuChanged = { menu ->
+                                        },
+                                        onSnackbarText = ::showSnackbar,
+                                        onTtsError = {},
+                                        onImeClosed = {
+                                            // TODO(Step 3): replace with an onRequestAppBarExpand callback;
+                                            // MainScreen will reset the TopAppBarScrollBehavior state to
+                                            // force the app bar expanded.
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .nestedScroll(rememberNestedScrollInteropConnection()),
+                                    )
+
+                                }
+                            }
+
                             Tab.FAVORITES -> {
                                 Box(
                                     modifier = Modifier.fillMaxSize(),
@@ -412,7 +447,6 @@ open class NewMainActivityImpl : ComponentActivity() {
                                     )
                                 }
 
-                            else -> {}
                         }
                     }
                 }
