@@ -32,6 +32,7 @@ porterStemmer = "1.0.0"
 rhymer = "1.2.0"
 robolectric = "4.17"
 uiTestJunit4Android = "1.12.1"
+navigationCompose = "2.10.2"
 
 [libraries]
 
@@ -85,6 +86,7 @@ rhymer = { group = "ca.rmen", name = "rhymer", version.ref = "rhymer" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 robolectric-annotations = { group = "org.robolectric", name = "annotations", version.ref = "robolectric" }
 robolectric-simulator = { group = "org.robolectric", name = "simulator", version.ref = "robolectric" }
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
