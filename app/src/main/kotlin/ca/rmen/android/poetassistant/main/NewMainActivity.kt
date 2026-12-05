@@ -43,6 +43,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.Rhy
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.ThesaurusScreen
+import ca.rmen.android.poetassistant.main.wotd.ui.composables.WotdScreen
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -56,10 +57,15 @@ open class NewMainActivityImpl : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
+            val defaultPages = listOf(
+                Tab.RHYMER,
+                Tab.THESAURUS,
+                Tab.DICTIONARY
+            )
             val coroutineScope = rememberCoroutineScope()
             val snackbarHostState = remember { SnackbarHostState() }
 
-            val pages = listOf(Tab.RHYMER, Tab.THESAURUS, Tab.DICTIONARY)
+            var pages by rememberSaveable { mutableStateOf(defaultPages) }
             val pagerState = rememberPagerState(pageCount = {
                 pages.size
             })
@@ -69,6 +75,7 @@ open class NewMainActivityImpl : ComponentActivity() {
             var shareRequestedRhymer by rememberSaveable { mutableStateOf(false) }
             var shareRequestedThesaurus by rememberSaveable { mutableStateOf(false) }
             var shareRequestedDictionary by rememberSaveable { mutableStateOf(false) }
+            var shareRequestedWotd by rememberSaveable { mutableStateOf(false) }
             var menuItems by remember { mutableStateOf(listOf<SearchBarMenuItem>()) }
             fun onShareMenuItemSelected() {
                 when (pages[pagerState.currentPage]) {
@@ -82,6 +89,10 @@ open class NewMainActivityImpl : ComponentActivity() {
 
                     Tab.DICTIONARY -> {
                         shareRequestedDictionary = true
+                    }
+
+                    Tab.WOTD -> {
+                        shareRequestedWotd = true
                     }
 
                     else -> {}
@@ -98,6 +109,21 @@ open class NewMainActivityImpl : ComponentActivity() {
                 SearchBarMenuItem(
                     title = stringResource(R.string.share),
                     onSelected = ::onShareMenuItemSelected,
+                ),
+                SearchBarMenuItem(
+                    title = stringResource(R.string.action_wotd_history),
+                    onSelected = {
+                        pages = listOf(
+                            Tab.RHYMER,
+                            Tab.DICTIONARY,
+                            Tab.THESAURUS,
+                            Tab.FAVORITES,
+                            Tab.WOTD
+                        )
+                        coroutineScope.launch {
+                            pagerState.scrollToPage(pages.size - 1)
+                        }
+                    }
                 ),
                 SearchBarMenuItem(
                     title = stringResource(R.string.action_about),
@@ -149,6 +175,7 @@ open class NewMainActivityImpl : ComponentActivity() {
                                 isLargeScreen = isLargeScreen,
                                 menuItems = { menuItems },
                                 onSearch = { queryTerm ->
+                                    pages = defaultPages
                                     queryRhymer = queryTerm
                                     queryThesaurus = queryTerm
                                     queryDictionary = queryTerm
@@ -226,7 +253,7 @@ open class NewMainActivityImpl : ComponentActivity() {
                                 }
                             }
 
-                            else -> {
+                            Tab.DICTIONARY -> {
                                 Box(
                                     modifier = Modifier.fillMaxSize(),
                                     contentAlignment = Alignment.Center
@@ -246,6 +273,24 @@ open class NewMainActivityImpl : ComponentActivity() {
                                     )
                                 }
                             }
+
+                            else ->
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    WotdScreen(
+                                        shareRequested = shareRequestedWotd,
+                                        onShareConsumed = {
+                                            shareRequestedWotd = false
+                                        },
+                                        onSearchInTab = ::onSearchInTab,
+                                        onSnackbarText = ::showSnackbar,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .nestedScroll(rememberNestedScrollInteropConnection())
+                                    )
+                                }
                         }
                     }
                 }
