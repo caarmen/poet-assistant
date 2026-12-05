@@ -16,6 +16,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
@@ -23,6 +25,7 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -45,6 +48,8 @@ open class NewMainActivityImpl : ComponentActivity() {
 
         setContent {
             val coroutineScope = rememberCoroutineScope()
+            val snackbarHostState = remember { SnackbarHostState() }
+
             val pages = listOf(Tab.RHYMER, Tab.THESAURUS)
             val pagerState = rememberPagerState(pageCount = {
                 pages.size
@@ -66,11 +71,19 @@ open class NewMainActivityImpl : ComponentActivity() {
                     pagerState.scrollToPage(tab.ordinal)
                 }
             }
+            fun showSnackbar(text: String) {
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(message=text)
+                }
+            }
 
             AppTheme {
                 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class) val isLargeScreen =
                     calculateWindowSizeClass(this).widthSizeClass != WindowWidthSizeClass.Compact
                 Scaffold(
+                    snackbarHost = {
+                        SnackbarHost(hostState = snackbarHostState)
+                    },
                     topBar = {
                         Column(
                             modifier = Modifier.windowInsetsPadding(
@@ -123,7 +136,7 @@ open class NewMainActivityImpl : ComponentActivity() {
                                         shareRequested = false,
                                         onShareConsumed = { },
                                         onSearchInTab = ::onSearchInTab,
-                                        onSnackbarText = {},
+                                        onSnackbarText = ::showSnackbar,
                                         isLargeScreen = isLargeScreen,
                                         modifier = Modifier
                                             .fillMaxSize()
@@ -147,8 +160,7 @@ open class NewMainActivityImpl : ComponentActivity() {
                                         },
                                         isLargeScreen = isLargeScreen,
                                         onSearchInTab = ::onSearchInTab,
-                                        onSnackbarText = {
-                                        },
+                                        onSnackbarText = ::showSnackbar,
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .nestedScroll(rememberNestedScrollInteropConnection())
