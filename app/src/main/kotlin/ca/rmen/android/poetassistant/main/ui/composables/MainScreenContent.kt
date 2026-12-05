@@ -45,14 +45,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
-import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.SuggestionsViewModel.SearchSuggestion
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
+import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBarContent
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 
 const val TABS_TITLE_STRIP_LABEL_TAG = "Tabs_TitleStrip_Label"
 
 /**
- * Stateless app shell UI: a [Scaffold] whose top bar holds the [MainSearchBar]
+ * Stateless app shell UI: a [Scaffold] whose top bar holds the [MainSearchBarContent]
  * and a [PrimaryTabRow], and whose content area is the caller-provided [content] slot.
  */
 @Composable
@@ -63,10 +63,8 @@ fun MainScreenContent(
     showTabText: Boolean,
     showTabIcons: Boolean,
     isLargeScreen: Boolean,
-    suggestions: List<SearchSuggestion>,
     menuItems: () -> List<SearchBarMenuItem>,
     onMenuItemClick: (Int) -> Unit,
-    onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
     onExpandedChange: (Boolean) -> Unit,
     content: @Composable (PaddingValues) -> Unit,
@@ -81,10 +79,8 @@ fun MainScreenContent(
             ) {
                 MainSearchBar(
                     isLargeScreen = isLargeScreen,
-                    suggestions = suggestions,
                     menuItems = menuItems,
                     onMenuItemClick = onMenuItemClick,
-                    onQueryChange = onQueryChange,
                     onSearch = onSearch,
                     onExpandedChange = onExpandedChange,
                 )

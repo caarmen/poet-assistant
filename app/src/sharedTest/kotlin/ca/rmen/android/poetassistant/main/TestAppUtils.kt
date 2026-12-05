@@ -136,10 +136,10 @@ object TestAppUtils {
         CustomChecks.checkFirstDefinition(composeTestRule, expectedFirstDefinition)
     }
 
-    fun starQueryWord(composeTestRule: ComposeTestRule) {
-        composeTestRule.onNodeWithTag(DICTIONARY_FAVORITE_ICON_TAG).assert(isOff())
-        composeTestRule.onNodeWithTag(DICTIONARY_FAVORITE_ICON_TAG).performClick()
-        composeTestRule.onNodeWithTag(DICTIONARY_FAVORITE_ICON_TAG).assert(isOn())
+    fun starQueryWord(composeTestRule: ComposeTestRule, testTag: String = DICTIONARY_FAVORITE_ICON_TAG) {
+        composeTestRule.onNodeWithTag(testTag).assert(isOff())
+        composeTestRule.onNodeWithTag(testTag).performClick()
+        composeTestRule.onNodeWithTag(testTag).assert(isOn())
     }
     fun unStarQueryWord(composeTestRule: ComposeTestRule, testTag: String) {
         composeTestRule.onNodeWithTag(testTag).assert(isOn())
