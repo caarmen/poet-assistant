@@ -33,12 +33,14 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -46,6 +48,7 @@ import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.AboutActivity
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DictionaryScreen
@@ -82,6 +85,7 @@ open class NewMainActivityImpl : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
+            val mainScreenViewModel: MainScreenViewModel = hiltViewModel()
             val defaultPages = listOf(
                 Tab.RHYMER,
                 Tab.THESAURUS,
@@ -97,7 +101,12 @@ open class NewMainActivityImpl : ComponentActivity() {
             var pages by rememberSaveable { mutableStateOf(defaultPages) }
             val pagerState = rememberPagerState(pageCount = {
                 pages.size
-            })
+            }, initialPage = mainScreenViewModel.getSelectedTab().ordinal)
+            LaunchedEffect(pagerState) {
+                snapshotFlow { pagerState.currentPage }.collect { page ->
+                    mainScreenViewModel.setSelectedTab(pages[page])
+                }
+            }
             var queryRhymer by rememberSaveable { mutableStateOf<String?>(null) }
             var queryThesaurus by rememberSaveable { mutableStateOf<String?>(null) }
             var queryDictionary by rememberSaveable { mutableStateOf<String?>(null) }
