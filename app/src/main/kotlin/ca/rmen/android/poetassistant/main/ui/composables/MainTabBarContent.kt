@@ -1,0 +1,96 @@
+package ca.rmen.android.poetassistant.main.ui.composables
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.TABS_TITLE_STRIP_LABEL_TAG
+import ca.rmen.android.poetassistant.main.Tab
+
+@Composable
+fun MainTabBarContent(
+    selectedTabIndex: Int,
+    showTabText: Boolean,
+    showTabIcons: Boolean,
+    pages: List<Tab>,
+    onTabClicked: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
+        pages.forEachIndexed { index, tab ->
+            val tabLabel = tabName(tab)
+            Tab(
+                text = if (showTabText) {
+                    { Text(tabLabel) }
+                } else null,
+                icon = if (showTabIcons) {
+                    {
+                        Icon(
+                            painterResource(tabIcon(tab)),
+                            contentDescription = tabLabel
+                        )
+                    }
+                } else null,
+                selected = selectedTabIndex == index,
+                onClick = { onTabClicked(index) }
+            )
+        }
+    }
+    // Icon-only tabs (showTabText=false): show the selected tab's
+    // name as a strip below the tabs, replacing the legacy
+    // PagerTitleStrip: same background as the tab row, with a
+    // bottom divider.
+    if (!showTabText) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = tabName(pages[selectedTabIndex]),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.testTag(TABS_TITLE_STRIP_LABEL_TAG)
+            )
+        }
+        HorizontalDivider()
+    }
+}
+
+@Composable
+private fun tabName(tab: Tab): String = when (tab) {
+    Tab.PATTERN -> stringResource(R.string.tab_pattern)
+    Tab.FAVORITES -> stringResource(R.string.tab_favorites)
+    Tab.WOTD -> stringResource(R.string.tab_wotd)
+    Tab.RHYMER -> stringResource(R.string.tab_rhymer)
+    Tab.THESAURUS -> stringResource(R.string.tab_thesaurus)
+    Tab.DICTIONARY -> stringResource(R.string.tab_dictionary)
+    Tab.READER -> stringResource(R.string.tab_reader)
+}
+
+@DrawableRes
+private fun tabIcon(tab: Tab): Int = when (tab) {
+    // Use the vector _default variants: the ic_tab_* top-level drawables are
+    // state-list selectors, which painterResource cannot load in tests. Tab
+    // already tints the icon based on the selected state.
+    Tab.PATTERN -> R.drawable.ic_tab_pattern_default
+    Tab.FAVORITES -> R.drawable.ic_tab_star_default
+    Tab.WOTD -> R.drawable.ic_tab_wotd_default
+    Tab.RHYMER -> R.drawable.ic_tab_rhymer_default
+    Tab.THESAURUS -> R.drawable.ic_tab_thesaurus_default
+    Tab.DICTIONARY -> R.drawable.ic_tab_dictionary_default
+    Tab.READER -> R.drawable.ic_tab_reader_default
+}
