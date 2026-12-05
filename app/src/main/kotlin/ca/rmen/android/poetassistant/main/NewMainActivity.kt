@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.AboutActivity
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DictionaryScreen
+import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RhymerScreen
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
@@ -47,10 +48,15 @@ import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class NewMainActivity : NewMainActivityImpl()
 open class NewMainActivityImpl : ComponentActivity() {
+
+    @Inject
+    lateinit var getRandomWordUseCase: GetRandomWordUseCase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -91,7 +97,24 @@ open class NewMainActivityImpl : ComponentActivity() {
                 }
             }
 
+            fun search(queryTerm: String) {
+                pages = defaultPages
+                queryRhymer = queryTerm
+                queryThesaurus = queryTerm
+                queryDictionary = queryTerm
+            }
+
             menuItems = listOf(
+                SearchBarMenuItem(
+                    title = stringResource(R.string.action_random_word),
+                    onSelected = {
+                        coroutineScope.launch {
+                            getRandomWordUseCase()?.let {
+                                search(it)
+                            }
+                        }
+                    }
+                ),
                 SearchBarMenuItem(
                     title = stringResource(R.string.action_settings),
                     onSelected = {
@@ -157,12 +180,7 @@ open class NewMainActivityImpl : ComponentActivity() {
                             MainSearchBar(
                                 isLargeScreen = isLargeScreen,
                                 menuItems = { menuItems },
-                                onSearch = { queryTerm ->
-                                    pages = defaultPages
-                                    queryRhymer = queryTerm
-                                    queryThesaurus = queryTerm
-                                    queryDictionary = queryTerm
-                                },
+                                onSearch = ::search,
                                 onExpandedChange = {},
                             )
                             PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
