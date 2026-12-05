@@ -12,7 +12,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.fragment.app.Fragment
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.TabMenuActions
 import ca.rmen.android.poetassistant.main.dictionaries.rt.OnWordClickListener
@@ -50,13 +49,11 @@ class FavoritesFragment : Fragment(), TabMenuActions {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
             setContent {
-                val viewModel: FavoritesScreenViewModel = hiltViewModel()
                 val isVisible by isVisibleFlow.collectAsState()
                 val shareRequested by shareRequestedShim.collectAsStateWithLifecycle()
                 AppTheme {
                     if (isVisible) {
                         FavoritesScreen(
-                            viewModel = viewModel,
                             shareRequested = shareRequested,
                             onShareConsumed = {
                                 shareRequestedShim.compareAndSet(true, false)
