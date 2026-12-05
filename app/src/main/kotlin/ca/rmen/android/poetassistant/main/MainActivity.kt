@@ -193,7 +193,7 @@ open class MainActivityImpl : AppCompatActivity(), MenuHostProvider, OnWordClick
                     showTabText = showTabText,
                     showTabIcons = showTabIcons,
                     isLargeScreen = isLargeScreen,
-                    menuItems = { buildMenuItems(menuToolbar.menu) },
+                    menuItems = buildMenuItems(menuToolbar.menu),
                     onMenuItemClick = { id -> menuToolbar.menu.performIdentifierAction(id, 0) },
                     onSearch = { term ->
                         mSearch.search(term)

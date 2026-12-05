@@ -42,7 +42,7 @@ fun MainScreen(
     showTabText: Boolean,
     showTabIcons: Boolean,
     isLargeScreen: Boolean,
-    menuItems: () -> List<SearchBarMenuItem>,
+    menuItems: List<SearchBarMenuItem>,
     onMenuItemClick: (Int) -> Unit,
     onSearch: (String) -> Unit,
     onExpandedChange: (Boolean) -> Unit,

@@ -95,7 +95,7 @@ data class SearchBarMenuItem(
 fun MainSearchBarContent(
     isLargeScreen: Boolean,
     suggestions: List<SearchSuggestion>,
-    menuItems: () -> List<SearchBarMenuItem>,
+    menuItems: List<SearchBarMenuItem>,
     onMenuItemClick: (Int) -> Unit,
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
@@ -166,7 +166,7 @@ fun MainSearchBarContent(
                             onDismissRequest = { showMenu = false },
                         ) {
                             MenuContent(
-                                items = menuItems(),
+                                items = menuItems,
                                 onItemClick = { id ->
                                     showMenu = false
                                     onMenuItemClick(id)
