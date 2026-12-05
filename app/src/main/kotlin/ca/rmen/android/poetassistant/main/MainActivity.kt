@@ -354,14 +354,16 @@ open class MainActivityImpl : ComponentActivity() {
                     HorizontalPager(
                         state = pagerState,
                         beyondViewportPageCount = 5,
-                        modifier = Modifier.padding(contentPadding).testTag(MAIN_PAGER_TAG)
+                        modifier = Modifier
+                            .padding(contentPadding)
+                            .testTag(MAIN_PAGER_TAG)
                     ) { page ->
-                        when (pages[page]) {
-                            Tab.RHYMER -> {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            when (pages[page]) {
+                                Tab.RHYMER -> {
                                     RhymerScreen(
                                         query = queryRhymer,
                                         onQueryConsumed = {
@@ -379,13 +381,8 @@ open class MainActivityImpl : ComponentActivity() {
                                             .nestedScroll(rememberNestedScrollInteropConnection())
                                     )
                                 }
-                            }
 
-                            Tab.THESAURUS -> {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                                Tab.THESAURUS -> {
                                     ThesaurusScreen(
                                         query = queryThesaurus,
                                         onQueryConsumed = {
@@ -403,13 +400,8 @@ open class MainActivityImpl : ComponentActivity() {
                                             .nestedScroll(rememberNestedScrollInteropConnection())
                                     )
                                 }
-                            }
 
-                            Tab.DICTIONARY -> {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                                Tab.DICTIONARY -> {
                                     DictionaryScreen(
                                         query = queryDictionary,
                                         onQueryConsumed = {
@@ -424,13 +416,8 @@ open class MainActivityImpl : ComponentActivity() {
                                             .nestedScroll(rememberNestedScrollInteropConnection())
                                     )
                                 }
-                            }
 
-                            Tab.READER -> {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                                Tab.READER -> {
                                     ReaderScreen(
                                         printPoemUseCase = printPoemUseCase,
                                         onMenuChanged = { menu ->
@@ -450,13 +437,8 @@ open class MainActivityImpl : ComponentActivity() {
                                     )
 
                                 }
-                            }
 
-                            Tab.FAVORITES -> {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                                Tab.FAVORITES -> {
                                     FavoritesScreen(
                                         shareRequested = shareRequestedFavorites,
                                         onShareConsumed = {
@@ -469,13 +451,8 @@ open class MainActivityImpl : ComponentActivity() {
                                             .nestedScroll(rememberNestedScrollInteropConnection())
                                     )
                                 }
-                            }
 
-                            Tab.PATTERN -> {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                                Tab.PATTERN -> {
                                     PatternScreen(
                                         query = queryPattern,
                                         onQueryConsumed = {
@@ -492,13 +469,8 @@ open class MainActivityImpl : ComponentActivity() {
                                             .nestedScroll(rememberNestedScrollInteropConnection())
                                     )
                                 }
-                            }
 
-                            Tab.WOTD ->
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                                Tab.WOTD ->
                                     WotdScreen(
                                         shareRequested = shareRequestedWotd,
                                         onShareConsumed = {
@@ -510,7 +482,7 @@ open class MainActivityImpl : ComponentActivity() {
                                             .fillMaxSize()
                                             .nestedScroll(rememberNestedScrollInteropConnection())
                                     )
-                                }
+                            }
                         }
                     }
                 }
