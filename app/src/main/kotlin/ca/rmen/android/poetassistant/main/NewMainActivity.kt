@@ -44,6 +44,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.Rhy
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.ThesaurusScreen
+import ca.rmen.android.poetassistant.main.favorites.ui.composables.FavoritesScreen
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WotdScreen
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
@@ -66,7 +67,8 @@ open class NewMainActivityImpl : ComponentActivity() {
             val defaultPages = listOf(
                 Tab.RHYMER,
                 Tab.THESAURUS,
-                Tab.DICTIONARY
+                Tab.DICTIONARY,
+                Tab.FAVORITES,
             )
             val coroutineScope = rememberCoroutineScope()
             val snackbarHostState = remember { SnackbarHostState() }
@@ -82,6 +84,7 @@ open class NewMainActivityImpl : ComponentActivity() {
             var shareRequestedThesaurus by rememberSaveable { mutableStateOf(false) }
             var shareRequestedDictionary by rememberSaveable { mutableStateOf(false) }
             var shareRequestedWotd by rememberSaveable { mutableStateOf(false) }
+            var shareRequestedFavorites by rememberSaveable { mutableStateOf(false) }
             var menuItems by remember { mutableStateOf(listOf<SearchBarMenuItem>()) }
             fun onShareMenuItemSelected() {
                 when (pages[pagerState.currentPage]) {
@@ -95,6 +98,10 @@ open class NewMainActivityImpl : ComponentActivity() {
 
                     Tab.DICTIONARY -> {
                         shareRequestedDictionary = true
+                    }
+
+                    Tab.FAVORITES -> {
+                        shareRequestedFavorites = true
                     }
 
                     Tab.WOTD -> {
@@ -167,9 +174,11 @@ open class NewMainActivityImpl : ComponentActivity() {
                         queryThesaurus = word
                     }
 
-                    else -> {
+                    Tab.DICTIONARY -> {
                         queryDictionary = word
                     }
+
+                    else -> {}
                 }
                 coroutineScope.launch {
                     pagerState.scrollToPage(tab.ordinal)
@@ -293,7 +302,26 @@ open class NewMainActivityImpl : ComponentActivity() {
                                 }
                             }
 
-                            else ->
+                            Tab.FAVORITES -> {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    FavoritesScreen(
+                                        shareRequested = shareRequestedFavorites,
+                                        onShareConsumed = {
+                                            shareRequestedFavorites = false
+                                        },
+                                        onSearchInTab = ::onSearchInTab,
+                                        onSnackbarText = ::showSnackbar,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .nestedScroll(rememberNestedScrollInteropConnection())
+                                    )
+                                }
+                            }
+
+                            Tab.WOTD ->
                                 Box(
                                     modifier = Modifier.fillMaxSize(),
                                     contentAlignment = Alignment.Center
@@ -310,6 +338,8 @@ open class NewMainActivityImpl : ComponentActivity() {
                                             .nestedScroll(rememberNestedScrollInteropConnection())
                                     )
                                 }
+
+                            else -> {}
                         }
                     }
                 }
