@@ -63,7 +63,6 @@ import ca.rmen.android.poetassistant.main.favorites.ui.composables.FavoritesScre
 import ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
 import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
-import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WotdScreen
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
@@ -72,6 +71,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 const val MAIN_PAGER_TAG = "Main_Pager"
+const val TABS_TITLE_STRIP_LABEL_TAG = "Tabs_TitleStrip_Label"
 
 @AndroidEntryPoint
 class NewMainActivity : NewMainActivityImpl()

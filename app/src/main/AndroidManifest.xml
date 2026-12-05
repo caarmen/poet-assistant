@@ -44,7 +44,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/AppTheme">
+        android:theme="@style/Theme.Material3.DayNight.NoActionBar">
         <!--
             Set windowSoftInputMode=adjustPan.
             Without this, we have this problem:
@@ -58,19 +58,10 @@
             You'd have to swipe the view to scroll it up, to reveal the new lines.
         -->
         <activity
-            android:name=".main.MainActivity"
-            android:label="@string/app_name"
-            android:launchMode="singleTask"
-            android:theme="@style/AppTheme.NoActionBar"
-            android:windowSoftInputMode="adjustResize"
-            android:exported="true">
-
-        </activity>
-        <activity
             android:name=".main.NewMainActivity"
             android:label="@string/app_name"
             android:launchMode="singleTask"
-            android:theme="@style/AppTheme.NoActionBar"
+            android:theme="@style/Theme.Material3.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize"
             android:exported="true" >
             <intent-filter>
@@ -146,7 +137,7 @@
             android:name=".about.AboutActivity"
             android:label="@string/app_name"
             android:parentActivityName=".main.NewMainActivity"
-            android:theme="@style/AppTheme.NoActionBar"
+            android:theme="@style/Theme.Material3.DayNight.NoActionBar">
             tools:ignore="UnusedAttribute">
             <!-- Parent activity meta-data to support 4.0 -->
             <meta-data
@@ -157,7 +148,7 @@
             android:name=".about.LicenseActivity"
             android:label="@string/license_title"
             android:parentActivityName=".about.AboutActivity"
-            android:theme="@style/AppTheme.NoActionBar"
+            android:theme="@style/Theme.Material3.DayNight.NoActionBar">
             tools:ignore="UnusedAttribute">
             <!-- Parent activity meta-data to support 4.0 -->
             <meta-data
@@ -168,7 +159,7 @@
             android:name=".settings.SettingsActivity"
             android:label="@string/title_activity_settings"
             android:parentActivityName=".main.NewMainActivity"
-            android:theme="@style/AppTheme.NoActionBar"
+            android:theme="@style/Theme.Material3.DayNight.NoActionBar"
             tools:ignore="UnusedAttribute">
             <!-- Parent activity meta-data to support 4.0 -->
             <meta-data

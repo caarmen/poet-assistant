@@ -73,8 +73,6 @@ data class MenuItem(
  * @param printPoemUseCase Use case to print the current poem.
  * @param onMenuChanged Callback to report the current menu items to the
  * caller, so the app bar can render them.
- * @param onPendingOperation Callback to report whether a pending operation
- * (e.g. file open or save) is in progress.
  * @param onSnackbarText Callback to request showing a snackbar message.
  * @param onTtsError Callback to request showing the TTS error snackbar,
  * which offers an action to open the system voice settings.
@@ -86,7 +84,6 @@ data class MenuItem(
 fun ReaderScreen(
     printPoemUseCase: PrintPoemUseCase,
     onMenuChanged: (List<MenuItem>) -> Unit,
-    onPendingOperation: (Boolean) -> Unit = {}, // TODO remove this
     onSnackbarText: (String) -> Unit,
     onTtsError: (String) -> Unit,
     onImeClosed: () -> Unit,
@@ -106,14 +103,12 @@ fun ReaderScreen(
 
     val openPoemLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            onPendingOperation(false)
             // A canceled picker yields a null uri: do nothing.
             uri?.let(viewModel::onOpenPoem)
         }
 
     val saveAsPoemLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-            onPendingOperation(false)
             uri?.let(viewModel::onSavePoemAs)
         }
 
@@ -170,7 +165,6 @@ fun ReaderScreen(
                 newPoemDialogState = true
             }),
             MenuItem(id = R.id.action_open, titleResId = R.string.file_open, onSelected = {
-                onPendingOperation(true)
                 openPoemLauncher.launch(arrayOf("text/plain"))
             }),
             MenuItem(id = R.id.action_save, titleResId = R.string.file_save, enabled=hasSavedPoem, onSelected = {
@@ -179,7 +173,6 @@ fun ReaderScreen(
             MenuItem(id = R.id.action_save_as, titleResId = R.string.file_save_as, enabled=hasPoemText, onSelected = {
                 val filename = viewModel.getSaveAsFilename()
                 if (!filename.isNullOrBlank()) {
-                    onPendingOperation(true)
                     saveAsPoemLauncher.launch(filename)
                 }
             }),
