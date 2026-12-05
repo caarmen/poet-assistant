@@ -33,6 +33,7 @@ import ca.rmen.android.poetassistant.main.TestAppUtils.starQueryWord
 import ca.rmen.android.poetassistant.main.TestAppUtils.unStarQueryWord
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerRight
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_STAR_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_ITEM_STAR_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_HEADER_STAR_TAG
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FAVORITE_ITEM_STAR_TAG
@@ -65,7 +66,7 @@ class FavoritesTest {
     fun favoritesTest() {
         val context: Context = activityTestRule.activity
         search(composeTestRule, "cheesecake")
-        starQueryWord(composeTestRule)
+        starQueryWord(composeTestRule, testTag= RHYMER_HEADER_STAR_TAG)
         composeTestRule.onNodeWithTag("${RHYMER_ITEM_STAR_TAG}ache").performClick()
         swipeViewPagerLeft(4)
         checkAllStarredWords(context, composeTestRule, "cheesecake", "ache")
