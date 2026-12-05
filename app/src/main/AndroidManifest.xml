@@ -64,11 +64,6 @@
             android:theme="@style/AppTheme.NoActionBar"
             android:windowSoftInputMode="adjustResize"
             android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
 
         </activity>
         <activity
@@ -78,6 +73,11 @@
             android:theme="@style/AppTheme.NoActionBar"
             android:windowSoftInputMode="adjustResize"
             android:exported="true" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
             <!-- Deep links -->
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.VIEW" />
@@ -145,13 +145,13 @@
         <activity
             android:name=".about.AboutActivity"
             android:label="@string/app_name"
-            android:parentActivityName=".main.MainActivity"
+            android:parentActivityName=".main.NewMainActivity"
             android:theme="@style/AppTheme.NoActionBar"
             tools:ignore="UnusedAttribute">
             <!-- Parent activity meta-data to support 4.0 -->
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="ca.rmen.android.poetassistant.main.MainActivity" />
+                android:value="ca.rmen.android.poetassistant.main.NewMainActivity" />
         </activity>
         <activity
             android:name=".about.LicenseActivity"
@@ -167,13 +167,13 @@
         <activity
             android:name=".settings.SettingsActivity"
             android:label="@string/title_activity_settings"
-            android:parentActivityName=".main.MainActivity"
+            android:parentActivityName=".main.NewMainActivity"
             android:theme="@style/AppTheme.NoActionBar"
             tools:ignore="UnusedAttribute">
             <!-- Parent activity meta-data to support 4.0 -->
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="ca.rmen.android.poetassistant.main.MainActivity" />
+                android:value="ca.rmen.android.poetassistant.main.NewMainActivity" />
         </activity>
 
         <provider
