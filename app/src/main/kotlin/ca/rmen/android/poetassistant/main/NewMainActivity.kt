@@ -5,18 +5,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -37,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import ca.rmen.android.poetassistant.R
@@ -48,6 +53,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.Mai
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.ThesaurusScreen
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FavoritesScreen
+import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WotdScreen
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
@@ -228,6 +234,25 @@ open class NewMainActivityImpl : ComponentActivity() {
                                         }
                                     )
                                 }
+                            }
+                            // Icon-only tabs (showTabText=false): show the selected tab's
+                            // name as a strip below the tabs, replacing the legacy
+                            // PagerTitleStrip: same background as the tab row, with a
+                            // bottom divider.
+                            if (!showTabText) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.surface),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = tabName(pages[pagerState.currentPage]),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.testTag(TABS_TITLE_STRIP_LABEL_TAG)
+                                    )
+                                }
+                                HorizontalDivider()
                             }
                         }
                     },
