@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -20,31 +22,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.theme.AppTheme
+import kotlinx.coroutines.launch
 
 class NewMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val tabs = listOf(Tab.RHYMER, Tab.THESAURUS)
 
         setContent {
-            val navController = rememberNavController()
-            val startDestination = Tab.RHYMER
-            var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
+            val pages = listOf(Tab.RHYMER, Tab.THESAURUS)
+            val pagerState = rememberPagerState(pageCount = {
+                pages.size
+            })
 
             AppTheme {
                 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class) val isLargeScreen =
@@ -63,20 +57,17 @@ class NewMainActivity : ComponentActivity() {
                                 onSearch = {},
                                 onExpandedChange = {},
                             )
-                            PrimaryTabRow(selectedTabIndex = selectedDestination) {
-                                tabs.forEachIndexed { index, destination ->
+                            PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
+                                val coroutineScope = rememberCoroutineScope()
+                                pages.forEachIndexed { index, title ->
                                     Tab(
-                                        selected = selectedDestination == index,
+                                        text = { Text(title.name) },
+                                        selected = pagerState.currentPage == index,
                                         onClick = {
-                                            navController.navigate(route = destination.name)
-                                            selectedDestination = index
-                                        },
-                                        text = {
-                                            Text(
-                                                text = destination.name,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
+                                            coroutineScope.launch {
+                                                // Call scroll to on pagerState
+                                                pagerState.scrollToPage(index)
+                                            }
                                         }
                                     )
                                 }
@@ -84,45 +75,27 @@ class NewMainActivity : ComponentActivity() {
                         }
                     },
                 ) { contentPadding ->
-                    AppNavHost(
-                        navController,
-                        startDestination,
+                    HorizontalPager(
+                        state = pagerState,
                         modifier = Modifier.padding(contentPadding)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun AppNavHost(
-    navController: NavHostController,
-    startDestination: Tab,
-    modifier: Modifier = Modifier
-) {
-    NavHost(
-        navController,
-        startDestination = startDestination.name,
-    ) {
-        Tab.entries.forEach { destination ->
-            composable(destination.name) {
-                when (destination) {
-                    Tab.RHYMER -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("Rhymer")
-                        }
-                    }
-
-                    else -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("Thesaurus")
+                    ) { page ->
+                        when (pages[page]) {
+                            Tab.RHYMER -> {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("Rhymer")
+                                }
+                            }
+                            else -> {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("Thesaurus")
+                                }
+                            }
                         }
                     }
                 }
