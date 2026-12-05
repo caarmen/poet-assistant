@@ -14,7 +14,6 @@ fun MainSearchBar(
     onSearch: (String) -> Unit,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    onMenuItemClick: (Int) -> Unit = {},
 ) {
     val suggestionsViewModel: SuggestionsViewModel = hiltViewModel()
     val suggestions by suggestionsViewModel.suggestions.collectAsStateWithLifecycle()
@@ -22,7 +21,6 @@ fun MainSearchBar(
         isLargeScreen = isLargeScreen,
         suggestions = suggestions,
         menuItems = menuItems,
-        onMenuItemClick = onMenuItemClick,
         onQueryChange = suggestionsViewModel::setTypedText,
         onSearch = {
             suggestionsViewModel.addSuggestion(it)
