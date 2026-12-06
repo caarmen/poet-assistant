@@ -19,21 +19,23 @@
 
 package ca.rmen.android.poetassistant.shared.main
 
-import android.app.Activity
+import android.content.ComponentName
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DICTIONARY_SCREEN_CONTENT_EMPTY_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.search.RhymerRouterActivity
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_SCREEN_CONTENT_EMPTY_TAG
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -52,30 +54,32 @@ class RhymerRouterTest {
     val hiltTestRule: HiltAndroidRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<RhymerRouterActivity> =
-        PoetAssistantActivityTestRule(RhymerRouterActivity::class.java, false)
+    val composeTestRule = createComposeRule()
 
     @Test
     fun onTextRouted() {
+        val context = getInstrumentation().targetContext
         val intent = Intent(Intent.ACTION_PROCESS_TEXT).apply {
             putExtra(Intent.EXTRA_PROCESS_TEXT, "polyvalent")
+            component = ComponentName(context, RhymerRouterActivity::class.java)
         }
-        val activity: Activity = activityTestRule.launchActivity(intent)
-        composeTestRule.waitForIdle()
-        checkTitleStripOrTab(composeTestRule, R.string.tab_rhymer)
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText(
-            text=activity.getString(R.string.empty_rhymer_list_with_query, "polyvalent"),
-            substring = true,
-        ).assertIsDisplayed()
-        swipeViewPagerLeft(1)
-        // Thesaurus
-        composeTestRule.onNodeWithTag(THESAURUS_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
-        swipeViewPagerLeft(1)
-        // Dictionary
-        composeTestRule.onNodeWithTag(DICTIONARY_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
+        ActivityScenario.launch<RhymerRouterActivity>(intent).use {
+            composeTestRule.waitForIdle()
+            checkTitleStripOrTab(composeTestRule, R.string.tab_rhymer)
+            composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithText(
+                text=context.getString(R.string.empty_rhymer_list_with_query, "polyvalent"),
+                substring = true,
+            ).assertIsDisplayed()
+            swipeViewPagerLeft(1)
+            // Thesaurus
+            composeTestRule.onNodeWithTag(THESAURUS_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
+            swipeViewPagerLeft(1)
+            // Dictionary
+            composeTestRule.onNodeWithTag(DICTIONARY_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
+        }
     }
 }

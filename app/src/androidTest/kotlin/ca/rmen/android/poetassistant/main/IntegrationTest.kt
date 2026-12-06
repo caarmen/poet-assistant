@@ -25,7 +25,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.pressBack
@@ -53,7 +53,7 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerRight
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule
@@ -71,11 +71,12 @@ class IntegrationTest {
 
     @JvmField
     @Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
 
 
     private data class IntegrationTestScenario(
@@ -105,7 +106,7 @@ class IntegrationTest {
     )
 
     private fun runIntegrationTest(data: IntegrationTestScenario) {
-        val context: Context = activityTestRule.activity
+        val context: Context = composeTestRule.activity
         swipeViewPagerLeft(4)
         checkAllStarredWords(context, composeTestRule)
         swipeViewPagerRight(4)
@@ -127,7 +128,7 @@ class IntegrationTest {
         typeAndSpeakPoem(composeTestRule, data.poem)
         clearPoem(composeTestRule)
         // clearing the search history doesn't erase starred words
-        clearSearchHistory(composeTestRule, activityTestRule.activity)
+        clearSearchHistory(composeTestRule, composeTestRule.activity)
         swipeViewPagerLeft(1)
         checkAllStarredWords(context, composeTestRule, data.secondSynonymForFirstRhyme)
         clearStarredWords(composeTestRule)
@@ -135,7 +136,7 @@ class IntegrationTest {
     }
 
     private fun runCleanLayoutIntegrationTest(data: IntegrationTestScenario) {
-        val context: Context = activityTestRule.activity
+        val context: Context = composeTestRule.activity
         useCleanLayout()
         swipeViewPagerLeft(4)
         checkAllStarredWords(context, composeTestRule)
@@ -158,7 +159,7 @@ class IntegrationTest {
         typeAndSpeakPoem(composeTestRule, data.poem)
         clearPoem(composeTestRule)
         // clearing the search history doesn't erase starred words
-        clearSearchHistory(composeTestRule, activityTestRule.activity)
+        clearSearchHistory(composeTestRule, composeTestRule.activity)
         swipeViewPagerLeft(1)
         checkAllStarredWords(context, composeTestRule, data.secondSynonymForFirstRhyme)
         clearStarredWords(composeTestRule)
@@ -187,7 +188,7 @@ class IntegrationTest {
 
     @Test
     fun copyCleanLayoutTest() {
-        val context: Context = activityTestRule.activity
+        val context: Context = composeTestRule.activity
         useCleanLayout()
         search(composeTestRule, "donkey")
         val wordToCopy = "swanky"
@@ -200,31 +201,31 @@ class IntegrationTest {
     @Test
     fun themeTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_theme_title)
-        composeTestRule.onNode(hasText(activityTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
-        composeTestRule.onNode(hasText(activityTestRule.activity.getString(R.string.pref_theme_value_dark)) and isSelectable()).performClick()
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_theme_title)
+        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
+        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_dark)) and isSelectable()).performClick()
         pressBack()
 
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_theme_title)
-        composeTestRule.onNode(hasText(activityTestRule.activity.getString(R.string.pref_theme_value_dark)) and isSelectable()).assertIsSelected()
-        composeTestRule.onNode(hasText(activityTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).performClick()
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_theme_title)
+        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_dark)) and isSelectable()).assertIsSelected()
+        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).performClick()
         pressBack()
 
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_theme_title)
-        composeTestRule.onNode(hasText(activityTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
-        composeTestRule.onNode(hasText(activityTestRule.activity.getString(R.string.pref_theme_value_light)) and isSelectable()).performClick()
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_theme_title)
+        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
+        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_light)) and isSelectable()).performClick()
         pressBack()
 
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_theme_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_theme_title)
     }
 
     private fun useCleanLayout() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_layout_title)
-        composeTestRule.onNode(hasText(activityTestRule.activity.getString(R.string.pref_layout_value_clean)) and isSelectable()).performClick()
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_layout_title)
+        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_layout_value_clean)) and isSelectable()).performClick()
         pressBack()
     }
 }

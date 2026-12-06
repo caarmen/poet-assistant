@@ -21,11 +21,12 @@ package ca.rmen.android.poetassistant.shared.main
 
 import android.content.Context
 import android.content.Intent
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.test.espresso.intent.Intents.intended
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasExtra
+import androidx.test.espresso.intent.rule.IntentsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import ca.rmen.android.poetassistant.R
@@ -33,7 +34,7 @@ import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestAppUtils.search
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantIntentsTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WOTD_SCREEN_CONTENT_LIST_TAG
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -56,11 +57,13 @@ class ShareTest {
     val hiltTestRule: HiltAndroidRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantIntentsTestRule<MainActivity> =
-        PoetAssistantIntentsTestRule(MainActivity::class.java)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 3)
+    val intentsTestRule = IntentsRule()
 
     @Test
     fun shareRhymesTest() {
@@ -93,7 +96,7 @@ class ShareTest {
 
     @Test
     fun shareWotdTest() {
-        val context: Context = activityTestRule.activity
+        val context: Context = composeTestRule.activity
         openMenuItem(composeTestRule, R.string.action_wotd_history)
         // Wait for the history to load, not just for Compose to be idle:
         // the history loads on a background dispatcher, and the share menu
@@ -119,15 +122,4 @@ class ShareTest {
         ))
     }
 
-    private fun checkShareIntentEquals(expectedText: String) {
-        intended(allOf(
-            hasAction(Intent.ACTION_CHOOSER),
-            hasExtra(`is`(Intent.EXTRA_INTENT),
-                allOf(
-                    hasAction(Intent.ACTION_SEND),
-                    hasExtra(Intent.EXTRA_TEXT, expectedText)
-                )
-            )
-        ))
-    }
 }

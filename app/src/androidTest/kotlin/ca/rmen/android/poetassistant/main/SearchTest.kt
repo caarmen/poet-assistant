@@ -24,7 +24,7 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -52,7 +52,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.P
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PATTERN_SCREEN_CONTENT_MAX_RESULTS_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_STAR_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SEARCH_INPUT_FIELD_TAG
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule
@@ -68,12 +68,14 @@ class SearchTest {
     @Rule(order = 0)
     val hiltTestRule = HiltAndroidRule(this)
 
-    @get:Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    @JvmField
+    @Rule(order = 1)
+    val cleanupTestRule = CleanupTestRule()
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
 
     @Test
     fun searchSuggestionsTest() {
@@ -85,16 +87,16 @@ class SearchTest {
         checkSearchSuggestions(composeTestRule, "heavyset")
 
         typeQuery(composeTestRule, "z")
-        checkRootViewCount(activityTestRule.activity, 2)
+        checkRootViewCount(composeTestRule.activity, 2)
     }
 
     @Test
     fun searchHistoryTest() {
         openSearchView(composeTestRule)
-        checkRootViewCount(activityTestRule.activity, 1)
+        checkRootViewCount(composeTestRule.activity, 1)
 
         typeQuery(composeTestRule, "carmen")
-        checkRootViewCount(activityTestRule.activity, 2)
+        checkRootViewCount(composeTestRule.activity, 2)
 
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performImeAction()
 
@@ -104,7 +106,7 @@ class SearchTest {
         checkSearchSuggestions(composeTestRule, "carmen")
 
         typeQuery(composeTestRule, "benoit")
-        checkRootViewCount(activityTestRule.activity, 2)
+        checkRootViewCount(composeTestRule.activity, 2)
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performImeAction()
         getInstrumentation().waitForIdleSync()
 
@@ -119,6 +121,7 @@ class SearchTest {
         Espresso.pressBack()
         Espresso.onIdle()
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performTextClearance()
+        composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performClick()
         typeQuery(composeTestRule, "carme")
         checkSearchSuggestions(composeTestRule, "carmen", "carmelite")
         Espresso.pressBack()
@@ -127,17 +130,17 @@ class SearchTest {
 
         composeTestRule.waitForIdle()
         SystemClock.sleep(500) // :( the previous idle apis aren't enough
-        clearSearchHistory(composeTestRule, activityTestRule.activity)
+        clearSearchHistory(composeTestRule, composeTestRule.activity)
 
         openSearchView(composeTestRule)
-        checkRootViewCount(activityTestRule.activity, 1)
+        checkRootViewCount(composeTestRule.activity, 1)
         typeQuery(composeTestRule, "carme")
         checkSearchSuggestions(composeTestRule, "carmelite")
     }
 
     @Test
     fun patternSearchTest() {
-        val context: Context = activityTestRule.activity
+        val context: Context = composeTestRule.activity
         search(composeTestRule, "h*llo")
         checkPatterns(context, composeTestRule, "h*llo", "hello", "hermosillo", "hollo", "hullo")
         search(composeTestRule, "h*llz")
@@ -158,7 +161,7 @@ class SearchTest {
         // Scroll down so we can search again.
         onView(withId(android.R.id.content)).perform(swipeDown())
         search(composeTestRule, "he*o")
-        checkPatterns(activityTestRule.activity, composeTestRule, "he*o", "hello", "head honcho", "hector hugh munro",
+        checkPatterns(composeTestRule.activity, composeTestRule, "he*o", "hello", "head honcho", "hector hugh munro",
                 "herero", "hereto", "hermosillo", "hero")
         composeTestRule.onNodeWithTag("${PATTERN_ITEM_STAR_TAG}hello").assertIsOn()
     }

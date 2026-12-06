@@ -30,7 +30,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -41,7 +41,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.BuildConfig
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule
@@ -56,6 +55,7 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerRight
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FAVORITES_SCREEN_CONTENT_LIST_TAG
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WOTD_SCREEN_CONTENT_LIST_TAG
 
 @LargeTest
@@ -69,16 +69,17 @@ class RandomWordTest {
 
     @JvmField
     @Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
 
     @Test
     fun openWotdListTest() {
         openMenuItem(composeTestRule, R.string.action_wotd_history)
-        val context = activityTestRule.activity
+        val context = composeTestRule.activity
         val wotdListMatcher = hasTestTag(WOTD_SCREEN_CONTENT_LIST_TAG)
         val listNode = composeTestRule.onNodeWithTag(WOTD_SCREEN_CONTENT_LIST_TAG)
         listNode.assertIsDisplayed()
@@ -116,7 +117,7 @@ class RandomWordTest {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(BuildConfig.APPLICATION_ID, Manifest.permission.POST_NOTIFICATIONS)
         }
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.wotd_setting_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.wotd_setting_title)
         composeTestRule.waitForIdle()
         val notificationManager = getInstrumentation().targetContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         assertNotNull(notificationManager)
@@ -125,7 +126,7 @@ class RandomWordTest {
         for (statusBarNotification in activeNotifications) {
             statusBarNotification.notification
             val title = statusBarNotification.notification.extras.getCharSequence("android.title")
-            if (title != null && title.toString().startsWith(activityTestRule.activity.getString(R.string.wotd_setting_title))) {
+            if (title != null && title.toString().startsWith(composeTestRule.activity.getString(R.string.wotd_setting_title))) {
                 foundNotification = true
                 break
             }
@@ -133,6 +134,6 @@ class RandomWordTest {
         assertTrue("Didn't find a Wotd notification", foundNotification)
 
         // Disable it again
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.wotd_setting_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.wotd_setting_title)
     }
 }
