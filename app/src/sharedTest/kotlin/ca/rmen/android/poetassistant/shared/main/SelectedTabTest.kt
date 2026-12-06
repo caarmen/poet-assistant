@@ -17,30 +17,30 @@
  * along with Poet Assistant.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package ca.rmen.android.poetassistant.main
+package ca.rmen.android.poetassistant.shared.main
+
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.TestAppUtils.search
-import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
-import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
-import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
-import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
-import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import dagger.hilt.android.testing.HiltTestApplication
 import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
+
+import ca.rmen.android.poetassistant.main.MainActivity
+import ca.rmen.android.poetassistant.main.TestAppUtils.search
+import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
+import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
+import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
+import dagger.hilt.android.testing.HiltTestApplication
 import org.robolectric.annotation.Config
 
 @LargeTest
@@ -51,7 +51,7 @@ import org.robolectric.annotation.Config
 class SelectedTabTest {
 
     @get:Rule(order = 0)
-    val hiltTestRule: HiltAndroidRule = HiltAndroidRule(this)
+    val hiltTestRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1)
     val cleanupTestRule = CleanupTestRule()
@@ -61,22 +61,17 @@ class SelectedTabTest {
 
     @Test
     fun openAfterLastDictionary() {
-        testSaveTab({ swipeViewPagerLeft(2) }, R.string.tab_dictionary, R.string.tab_dictionary)
+        testSaveTab({ swipeViewPagerLeft(composeTestRule, 2) }, R.string.tab_dictionary, R.string.tab_dictionary)
     }
 
     @Test
     fun openAfterLastReader() {
-        testSaveTab({ swipeViewPagerLeft(3) }, R.string.tab_reader, R.string.tab_reader)
+        testSaveTab({ swipeViewPagerLeft(composeTestRule, 3) }, R.string.tab_reader, R.string.tab_reader)
     }
 
     @Test
     fun openAfterLastFavorites() {
-        // For some reason, swiping left 4 times only lands us in the composer tab, on
-        // robolectric. Works on an instrumented test on an emulator. :shrug:
-        // Just click on the tab, good enough for this test.
-        testSaveTab({
-            composeTestRule.onNodeWithTag(MAIN_PAGER_TAG).performScrollToIndex(4)
-        }, R.string.tab_favorites, R.string.tab_favorites)
+        testSaveTab({ swipeViewPagerLeft(composeTestRule, 4) }, R.string.tab_favorites, R.string.tab_favorites)
     }
 
     @Test
@@ -86,7 +81,7 @@ class SelectedTabTest {
 
     @Test
     fun openAfterLastThesaurus() {
-        testSaveTab({ swipeViewPagerLeft(1) }, R.string.tab_thesaurus, R.string.tab_thesaurus)
+        testSaveTab({ swipeViewPagerLeft(composeTestRule, 1) }, R.string.tab_thesaurus, R.string.tab_thesaurus)
     }
 
     @Test
@@ -102,12 +97,9 @@ class SelectedTabTest {
     private fun testSaveTab(openTabAction: () -> Unit, @StringRes expectedTabBeforeStop: Int, @StringRes expectedTabAfterRestart: Int) {
         ActivityScenario.launch(MainActivity::class.java).use {
             openTabAction()
-            composeTestRule.waitForIdle()
             checkTitleStripOrTab(composeTestRule, expectedTabBeforeStop)
         }
-
         ActivityScenario.launch(MainActivity::class.java).use {
-            composeTestRule.waitForIdle()
             checkTitleStripOrTab(composeTestRule, expectedTabAfterRestart)
         }
     }

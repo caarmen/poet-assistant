@@ -21,7 +21,6 @@ package ca.rmen.android.poetassistant.main
 
 
 import android.os.SystemClock
-import androidx.annotation.StringRes
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -37,9 +36,7 @@ import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 
 import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstDefinition
-import ca.rmen.android.poetassistant.main.TestAppUtils.search
 import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
-import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 
@@ -97,48 +94,5 @@ class SelectedTabTest {
         }
     }
 
-    @Test
-    fun openAfterLastDictionary() {
-        testSaveTab({ swipeViewPagerLeft(2) }, R.string.tab_dictionary, R.string.tab_dictionary)
-    }
 
-    @Test
-    fun openAfterLastReader() {
-        testSaveTab({ swipeViewPagerLeft(3) }, R.string.tab_reader, R.string.tab_reader)
-    }
-
-    @Test
-    fun openAfterLastFavorites() {
-        testSaveTab({ swipeViewPagerLeft(4) }, R.string.tab_favorites, R.string.tab_favorites)
-    }
-
-    @Test
-    fun openAfterLastRhymer() {
-        testSaveTab({}, R.string.tab_rhymer, R.string.tab_rhymer)
-    }
-
-    @Test
-    fun openAfterLastThesaurus() {
-        testSaveTab({ swipeViewPagerLeft(1) }, R.string.tab_thesaurus, R.string.tab_thesaurus)
-    }
-
-    @Test
-    fun openAfterLastWotd() {
-        testSaveTab({ openMenuItem(composeTestRule, R.string.action_wotd_history) }, R.string.tab_wotd, R.string.tab_rhymer)
-    }
-
-    @Test
-    fun openAfterLastPattern() {
-        testSaveTab({ search(composeTestRule, "h*llo") }, R.string.tab_pattern, R.string.tab_rhymer)
-    }
-
-    private fun testSaveTab(openTabAction: Runnable, @StringRes expectedTabBeforeStop: Int, @StringRes expectedTabAfterRestart: Int) {
-        ActivityScenario.launch(MainActivity::class.java).use {
-            openTabAction.run()
-            checkTitleStripOrTab(composeTestRule, expectedTabBeforeStop)
-        }
-        ActivityScenario.launch(MainActivity::class.java).use {
-            checkTitleStripOrTab(composeTestRule, expectedTabAfterRestart)
-        }
-    }
 }
