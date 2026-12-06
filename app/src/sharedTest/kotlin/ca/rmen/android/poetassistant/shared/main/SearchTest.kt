@@ -17,7 +17,7 @@
  * along with Poet Assistant.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package ca.rmen.android.poetassistant.main
+package ca.rmen.android.poetassistant.shared.main
 
 
 import android.content.Context
@@ -41,6 +41,7 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.checkPatterns
 import ca.rmen.android.poetassistant.main.CustomChecks.checkRootViewCount
 import ca.rmen.android.poetassistant.main.CustomChecks.checkSearchSuggestions
+import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestAppUtils.clearSearchHistory
 import ca.rmen.android.poetassistant.main.TestAppUtils.openSearchView
 import ca.rmen.android.poetassistant.main.TestAppUtils.search
@@ -55,12 +56,15 @@ import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SEA
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @LargeTest
 @HiltAndroidTest
+@Config(application = HiltTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class SearchTest {
 
@@ -118,7 +122,7 @@ class SearchTest {
         typeQuery(composeTestRule, "o")
         checkSearchSuggestions(composeTestRule, "awesome", "awesomely")
 
-        Espresso.pressBack()
+        Espresso.closeSoftKeyboard()
         Espresso.onIdle()
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performTextClearance()
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performClick()
@@ -134,6 +138,7 @@ class SearchTest {
 
         openSearchView(composeTestRule)
         checkRootViewCount(composeTestRule.activity, 1)
+        composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performTextClearance()
         typeQuery(composeTestRule, "carme")
         checkSearchSuggestions(composeTestRule, "carmelite")
     }
@@ -154,13 +159,13 @@ class SearchTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h640dp")
     fun patternSearchWithFavoriteTest() {
         search(composeTestRule, "hello")
         starQueryWord(composeTestRule, testTag = RHYMER_HEADER_STAR_TAG)
-        // For some reason, sometimes the view scrolls up, hiding the search field :(
-        // Scroll down so we can search again.
-        onView(withId(android.R.id.content)).perform(swipeDown())
+        composeTestRule.waitForIdle()
         search(composeTestRule, "he*o")
+        composeTestRule.waitForIdle()
         checkPatterns(composeTestRule.activity, composeTestRule, "he*o", "hello", "head honcho", "hector hugh munro",
                 "herero", "hereto", "hermosillo", "hero")
         composeTestRule.onNodeWithTag("${PATTERN_ITEM_STAR_TAG}hello").assertIsOn()

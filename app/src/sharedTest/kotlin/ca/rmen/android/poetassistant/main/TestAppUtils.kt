@@ -78,6 +78,8 @@ object TestAppUtils {
         // Tap ok on the confirmation dialog
         composeTestRule.onNodeWithText(context.getString(R.string.action_clear)).performClick()
 
+        composeTestRule.waitForIdle()
+
         // Exit settings
         pressBack()
     }
