@@ -17,7 +17,7 @@
  * along with Poet Assistant.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package ca.rmen.android.poetassistant.main
+package ca.rmen.android.poetassistant.shared.main
 
 
 import android.content.Context
@@ -30,6 +30,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.MainActivity
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule
@@ -43,10 +44,13 @@ import ca.rmen.android.poetassistant.main.TestAppUtils.typeAndSpeakPoem
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
+import dagger.hilt.android.testing.HiltTestApplication
 import org.junit.Before
+import org.robolectric.annotation.Config
 
 @LargeTest
 @HiltAndroidTest
+@Config(application = HiltTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class PoemSaveTest {
 
