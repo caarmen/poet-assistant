@@ -62,8 +62,7 @@ const val SEARCH_ICON_TAG = "Search_Icon_Tag"
 const val SEARCH_INPUT_FIELD_TAG = "Search_Input_Field_Tag"
 
 /**
- * One entry of the overflow menu shown in the trailing icon, as a plain
- * immutable snapshot of an `android.view.MenuItem` (submenus become children).
+ * One entry of the overflow menu shown in the trailing icon.
  */
 data class SearchBarMenuItem(
     val title: String,
