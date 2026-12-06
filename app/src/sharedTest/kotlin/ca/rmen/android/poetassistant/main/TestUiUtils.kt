@@ -39,6 +39,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.swipeLeft
 import androidx.test.espresso.action.ViewActions.swipeRight
@@ -83,6 +84,13 @@ object TestUiUtils {
         val pager = composeTestRule.onNodeWithTag(MAIN_PAGER_TAG)
         repeat(count) {
             pager.performTouchInput { swipeLeft() }
+            composeTestRule.waitForIdle()
+        }
+    }
+    fun swipeViewPagerRight(composeTestRule: ComposeTestRule, count: Int) {
+        val pager = composeTestRule.onNodeWithTag(MAIN_PAGER_TAG)
+        repeat(count) {
+            pager.performTouchInput { swipeRight() }
             composeTestRule.waitForIdle()
         }
     }
