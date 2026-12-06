@@ -19,7 +19,7 @@
 
 package ca.rmen.android.poetassistant.shared.main
 
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -29,7 +29,7 @@ import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestAppUtils.search
 import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -48,16 +48,15 @@ class RhymeSettingsTest {
     val hiltTestRule: HiltAndroidRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
-        PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun testMatchAORAOEnabled() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.match_aor_ao_setting_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.match_aor_ao_setting_title)
         pressBack()
         composeTestRule.waitForIdle()
         search(composeTestRule, "thorny")
@@ -80,7 +79,7 @@ class RhymeSettingsTest {
     @Test
     fun testMatchAOAAEnabled() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.match_ao_aa_setting_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.match_ao_aa_setting_title)
         pressBack()
         search(composeTestRule, "trauma")
         composeTestRule.waitForIdle()
@@ -107,7 +106,7 @@ class RhymeSettingsTest {
     @Test
     fun testRhymesWithoutDefinitions() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.all_rhymes_setting_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.all_rhymes_setting_title)
         pressBack()
         search(composeTestRule, "faith")
         checkRhymes(composeTestRule, "eighth", "haith")

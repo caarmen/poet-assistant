@@ -21,7 +21,7 @@ package ca.rmen.android.poetassistant.shared.main
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso
@@ -35,7 +35,7 @@ import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.TestAppUtils.addFilter
 import ca.rmen.android.poetassistant.main.TestAppUtils.openFilter
 import ca.rmen.android.poetassistant.main.TestAppUtils.search
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -53,17 +53,15 @@ class IntegrationTest {
     @get:Rule(order = 0)
     val hiltTestRule: HiltAndroidRule = HiltAndroidRule(this)
 
-    @JvmField
-    @Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    @get:Rule(order = 1)
+    val cleanupTestRule = CleanupTestRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
-        PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun copyTest() {
-        val context: Context = activityTestRule.activity
+        val context: Context = composeTestRule.activity
         search(composeTestRule, "donkey")
         val wordToCopy = "swanky"
 
@@ -75,9 +73,9 @@ class IntegrationTest {
     @Test
     fun saveFilterTest() {
         search(composeTestRule, "pugnacious")
-        addFilter(composeTestRule, activityTestRule.activity, Tab.RHYMER, "vulturous", "rapacious")
+        addFilter(composeTestRule, composeTestRule.activity, Tab.RHYMER, "vulturous", "rapacious")
         openFilter(composeTestRule, "vulturous")
         Espresso.closeSoftKeyboard()
-        composeTestRule.onNodeWithText(activityTestRule.activity.getString(android.R.string.ok)).performClick()
+        composeTestRule.onNodeWithText(composeTestRule.activity.getString(android.R.string.ok)).performClick()
     }
 }

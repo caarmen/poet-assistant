@@ -28,7 +28,7 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -48,7 +48,6 @@ import androidx.test.uiautomator.UiDevice
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.reader.WordCount
 import ca.rmen.android.poetassistant.main.reader.ui.composables.formatWordCount
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.hamcrest.Matchers.allOf
@@ -86,6 +85,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHY
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_HEADER_TEXT_TAG
 import ca.rmen.android.poetassistant.main.reader.ui.composables.READER_POEM_TEXT_FIELD_TAG
 import ca.rmen.android.poetassistant.main.reader.ui.composables.READER_WORD_COUNT_TAG
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 
 @LargeTest
 @HiltAndroidTest
@@ -96,18 +96,19 @@ class PoemTest {
     @Rule(order = 0)
     val hiltTestRule = HiltAndroidRule(this)
 
-    @get:Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
-
     @JvmField
-    @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    @Rule(order = 1)
+    val cleanupTestRule = CleanupTestRule()
+
+    @get:Rule(order = 2)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
 
     @Test
     fun exportAudioTest() {
         swipeViewPagerLeft(3)
         typeAndSpeakPoem(composeTestRule, "Will export some text")
-        val exportDir = File(activityTestRule.activity.filesDir, "export")
+        val exportDir = File(composeTestRule.activity.filesDir, "export")
         val poemFile = File(exportDir, "poem.wav")
         assertFalse(poemFile.exists())
         openMenuItem(composeTestRule, R.string.share_poem_audio)
@@ -161,7 +162,7 @@ class PoemTest {
     @Test
     fun testLookupSetting() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_selection_lookup_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_selection_lookup_title)
         pressBack()
 
         swipeViewPagerLeft(3)
@@ -174,7 +175,7 @@ class PoemTest {
         closeSoftKeyboard()
 
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_selection_lookup_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_selection_lookup_title)
         pressBack()
 
         assertPopupVisible("rhymer")
@@ -194,12 +195,12 @@ class PoemTest {
             .assertIsDisplayed()
             .assertTextEquals(
                 // "Here is some text" = 4 words, 17 characters
-                formatWordCount(activityTestRule.activity.resources, WordCount(4, 17)),
+                formatWordCount(composeTestRule.activity.resources, WordCount(4, 17)),
             )
             .performClick()
-        composeTestRule.onNodeWithText(activityTestRule.activity.getString(R.string.word_count_help_title))
+        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.word_count_help_title))
             .assertIsDisplayed()
-        composeTestRule.onNodeWithText(activityTestRule.activity.getString(android.R.string.ok))
+        composeTestRule.onNodeWithText(composeTestRule.activity.getString(android.R.string.ok))
             .performClick()
         checkTitleStripOrTab(composeTestRule, R.string.tab_reader)
 

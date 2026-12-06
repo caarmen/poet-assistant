@@ -20,15 +20,14 @@
 package ca.rmen.android.poetassistant.main
 
 
-import android.content.Intent
 import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.FixMethodOrder
@@ -42,6 +41,7 @@ import ca.rmen.android.poetassistant.main.TestAppUtils.search
 import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 
 @LargeTest
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -54,48 +54,47 @@ class SelectedTabTest {
     val hiltTestRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
-    @JvmField
-    @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(MainActivity::class.java, false)
+    @get:Rule(order = 2)
+    val composeTestRule = createEmptyComposeRule()
 
     @Test
     fun dictionaryDeepLinkAfterThesaurusTabSaved() {
-        val intent = Intent()
-        activityTestRule.launchActivity(intent)
-        val deepLinkUrl = "poetassistant://dictionary/muffin"
+        ActivityScenario.launch(MainActivity::class.java).use {
+            val deepLinkUrl = "poetassistant://dictionary/muffin"
 
-        swipeViewPagerLeft(1)
-        checkTitleStripOrTab(composeTestRule, R.string.tab_thesaurus)
+            swipeViewPagerLeft(1)
+            checkTitleStripOrTab(composeTestRule, R.string.tab_thesaurus)
 
-        // Open a deep link
-        getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
-        SystemClock.sleep(500) // :'(
+            // Open a deep link
+            getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
+            SystemClock.sleep(500) // :'(
 
-        // Check the results
-        getInstrumentation().waitForIdleSync()
-        checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
-        checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
+            // Check the results
+            getInstrumentation().waitForIdleSync()
+            checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
+            checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
+        }
     }
 
     @Test
     fun dictionaryDeepLinkAfterDictionaryTabSaved() {
-        val intent = Intent()
-        activityTestRule.launchActivity(intent)
-        val deepLinkUrl = "poetassistant://dictionary/muffin"
+        ActivityScenario.launch(MainActivity::class.java).use {
+            val deepLinkUrl = "poetassistant://dictionary/muffin"
 
-        swipeViewPagerLeft(2)
-        checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
+            swipeViewPagerLeft(2)
+            checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
 
-        // Open a deep link
-        getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
-        SystemClock.sleep(500) // :'(
+            // Open a deep link
+            getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
+            SystemClock.sleep(500) // :'(
 
-        // Check the results
-        getInstrumentation().waitForIdleSync()
-        checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
-        checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
+            // Check the results
+            getInstrumentation().waitForIdleSync()
+            checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
+            checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
+        }
     }
 
     @Test
@@ -134,11 +133,12 @@ class SelectedTabTest {
     }
 
     private fun testSaveTab(openTabAction: Runnable, @StringRes expectedTabBeforeStop: Int, @StringRes expectedTabAfterRestart: Int) {
-        val intent = Intent()
-        activityTestRule.launchActivity(intent)
-        openTabAction.run()
-        checkTitleStripOrTab(composeTestRule, expectedTabBeforeStop)
-        activityTestRule.relaunch()
-        checkTitleStripOrTab(composeTestRule, expectedTabAfterRestart)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openTabAction.run()
+            checkTitleStripOrTab(composeTestRule, expectedTabBeforeStop)
+        }
+        ActivityScenario.launch(MainActivity::class.java).use {
+            checkTitleStripOrTab(composeTestRule, expectedTabAfterRestart)
+        }
     }
 }
