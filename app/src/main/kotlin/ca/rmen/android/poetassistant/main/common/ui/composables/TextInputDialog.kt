@@ -52,11 +52,6 @@ fun TextInputDialog(
     modifier: Modifier = Modifier,
 ) {
     var textInput by remember(currentTextInput) { mutableStateOf(currentTextInput ?: "") }
-    // Focus the input when the dialog opens.
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
     AlertDialog(
         title = {
             Text(title)
@@ -68,6 +63,11 @@ fun TextInputDialog(
                     text = message,
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                // Focus the input when the dialog opens.
+                val focusRequester = remember { FocusRequester() }
+                LaunchedEffect(Unit) {
+                    focusRequester.requestFocus()
+                }
                 OutlinedTextField(
                     value = textInput,
                     onValueChange = { textInput = it },
