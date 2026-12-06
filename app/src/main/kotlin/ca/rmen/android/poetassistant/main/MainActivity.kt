@@ -2,10 +2,10 @@ package ca.rmen.android.poetassistant.main
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
@@ -17,7 +17,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : MainActivityImpl()
-open class MainActivityImpl : ComponentActivity() {
+open class MainActivityImpl : AppCompatActivity() {
 
     @Inject
     lateinit var getRandomWordUseCase: GetRandomWordUseCase
