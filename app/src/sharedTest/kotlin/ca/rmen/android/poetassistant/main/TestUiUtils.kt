@@ -32,6 +32,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.swipeLeft
 import androidx.test.espresso.action.ViewActions.swipeRight
@@ -40,6 +42,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MENU_OVERFLOW_TAG
+import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
 import org.hamcrest.Matchers.allOf
 
@@ -68,6 +71,14 @@ object TestUiUtils {
             onView(allOf(withId(android.R.id.content), isDisplayed())).perform(swipeLeft())
         }
         SystemClock.sleep(200)
+    }
+
+    fun swipeViewPagerLeft(composeTestRule: ComposeTestRule, count: Int) {
+        val pager = composeTestRule.onNodeWithTag(MAIN_PAGER_TAG)
+        repeat(count) {
+            pager.performTouchInput { swipeLeft() }
+            composeTestRule.waitForIdle()
+        }
     }
 
     fun checkTitleStripOrTab(composeTestRule: ComposeTestRule, @StringRes titleRes: Int) {
