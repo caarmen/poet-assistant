@@ -22,7 +22,7 @@ package ca.rmen.android.poetassistant.main
 
 import android.content.Context
 import android.content.Intent
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -39,7 +39,7 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_ITEM_STAR_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_SCREEN_CONTENT_LIST_TAG
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantIntentsTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.hamcrest.Matchers.allOf
@@ -61,11 +61,11 @@ class ShareTest {
 
     @JvmField
     @Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantIntentsTestRule<MainActivity> = PoetAssistantIntentsTestRule(MainActivity::class.java)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun sharePoemTest() {
@@ -92,7 +92,7 @@ class ShareTest {
 
     @Test
     fun shareFilteredThesaurusTest() {
-        val context: Context = activityTestRule.activity
+        val context: Context = composeTestRule.activity
         search(composeTestRule, "happy")
         swipeViewPagerLeft(1)
         addFilter(composeTestRule, context, Tab.THESAURUS, "messed", "blessed")

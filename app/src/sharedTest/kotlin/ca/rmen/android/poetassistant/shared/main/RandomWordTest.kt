@@ -26,7 +26,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.espresso.Espresso.onView
@@ -41,7 +41,7 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DICTIONARY_HEADER_TEXT_TAG
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import ca.rmen.android.poetassistant.settings.WotdNotificationPriority
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_WOTD_NOTIFICATION_PRIORITY_ITEM_TAG_PREFIX
@@ -66,11 +66,10 @@ class RandomWordTest {
     val hiltTestRule: HiltAndroidRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
-        PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun randomWordTest() {
@@ -110,7 +109,7 @@ class RandomWordTest {
             .onNode(hasTestTag(SETTINGS_WOTD_NOTIFICATION_PRIORITY_ROW_TAG))
             .assertIsNotEnabled()
         // The priority row is enabled when the wotd switch is on.
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.wotd_setting_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.wotd_setting_title)
         composeTestRule
             .onNode(hasTestTag(SETTINGS_WOTD_NOTIFICATION_PRIORITY_ROW_TAG))
             .assertIsEnabled()
@@ -124,7 +123,7 @@ class RandomWordTest {
         openMenuItem(composeTestRule, R.string.action_settings)
         // The priority row is disabled while the wotd switch is off:
         // turn wotd on first.
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.wotd_setting_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.wotd_setting_title)
 
         // The default priority is DEFAULT.
         assertEquals(WotdNotificationPriority.DEFAULT, wotdNotificationPriority())
@@ -145,7 +144,7 @@ class RandomWordTest {
     }
 
     private fun wotdNotificationPriority(): WotdNotificationPriority =
-        SettingsRepository(activityTestRule.activity.application)
+        SettingsRepository(composeTestRule.activity.application)
             .settingsFlow
             .value
             .wotdNotificationPriority
