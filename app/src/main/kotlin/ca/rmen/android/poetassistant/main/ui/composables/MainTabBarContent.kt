@@ -17,8 +17,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.TABS_TITLE_STRIP_LABEL_TAG
 import ca.rmen.android.poetassistant.main.Tab
+
+const val TABS_TITLE_STRIP_LABEL_TAG = "Tabs_TitleStrip_Label"
 
 @Composable
 fun MainTabBarContent(
