@@ -68,7 +68,6 @@ const val SEARCH_INPUT_FIELD_TAG = "Search_Input_Field_Tag"
 data class SearchBarMenuItem(
     val title: String,
     val enabled: Boolean = true,
-    val id: Int = -1, // TODO remove this
     val children: List<SearchBarMenuItem> = emptyList(),
     val onSelected: () -> Unit = {}
 )
@@ -85,7 +84,6 @@ data class SearchBarMenuItem(
  * @param suggestions The current search suggestions to show in the dropdown.
  * @param menuItems Produces the current overflow menu items; read when the
  * dropdown opens so menu provider updates (visibility, enabled) are reflected.
- * @param onMenuItemClick Callback invoked with the item id when a leaf item is clicked.
  * @param onQueryChange Callback invoked when the query text changes.
  * @param onSearch Callback invoked with a non-blank term on IME search or suggestion click.
  * @param onExpandedChange Callback invoked when the expanded state changes.
@@ -97,7 +95,6 @@ fun MainSearchBarContent(
     isLargeScreen: Boolean,
     suggestions: List<SearchSuggestion>,
     menuItems: () -> List<SearchBarMenuItem>,
-    onMenuItemClick: (Int) -> Unit,
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
     onExpandedChange: (Boolean) -> Unit,
@@ -168,9 +165,8 @@ fun MainSearchBarContent(
                         ) {
                             MenuContent(
                                 items = menuItems(),
-                                onItemClick = { id ->
+                                onItemSelected = {
                                     showMenu = false
-                                    onMenuItemClick(id)
                                 },
                             )
                         }

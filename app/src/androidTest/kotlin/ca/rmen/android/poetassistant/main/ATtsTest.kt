@@ -85,7 +85,7 @@ class ATtsTest {
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> = PoetAssistantActivityTestRule(NewMainActivity::class.java, true)
+    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(MainActivity::class.java, true)
 
     val sliderEdgeMargin = 32f
 

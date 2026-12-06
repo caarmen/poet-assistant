@@ -29,7 +29,7 @@ import androidx.test.filters.LargeTest
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.checkRhyme
 import ca.rmen.android.poetassistant.main.CustomChecks.checkSynonym
-import ca.rmen.android.poetassistant.main.NewMainActivity
+import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.TestAppUtils.addFilter
 import ca.rmen.android.poetassistant.main.TestAppUtils.search
@@ -61,8 +61,8 @@ class ThesaurusSettingsTest {
     val composeTestRule = createEmptyComposeRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> =
-        PoetAssistantActivityTestRule(NewMainActivity::class.java, true)
+    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
+        PoetAssistantActivityTestRule(MainActivity::class.java, true)
 
 
 

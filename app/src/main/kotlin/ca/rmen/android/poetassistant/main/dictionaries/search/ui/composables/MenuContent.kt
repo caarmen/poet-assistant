@@ -39,13 +39,31 @@ import androidx.compose.runtime.setValue
 @Composable
 fun MenuContent(
     items: List<SearchBarMenuItem>,
-    onItemClick: (Int) -> Unit, // TODO remove this
+    onItemSelected: () -> Unit,
 ) {
     // Lives inside the menu content, so it resets when the menu closes.
-    var openedParentId by remember { mutableStateOf<Int?>(null) }
-    val parent = items.firstOrNull { it.id == openedParentId }
+    var parent by remember { mutableStateOf<SearchBarMenuItem?>(null) }
 
-    if (parent == null) {
+    parent?.let {
+        DropdownMenuItem(
+            text = { Text(it.title) },
+            leadingIcon = {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+            },
+            onClick = { parent = null },
+        )
+        HorizontalDivider()
+        it.children.forEach { child ->
+            DropdownMenuItem(
+                text = { Text(child.title) },
+                enabled = child.enabled,
+                onClick = {
+                    onItemSelected()
+                    child.onSelected()
+                },
+            )
+        }
+    } ?: run {
         items.forEach { item ->
             DropdownMenuItem(
                 text = { Text(item.title) },
@@ -55,29 +73,10 @@ fun MenuContent(
                 } else null,
                 onClick = {
                     if (item.children.isEmpty()) {
-                        onItemClick(item.id)
+                        onItemSelected()
                         item.onSelected()
                     }
-                    else openedParentId = item.id
-                },
-            )
-        }
-    } else {
-        DropdownMenuItem(
-            text = { Text(parent.title) },
-            leadingIcon = {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-            },
-            onClick = { openedParentId = null },
-        )
-        HorizontalDivider()
-        parent.children.forEach { child ->
-            DropdownMenuItem(
-                text = { Text(child.title) },
-                enabled = child.enabled,
-                onClick = {
-                    onItemClick(child.id)
-                    child.onSelected()
+                    else parent = item
                 },
             )
         }

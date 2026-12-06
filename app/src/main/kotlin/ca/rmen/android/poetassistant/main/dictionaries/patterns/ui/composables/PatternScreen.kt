@@ -59,7 +59,7 @@ import kotlinx.coroutines.launch
 fun PatternScreen(
     viewModel: PatternScreenViewModel = hiltViewModel(),
     query: String?,
-    onQueryConsumed: (String) -> Unit,
+    onQueryConsumed: () -> Unit,
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
@@ -87,7 +87,7 @@ fun PatternScreen(
     LaunchedEffect(query) {
         query?.let {
             viewModel.onPatternSearched(it)
-            onQueryConsumed(it)
+            onQueryConsumed()
         }
     }
 

@@ -30,7 +30,7 @@ import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.NotificationChannel
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.compat.HtmlCompat
-import ca.rmen.android.poetassistant.main.NewMainActivity
+import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryEntry
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryRepository
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.InterestingWords
@@ -99,7 +99,7 @@ class ShowWotdNotificationUseCase @Inject constructor(
         val content = buildNotificationContent(entry)
         val uri =
             String.format("poetassistant://%s/%s", Constants.DEEP_LINK_QUERY, entry.word).toUri()
-        val intent = Intent(application, NewMainActivity::class.java)
+        val intent = Intent(application, MainActivity::class.java)
             .setAction(Intent.ACTION_VIEW)
             .setData(uri)
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

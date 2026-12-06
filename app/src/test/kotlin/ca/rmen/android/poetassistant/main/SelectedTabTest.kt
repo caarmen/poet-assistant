@@ -32,6 +32,7 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -56,8 +57,8 @@ class SelectedTabTest {
     val composeTestRule = createEmptyComposeRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<NewMainActivity> =
-        PoetAssistantActivityTestRule(NewMainActivity::class.java, false)
+    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
+        PoetAssistantActivityTestRule(MainActivity::class.java, false)
 
     @Test
     fun openAfterLastDictionary() {
@@ -100,13 +101,13 @@ class SelectedTabTest {
     }
 
     private fun testSaveTab(openTabAction: () -> Unit, @StringRes expectedTabBeforeStop: Int, @StringRes expectedTabAfterRestart: Int) {
-        var scenario = ActivityScenario.launch(NewMainActivity::class.java)
+        var scenario = ActivityScenario.launch(MainActivity::class.java)
         openTabAction()
         composeTestRule.waitForIdle()
         checkTitleStripOrTab(composeTestRule, expectedTabBeforeStop)
 
         scenario.close()
-        scenario = ActivityScenario.launch(NewMainActivity::class.java)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
         composeTestRule.waitForIdle()
         checkTitleStripOrTab(composeTestRule, expectedTabAfterRestart)
         scenario.close()

@@ -44,7 +44,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScre
 @Composable
 fun DictionaryScreen(
     query: String?,
-    onQueryConsumed: (String) -> Unit,
+    onQueryConsumed: () -> Unit,
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     modifier: Modifier = Modifier,
@@ -67,7 +67,7 @@ fun DictionaryScreen(
     LaunchedEffect(query) {
         query?.let {
             viewModel.onWordSearched(it)
-            onQueryConsumed(it)
+            onQueryConsumed()
         }
     }
 

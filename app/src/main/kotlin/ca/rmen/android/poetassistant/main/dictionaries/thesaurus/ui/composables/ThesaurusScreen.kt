@@ -64,7 +64,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun ThesaurusScreen(
     query: String?,
-    onQueryConsumed: (String) -> Unit,
+    onQueryConsumed: () -> Unit,
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     isLargeScreen: Boolean,
@@ -97,7 +97,7 @@ fun ThesaurusScreen(
     LaunchedEffect(query) {
         query?.let {
             viewModel.onWordSearched(it)
-            onQueryConsumed(it)
+            onQueryConsumed()
         }
     }
 
