@@ -161,13 +161,7 @@ fun MainScreen(
         SearchBarMenuItem(
             title = stringResource(R.string.action_wotd_history),
             onSelected = {
-                pages = listOf(
-                    Tab.RHYMER,
-                    Tab.DICTIONARY,
-                    Tab.THESAURUS,
-                    Tab.FAVORITES,
-                    Tab.WOTD
-                )
+                pages = defaultPages + Tab.WOTD
                 coroutineScope.launch {
                     pagerState.scrollToPage(pages.size - 1)
                 }
