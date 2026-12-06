@@ -26,7 +26,6 @@ import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,7 +37,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -60,7 +58,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import ca.rmen.android.poetassistant.BuildConfig
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.settings.usecases.OpenSystemTtsSettingsUseCase
 import ca.rmen.android.poetassistant.settings.SettingsScreenViewModel
@@ -103,7 +100,6 @@ fun SettingsScreen(
     onOpenSystemTtsSettings: () -> Unit,
     onOpenAppDetailsSettings: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenNewMain: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -207,15 +203,6 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            if (BuildConfig.DEBUG) {
-                ListItem(
-                    headlineContent = {
-                        Text("New Main")
-                    },
-                    modifier=Modifier.clickable { onOpenNewMain() }
-
-                )
-            }
             SettingsSectionHeader(stringResource(R.string.pref_category_voice))
             SettingsVoiceSection(
                 voices = state.voices,

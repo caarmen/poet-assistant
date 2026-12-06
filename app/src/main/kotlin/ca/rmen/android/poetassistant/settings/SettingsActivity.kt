@@ -29,7 +29,6 @@ import androidx.activity.viewModels
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NavUtils
-import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.settings.usecases.OpenSystemTtsSettingsUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.RestartTtsUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.StopTtsUseCase
@@ -73,7 +72,6 @@ class SettingsActivity : AppCompatActivity() {
                     onNavigateUp = { onSupportNavigateUp() },
                     onOpenSystemTtsSettings = ::openSystemTtsSettings,
                     onOpenAppDetailsSettings = ::openAppDetailsSettings,
-                    onOpenNewMain = ::onOpenNewMain,
                 )
             }
         }
@@ -88,10 +86,6 @@ class SettingsActivity : AppCompatActivity() {
         val settingsIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         settingsIntent.data = Uri.fromParts("package", packageName, null)
         startActivity(settingsIntent)
-    }
-
-    private fun onOpenNewMain() {
-        startActivity(Intent(this, MainActivity::class.java))
     }
 
     override fun onResume() {
