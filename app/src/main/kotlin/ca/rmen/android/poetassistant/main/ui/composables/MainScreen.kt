@@ -207,11 +207,6 @@ fun MainScreen(
         }
     }
 
-    fun showSnackbar(text: String) {
-        coroutineScope.launch {
-            snackbarHostState.showSnackbar(message = text)
-        }
-    }
     LaunchedEffect(deepLinkSearch) {
         snapshotFlow { deepLinkSearch.value }.collect { dls ->
             dls?.let {
@@ -288,7 +283,11 @@ fun MainScreen(
                     onSharePatternConsumed = { shareRequestedPattern = false },
                     onShareThesaurusConsumed = { shareRequestedThesaurus = false },
                     onShareWotdConsumed = { shareRequestedWotd = false },
-                    onSnackbarText = ::showSnackbar,
+                    onSnackbarText = { text ->
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(message = text)
+                        }
+                    },
                     queryDictionary = queryDictionary,
                     queryPattern = queryPattern,
                     queryRhymer = queryRhymer,
