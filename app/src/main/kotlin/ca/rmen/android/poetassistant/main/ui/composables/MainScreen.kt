@@ -79,7 +79,6 @@ fun MainScreen(
     var shareRequestedRhymer by rememberSaveable { mutableStateOf(false) }
     var shareRequestedThesaurus by rememberSaveable { mutableStateOf(false) }
     var shareRequestedDictionary by rememberSaveable { mutableStateOf(false) }
-    var shareRequestedReader by rememberSaveable { mutableStateOf(false) }
     var shareRequestedWotd by rememberSaveable { mutableStateOf(false) }
     var shareRequestedFavorites by rememberSaveable { mutableStateOf(false) }
     var shareRequestedPattern by rememberSaveable { mutableStateOf(false) }
@@ -97,10 +96,6 @@ fun MainScreen(
                 shareRequestedDictionary = true
             }
 
-            Tab.READER -> {
-                shareRequestedReader = true
-            }
-
             Tab.FAVORITES -> {
                 shareRequestedFavorites = true
             }
@@ -112,6 +107,8 @@ fun MainScreen(
             Tab.WOTD -> {
                 shareRequestedWotd = true
             }
+
+            else -> {}
         }
     }
 
@@ -175,7 +172,7 @@ fun MainScreen(
         )
     )
     val menuItems = if (pagerState.currentPage == Tab.READER.ordinal) {
-        readerMenuItems + commonMenuItems
+        readerMenuItems + commonMenuItems.filterNot { it.title == stringResource(R.string.share) }
     } else {
         commonMenuItems
     }
