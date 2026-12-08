@@ -96,7 +96,7 @@
             android:theme="@android:style/Theme.NoDisplay"
             android:label="@string/tab_rhymer"
             android:exported="true">
-            <intent-filter android:icon="@drawable/ic_rhymer" android:label="@string/tab_rhymer">
+            <intent-filter android:label="@string/tab_rhymer">
                 <action android:name="android.intent.action.PROCESS_TEXT"/>
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
@@ -117,7 +117,7 @@
             android:theme="@android:style/Theme.NoDisplay"
             android:label="@string/tab_thesaurus"
             android:exported="true">
-            <intent-filter android:icon="@drawable/ic_thesaurus" android:label="@string/tab_thesaurus">
+            <intent-filter android:label="@string/tab_thesaurus">
                 <action android:name="android.intent.action.PROCESS_TEXT"/>
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
@@ -127,7 +127,7 @@
             android:theme="@android:style/Theme.NoDisplay"
             android:label="@string/tab_dictionary"
             android:exported="true">
-            <intent-filter android:icon="@drawable/ic_dictionary" android:label="@string/tab_dictionary">
+            <intent-filter android:label="@string/tab_dictionary">
                 <action android:name="android.intent.action.PROCESS_TEXT"/>
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
