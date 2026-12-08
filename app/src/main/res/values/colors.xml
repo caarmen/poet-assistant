@@ -19,7 +19,6 @@
 
 <resources>
     <!-- status bar color in main -->
-    <color name="surface">#f6f7f9</color>
     <color name="on_primary">#fff</color>
     <!-- status bar color in settings -->
     <color name="primary">#607D8B</color>
