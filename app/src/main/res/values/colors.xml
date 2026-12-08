@@ -18,8 +18,6 @@
   -->
 
 <resources>
-    <!-- status bar color in main -->
-    <color name="on_primary">#fff</color>
     <!-- status bar color in settings -->
     <color name="primary">#607D8B</color>
     <color name="primary_dark">#455A64</color>
