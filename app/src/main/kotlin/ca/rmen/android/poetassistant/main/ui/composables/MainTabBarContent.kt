@@ -64,6 +64,7 @@ fun MainTabBarContent(
             Text(
                 text = tabName(pages[selectedTabIndex]),
                 style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag(TABS_TITLE_STRIP_LABEL_TAG)
             )
         }
