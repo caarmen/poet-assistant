@@ -18,7 +18,5 @@
   -->
 
 <resources>
-    <!-- status bar color in settings -->
-    <color name="primary">#607D8B</color>
     <color name="ic_launcher_background">#FFFFFF</color>
 </resources>
