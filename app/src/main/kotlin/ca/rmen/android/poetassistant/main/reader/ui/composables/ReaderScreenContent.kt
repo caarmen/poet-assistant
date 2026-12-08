@@ -60,7 +60,8 @@ fun ReaderScreenContent(
             onClick = onPlayClicked,
             enabled = state.playButtonState != PlayButtonState.PLAY_DISABLED,
             colors = IconButtonDefaults.iconButtonColors(
-                contentColor = MaterialTheme.colorScheme.primary
+                contentColor = MaterialTheme.colorScheme.primary,
+                disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
             ),
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
@@ -95,7 +96,7 @@ fun ReaderScreenContent(
 }
 
 private fun playIcon(playButtonState: PlayButtonState) = when (playButtonState) {
-    PlayButtonState.PLAY_ENABLED -> R.drawable.ic_play_enabled
-    PlayButtonState.PLAY_DISABLED -> R.drawable.ic_play_disabled
+    PlayButtonState.PLAY_ENABLED -> R.drawable.ic_play
+    PlayButtonState.PLAY_DISABLED -> R.drawable.ic_play
     PlayButtonState.STOP -> R.drawable.ic_stop
 }
