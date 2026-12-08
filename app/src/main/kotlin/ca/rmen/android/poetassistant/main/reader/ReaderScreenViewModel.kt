@@ -149,10 +149,12 @@ class ReaderScreenViewModel @Inject constructor(
      * Updates the poem text and selection. Does not persist; the poem
      * persists on pause ([onPersistPoem]).
      *
-     * @param textFieldValue The new text and selection.
+     * @param newValue The new text and selection.
      */
-    fun onPoemEdited(textFieldValue: TextFieldValue) {
-        this.textFieldValue.value = textFieldValue
+    fun onPoemEdited(newValue: TextFieldValue) {
+        val textChanged = newValue.text != textFieldValue.value.text
+        textFieldValue.value = newValue
+        if (textChanged) poemRepository.updatePoemText(newValue.text)
     }
 
     /**

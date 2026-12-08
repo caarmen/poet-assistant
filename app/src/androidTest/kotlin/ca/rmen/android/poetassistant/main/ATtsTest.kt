@@ -20,7 +20,7 @@
 package ca.rmen.android.poetassistant.main
 
 
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
@@ -45,7 +45,7 @@ import ca.rmen.android.poetassistant.main.TestAppUtils.typePoem
 import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_PITCH_SLIDER_TAG
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_SELECTION_LIST_TAG
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_SPEED_SLIDER_TAG
@@ -79,20 +79,18 @@ class ATtsTest {
     @Rule(order = 0)
     val hiltTestRule = HiltAndroidRule(this)
 
-    @JvmField
-    @Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    @get:Rule(order = 1)
+    val cleanupTestRule = CleanupTestRule()
 
-    @JvmField
-    @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    @get:Rule(order = 2)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     val sliderEdgeMargin = 32f
 
     @Test
     fun aVoiceSelectionTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_voice_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_title)
         // We don't know what voices will be available on the device.  Just select the last one.
         composeTestRule
             .onNodeWithTag(SETTINGS_VOICE_SELECTION_LIST_TAG)
@@ -101,7 +99,7 @@ class ATtsTest {
             .performScrollTo()
             .performClick()
         composeTestRule.waitForIdle()
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_voice_preview_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
         pressBack()
         swipeViewPagerLeft(3)
         typeAndSpeakPoem(composeTestRule, "Do I have an accent?")
@@ -111,19 +109,19 @@ class ATtsTest {
     @Test
     fun voicePitchTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_voice_preview_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
         composeTestRule
             .onNodeWithTag(SETTINGS_VOICE_PITCH_SLIDER_TAG)
             .performTouchInput {
                 swipeRight(startX = centerX, endX = centerRight.x - sliderEdgeMargin)
             }
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_voice_preview_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
         composeTestRule
             .onNodeWithTag(SETTINGS_VOICE_PITCH_SLIDER_TAG)
             .performTouchInput {
                 swipeLeft(startX = centerRight.x - sliderEdgeMargin, endX = centerLeft.x + sliderEdgeMargin)
             }
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_voice_preview_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
         composeTestRule.waitForIdle()
     }
 
@@ -173,7 +171,7 @@ class ATtsTest {
     private fun getTts(): Tts {
         lateinit var tts: Tts
         getInstrumentation().runOnMainSync {
-            tts = EntryPointAccessors.fromApplication(activityTestRule.activity, NonAndroidEntryPoint::class.java).tts()
+            tts = EntryPointAccessors.fromApplication(composeTestRule.activity, NonAndroidEntryPoint::class.java).tts()
         }
         return tts
     }
@@ -211,7 +209,7 @@ class ATtsTest {
                 .first()
             timeUtteranceCompleted = System.currentTimeMillis()
         }
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_voice_preview_title)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
         Espresso.onIdle()
         composeTestRule.waitForIdle()
         job.cancel()

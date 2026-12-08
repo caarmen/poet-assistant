@@ -21,7 +21,7 @@ package ca.rmen.android.poetassistant.main
 import android.app.Application
 import android.graphics.Bitmap
 import android.os.SystemClock
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
 import androidx.test.filters.LargeTest
@@ -31,7 +31,7 @@ import androidx.test.runner.screenshot.ScreenCaptureProcessor
 import androidx.test.runner.screenshot.Screenshot
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_STAR_TAG
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.Theme
 import ca.rmen.android.poetassistant.settings.usecases.ApplyThemeUseCase
 import com.google.testing.junit.testparameterinjector.TestParameter
@@ -67,14 +67,13 @@ class ScreenshotTest {
     @get:Rule(order=0)
     val hiltTestRule = HiltAndroidRule(this)
 
-    @get:Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    @JvmField
+    @Rule(order = 1)
+    val cleanupTestRule = CleanupTestRule()
 
     @JvmField
-    @Rule(order=2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = PoetAssistantActivityTestRule(
-        MainActivity::class.java, true
-    )
+    @Rule(order = 2)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Inject
     lateinit var applyThemeUseCase: ApplyThemeUseCase

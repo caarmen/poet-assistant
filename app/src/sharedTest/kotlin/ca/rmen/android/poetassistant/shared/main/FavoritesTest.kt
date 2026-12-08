@@ -19,18 +19,32 @@
 
 package ca.rmen.android.poetassistant.shared.main
 
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import android.content.Context
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.espresso.IdlingRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import androidx.test.runner.lifecycle.Stage
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.CustomChecks.checkAllStarredWords
 import ca.rmen.android.poetassistant.main.MainActivity
+import ca.rmen.android.poetassistant.main.TestAppUtils.clearStarredWords
+import ca.rmen.android.poetassistant.main.TestAppUtils.search
+import ca.rmen.android.poetassistant.main.TestAppUtils.starQueryWord
+import ca.rmen.android.poetassistant.main.TestAppUtils.unStarQueryWord
 import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
+import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
+import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerRight
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_STAR_TAG
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_ITEM_STAR_TAG
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_HEADER_STAR_TAG
+import ca.rmen.android.poetassistant.main.favorites.ui.composables.FAVORITE_ITEM_STAR_TAG
 import ca.rmen.android.poetassistant.main.rules.ActivityStageIdlingResource
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -52,24 +66,44 @@ class FavoritesTest {
     val hiltTestRule: HiltAndroidRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
     @get:Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> =
-        PoetAssistantActivityTestRule(MainActivity::class.java, true)
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
+    @Test
+    fun favoritesTest() {
+        val context: Context = composeTestRule.activity
+        search(composeTestRule, "cheesecake")
+        starQueryWord(composeTestRule, testTag= RHYMER_HEADER_STAR_TAG)
+        composeTestRule.onNodeWithTag("${RHYMER_ITEM_STAR_TAG}ache").performClick()
+        swipeViewPagerLeft(composeTestRule, 4)
+        checkAllStarredWords(context, composeTestRule, "cheesecake", "ache")
+        swipeViewPagerRight(3)
+        unStarQueryWord(composeTestRule, testTag = THESAURUS_HEADER_STAR_TAG)
+        swipeViewPagerLeft(composeTestRule, 3)
+        checkAllStarredWords(context, composeTestRule, "ache")
+        composeTestRule.onNodeWithTag("${FAVORITE_ITEM_STAR_TAG}ache").performClick()
+        checkAllStarredWords(context, composeTestRule)
+        swipeViewPagerRight(2)
+        starQueryWord(composeTestRule)
+        swipeViewPagerLeft(composeTestRule, 2)
+        checkAllStarredWords(context, composeTestRule, "cheesecake")
+        clearStarredWords(composeTestRule)
+        checkAllStarredWords(context, composeTestRule)
+    }
 
     @Test
     fun exportTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.action_export_favorites)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.action_export_favorites)
         checkActivityHidden(SettingsActivity::class.java.name)
     }
 
     @Test
     fun importTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.action_import_favorites)
+        clickPreference(composeTestRule, composeTestRule.activity, R.string.action_import_favorites)
         checkActivityHidden(SettingsActivity::class.java.name)
     }
 

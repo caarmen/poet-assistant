@@ -1,6 +1,7 @@
 name: Tests
 on: 
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
       branches:
         - master
@@ -26,13 +27,19 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
       - name: Start Genymotion Cloud SaaS instance
+        if: github.event.pull_request.draft != true
         uses: genymobile/genymotion-saas-github-action@v1
         with:
           api_token: ${{ secrets.GMSAAS_API_TOKEN }}
           recipe_uuid: ${{ vars.GMSAAS_RECIPE_UUID }}
-      - name: Run tests
-        run: bash scripts/run_tests.bash
+      - name: Run quick tests
+        if: github.event.pull_request.draft == true
+        run: bash scripts/run_quick_tests.bash
+      - name: Run full tests
+        if: github.event.pull_request.draft != true
+        run: bash scripts/run_full_tests.bash
       - name: Run screenshot tests
+        if: github.event.pull_request.draft != true
         run: |
           bash scripts/run_screenshots.sh
           zip -r screenshots.zip screenshots
@@ -67,6 +74,7 @@ jobs:
         with:
           name: instrumentation-tests
           path: app/build/reports/androidTests/connected/debug
+          if-no-files-found: ignore
       - name: Archive coverage
         if: always()
         uses: actions/upload-artifact@v7
@@ -79,6 +87,7 @@ jobs:
         with:
           name: logcat
           path: /tmp/lolcat.log
+          if-no-files-found: ignore
       - name: Archive apks
         if: always()
         uses: actions/upload-artifact@v7
@@ -87,6 +96,7 @@ jobs:
           path: |
             ./app/build/outputs/apk/debug/app-debug.apk
             ./app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          if-no-files-found: ignore
       - name: Archive screenshots
         if: always()
         uses: actions/upload-artifact@v7
@@ -94,3 +104,4 @@ jobs:
           name: screenshots
           path: |
             ./screenshots.zip
+          if-no-files-found: ignore

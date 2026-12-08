@@ -20,12 +20,12 @@
 package ca.rmen.android.poetassistant.main
 
 
-import android.content.Intent
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.IdlingRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -33,7 +33,6 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import androidx.test.runner.lifecycle.Stage
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.rules.ActivityStageIdlingResource
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
 import ca.rmen.android.poetassistant.main.rules.RetryTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -46,6 +45,7 @@ import org.junit.runners.MethodSorters
 import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstDefinition
 import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 
 /**
@@ -68,11 +68,10 @@ class TaskStackTest {
     val retry = RetryTestRule()
 
     @get:Rule(order = 2)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
-    @JvmField
-    @Rule(order = 3)
-    val activityTestRule: PoetAssistantActivityTestRule<SettingsActivity> = PoetAssistantActivityTestRule(SettingsActivity::class.java, false)
+    @get:Rule(order = 3)
+    val composeTestRule = createEmptyComposeRule()
 
     @Test
     fun dictionaryDeepLinkAfterThemeChangeTest() {
@@ -86,24 +85,25 @@ class TaskStackTest {
 
     private fun deepLinkAfterThemeChangeTest(deepLinkUrl: String) {
         // Change the theme
-        val intent = Intent()
-        activityTestRule.launchActivity(intent)
-        clickPreference(composeTestRule, activityTestRule.activity, R.string.pref_theme_title)
-        composeTestRule.onNode(hasText(activityTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
-        composeTestRule.onNode(hasText(activityTestRule.activity.getString(R.string.pref_theme_value_dark)) and isSelectable()).performClick()
+        ActivityScenario.launch(SettingsActivity::class.java).use {
+            val context = getInstrumentation().targetContext
+            clickPreference(composeTestRule, context, R.string.pref_theme_title)
+            composeTestRule.onNode(hasText(context.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
+            composeTestRule.onNode(hasText(context.getString(R.string.pref_theme_value_dark)) and isSelectable()).performClick()
 
-        // Open a deep link
-        getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
+            // Open a deep link
+            getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
 
-        // Wait for the MainActivity to appear
-        val waitForMainActivity = ActivityStageIdlingResource(
-                MainActivity::class.java.name,
-                Stage.RESUMED)
-        IdlingRegistry.getInstance().register(waitForMainActivity)
+            // Wait for the MainActivity to appear
+            val waitForMainActivity = ActivityStageIdlingResource(
+                    MainActivity::class.java.name,
+                    Stage.RESUMED)
+            IdlingRegistry.getInstance().register(waitForMainActivity)
 
-        // Check the results
-        checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
-        checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
-        IdlingRegistry.getInstance().unregister(waitForMainActivity)
+            // Check the results
+            checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
+            checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
+            IdlingRegistry.getInstance().unregister(waitForMainActivity)
+        }
     }
 }

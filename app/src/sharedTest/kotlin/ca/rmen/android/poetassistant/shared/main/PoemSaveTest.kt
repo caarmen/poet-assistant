@@ -17,12 +17,12 @@
  * along with Poet Assistant.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package ca.rmen.android.poetassistant.main
+package ca.rmen.android.poetassistant.shared.main
 
 
 import android.content.Context
 import android.net.Uri
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.preference.PreferenceManager
@@ -30,7 +30,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.rules.PoetAssistantActivityTestRule
+import ca.rmen.android.poetassistant.main.MainActivity
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule
@@ -43,9 +43,14 @@ import org.junit.Assert.assertTrue
 import ca.rmen.android.poetassistant.main.TestAppUtils.typeAndSpeakPoem
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
+import dagger.hilt.android.testing.HiltTestApplication
+import org.junit.Before
+import org.robolectric.annotation.Config
 
 @LargeTest
 @HiltAndroidTest
+@Config(application = HiltTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class PoemSaveTest {
 
@@ -55,15 +60,16 @@ class PoemSaveTest {
 
     @JvmField
     @Rule(order = 1)
-    val composeTestRule = createEmptyComposeRule()
+    val cleanupTestRule = CleanupTestRule()
 
     @JvmField
     @Rule(order = 2)
-    val activityTestRule: PoetAssistantActivityTestRule<MainActivity> = object : PoetAssistantActivityTestRule<MainActivity>(MainActivity::class.java, true) {
-        override fun beforeActivityLaunched() {
-            super.beforeActivityLaunched()
-            fakeExistingPoemFilePref()
-        }
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+
+    @Before
+    fun setUp() {
+        fakeExistingPoemFilePref()
     }
 
     @Test
@@ -73,7 +79,7 @@ class PoemSaveTest {
         assertFalse(poemFile.exists())
         typeAndSpeakPoem(composeTestRule, "Let's save a file")
         openMenuItem(composeTestRule, R.string.file)
-        composeTestRule.onNodeWithText(activityTestRule.activity.getString(R.string.file_save)).performClick()
+        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.file_save)).performClick()
         composeTestRule.waitForIdle()
         assertTrue(poemFile.exists())
     }

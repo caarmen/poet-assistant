@@ -20,18 +20,26 @@
 package ca.rmen.android.poetassistant.main
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.os.Build
 import android.os.SystemClock
 import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.swipeLeft
 import androidx.test.espresso.action.ViewActions.swipeRight
@@ -40,8 +48,10 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MENU_OVERFLOW_TAG
+import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
 import org.hamcrest.Matchers.allOf
+import java.io.File
 
 /**
  * Generic utility functions for Ui operations like opening a menu or swiping the screen.
@@ -70,6 +80,21 @@ object TestUiUtils {
         SystemClock.sleep(200)
     }
 
+    fun swipeViewPagerLeft(composeTestRule: ComposeTestRule, count: Int) {
+        val pager = composeTestRule.onNodeWithTag(MAIN_PAGER_TAG)
+        repeat(count) {
+            pager.performTouchInput { swipeLeft() }
+            composeTestRule.waitForIdle()
+        }
+    }
+    fun swipeViewPagerRight(composeTestRule: ComposeTestRule, count: Int) {
+        val pager = composeTestRule.onNodeWithTag(MAIN_PAGER_TAG)
+        repeat(count) {
+            pager.performTouchInput { swipeRight() }
+            composeTestRule.waitForIdle()
+        }
+    }
+
     fun checkTitleStripOrTab(composeTestRule: ComposeTestRule, @StringRes titleRes: Int) {
         val context = getInstrumentation().targetContext
         val tabTitle = context.getString(titleRes)
@@ -93,4 +118,13 @@ object TestUiUtils {
             .onNodeWithText(context.getString(prefTitleRes))
             .performClick()
     }
+
+    fun captureScreenshot(composeTestRule: ComposeTestRule, path: String) {
+        if (Build.FINGERPRINT != "robolectric") return
+        val bitmap = composeTestRule.onRoot().captureToImage().asAndroidBitmap()
+        File(path).outputStream().use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
 }
