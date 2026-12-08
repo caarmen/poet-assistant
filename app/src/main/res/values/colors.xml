@@ -24,6 +24,5 @@
     <!-- status bar color in settings -->
     <color name="primary">#607D8B</color>
     <color name="primary_dark">#455A64</color>
-    <color name="primary_text">#212121</color>
     <color name="ic_launcher_background">#FFFFFF</color>
 </resources>
