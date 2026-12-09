@@ -29,11 +29,12 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DICTIONARY_SCREEN_CONTENT_EMPTY_TAG
-import ca.rmen.android.poetassistant.main.dictionaries.search.RhymerRouterActivity
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_SCREEN_CONTENT_EMPTY_TAG
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -64,9 +65,9 @@ class RhymerRouterTest {
         val context = getInstrumentation().targetContext
         val intent = Intent(Intent.ACTION_PROCESS_TEXT).apply {
             putExtra(Intent.EXTRA_PROCESS_TEXT, "polyvalent")
-            component = ComponentName(context, RhymerRouterActivity::class.java)
+            component = ComponentName(context, Constants.PROCESS_TEXT_ALIAS_RHYMER)
         }
-        ActivityScenario.launch<RhymerRouterActivity>(intent).use {
+        ActivityScenario.launch<MainActivity>(intent).use {
             composeTestRule.waitForIdle()
             checkTitleStripOrTab(composeTestRule, R.string.tab_rhymer)
             composeTestRule.waitForIdle()
