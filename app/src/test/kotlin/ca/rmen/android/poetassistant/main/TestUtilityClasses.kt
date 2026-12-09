@@ -20,7 +20,6 @@
 package ca.rmen.android.poetassistant.main
 
 import ca.rmen.android.poetassistant.compat.HtmlCompat
-import ca.rmen.android.poetassistant.main.dictionaries.search.ProcessTextRouter
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,12 +31,6 @@ class TestUtilityClasses {
     @Throws(Exception::class)
     fun testHtmlCompat() {
         assertUtilityClassVisibility(HtmlCompat::class.java)
-    }
-
-    @Test
-    @Throws(Exception::class)
-    fun testProcessTextRouter() {
-        assertUtilityClassVisibility(ProcessTextRouter::class.java)
     }
 
     @Throws(Exception::class)
