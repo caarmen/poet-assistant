@@ -9,10 +9,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import ca.rmen.android.poetassistant.main.ui.composables.MainScreen
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -29,15 +31,35 @@ open class MainActivityImpl : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.action == Intent.ACTION_VIEW) {
-            processIntent(intent)
-        }
+        processIntent(intent)
     }
 
     fun processIntent(intent: Intent) {
-        intent.data?.let { uri ->
-            mainScreenViewModel.onDeepLinkReceived(uri)
+        when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data?.let { uri ->
+                mainScreenViewModel.onDeepLinkReceived(uri)
+            }
+
+            Intent.ACTION_PROCESS_TEXT -> {
+                val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
+                if (!text.isNullOrBlank()) {
+                    val tab = tabForAlias(intent.component?.className)
+                    if (tab != null) {
+                        mainScreenViewModel.onProcessText(
+                            tab,
+                            text.toString().trim().lowercase(Locale.US)
+                        )
+                    }
+                }
+            }
         }
+    }
+
+    private fun tabForAlias(className: String?): Tab? = when (className) {
+        Constants.PROCESS_TEXT_ALIAS_RHYMER -> Tab.RHYMER
+        Constants.PROCESS_TEXT_ALIAS_THESAURUS -> Tab.THESAURUS
+        Constants.PROCESS_TEXT_ALIAS_DICTIONARY -> Tab.DICTIONARY
+        else -> null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
