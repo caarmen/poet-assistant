@@ -133,7 +133,7 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
             } else {
                 (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?)?.let {
                     val pendingIntent =
-                            PendingIntent.getActivity(context, 0, shareIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
+                            PendingIntent.getActivity(context, 0, shareIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                     it.notify(EXPORT_FINISH_NOTIFICATION_ID, NotificationCompat.Builder(context, NotificationChannel.createNotificationChannel(context))
                             .setAutoCancel(true)
                             .setContentIntent(pendingIntent)

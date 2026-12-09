@@ -5,9 +5,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +40,7 @@ fun Rtd(
     Image(
         painter = painterResource(R.drawable.ic_rhymer),
         contentDescription = stringResource(R.string.tab_rhymer),
+        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
         modifier = Modifier
             .size(44.dp)
             .padding(horizontal = 4.dp)
@@ -47,6 +50,7 @@ fun Rtd(
     Image(
         painter = painterResource(R.drawable.ic_thesaurus),
         contentDescription = stringResource(R.string.tab_thesaurus),
+        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
         modifier = Modifier
             .size(44.dp)
             .padding(horizontal = 4.dp)
@@ -56,6 +60,7 @@ fun Rtd(
     Image(
         painter = painterResource(R.drawable.ic_dictionary),
         contentDescription = stringResource(R.string.tab_dictionary),
+        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
         modifier = Modifier
             .size(44.dp)
             .padding(horizontal = 4.dp)

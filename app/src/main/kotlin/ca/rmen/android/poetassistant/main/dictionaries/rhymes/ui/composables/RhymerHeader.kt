@@ -19,7 +19,6 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -112,21 +111,24 @@ fun RhymerHeader(
             }
 
             IconButton(onClick = onSynonymFilter, modifier = Modifier.testTag(RHYMER_HEADER_FILTER_TAG)) {
-                Image(
+                Icon(
                     painter = painterResource(R.drawable.ic_filter_list),
                     contentDescription = stringResource(R.string.filter_hint),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
             IconButton(onClick = onSearchWeb) {
-                Image(
+                Icon(
                     painter = painterResource(R.drawable.ic_web_search),
                     contentDescription = stringResource(R.string.action_search),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
             IconButton(onClick = onSpeakWord) {
-                Image(
+                Icon(
                     painter = painterResource(R.drawable.ic_play_circle),
                     contentDescription = stringResource(R.string.tts_play),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
         }

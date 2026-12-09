@@ -272,6 +272,7 @@ private fun AboutRow(
         Icon(
             painter = painterResource(iconRes),
             contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
         )
         LinkText(
             text = text,

@@ -106,17 +106,19 @@ fun DictionaryHeader(
         ) {
             // Web search button
             IconButton(onClick = onSearchWeb) {
-                Image(
+                Icon(
                     painter = painterResource(R.drawable.ic_web_search),
-                    contentDescription = stringResource(R.string.action_search)
+                    contentDescription = stringResource(R.string.action_search),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
 
             // Play button for TTS
             IconButton(onClick = onSpeakWord) {
-                Image(
+                Icon(
                     painter = painterResource(R.drawable.ic_play_circle),
-                    contentDescription = stringResource(R.string.tts_play)
+                    contentDescription = stringResource(R.string.tts_play),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
         }

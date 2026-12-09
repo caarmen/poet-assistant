@@ -33,15 +33,18 @@ fun MainTabBarContent(
     PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
         pages.forEachIndexed { index, tab ->
             val tabLabel = tabName(tab)
+            val color =
+                if (selectedTabIndex == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             Tab(
                 text = if (showTabText) {
-                    { Text(tabLabel) }
+                    { Text(tabLabel, color = color) }
                 } else null,
                 icon = if (showTabIcons) {
                     {
                         Icon(
                             painterResource(tabIcon(tab)),
-                            contentDescription = tabLabel
+                            contentDescription = tabLabel,
+                            tint = color,
                         )
                     }
                 } else null,
@@ -64,6 +67,7 @@ fun MainTabBarContent(
             Text(
                 text = tabName(pages[selectedTabIndex]),
                 style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag(TABS_TITLE_STRIP_LABEL_TAG)
             )
         }

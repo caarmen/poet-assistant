@@ -68,9 +68,7 @@ fun ActiveFilterChip(
                 Icon(
                     painter = painterResource(R.drawable.ic_clear),
                     contentDescription = stringResource(R.string.filter_clear),
-                    // ic_clear carries its own fill color
-                    // (@color/on_primary, day and night variants).
-                    tint = Color.Unspecified,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.clickable(onClick = onClearFilter, role = Role.Button),
                 )
         },

@@ -19,12 +19,12 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -80,9 +80,9 @@ fun PatternHeader(
             ),
             modifier = Modifier.testTag(PATTERN_HEADER_HELP_TAG)
         ) {
-            Image(
+            Icon(
                 painter = painterResource(R.drawable.btn_help),
-                contentDescription = stringResource(R.string.help)
+                contentDescription = stringResource(R.string.help),
             )
         }
     }

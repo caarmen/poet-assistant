@@ -63,3 +63,21 @@ fun ReaderScreenContentEmptyPreview() {
         )
     }
 }
+
+@Composable
+@Preview(showBackground = true)
+fun ReaderScreenContentPlayingPreview() {
+    AppTheme {
+        ReaderScreenContent(
+            state = ReaderScreenState(
+                textFieldValue = TextFieldValue("Roses are red.\nViolets are blue."),
+                playButtonState = PlayButtonState.STOP,
+                wordCount = null,
+                poem = null,
+            ),
+            onPoemEdited = {},
+            onPlayClicked = {},
+            onWordCountClicked = {},
+        )
+    }
+}
