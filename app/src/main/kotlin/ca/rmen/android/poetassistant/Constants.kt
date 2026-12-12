@@ -24,5 +24,18 @@ class Constants {
         const val TAG = "PoetAssistant/"
         const val DEEP_LINK_QUERY = "query"
         const val MAX_RESULTS = 500
+
+        // Fully-qualified names of the manifest activity-aliases that handle
+        // ACTION_PROCESS_TEXT. The aliases are manifest-only (no Kotlin class),
+        // so they are referenced by class name string. These names are stable
+        // identifiers: they must not change once shipped, because
+        // SetSelectionLookupEnabledUseCase references them and the persisted
+        // enabled/disabled state is keyed on the component name.
+        const val PROCESS_TEXT_ALIAS_RHYMER =
+            "ca.rmen.android.poetassistant.main.RhymerProcessTextAlias"
+        const val PROCESS_TEXT_ALIAS_THESAURUS =
+            "ca.rmen.android.poetassistant.main.ThesaurusProcessTextAlias"
+        const val PROCESS_TEXT_ALIAS_DICTIONARY =
+            "ca.rmen.android.poetassistant.main.DictionaryProcessTextAlias"
     }
 }

@@ -50,6 +50,10 @@ class MainScreenViewModel @Inject constructor(
         }
     }
 
+    fun onProcessText(tab: Tab, query: String) {
+        deepLinkSearch.value = DeepLinkSearch.TabSearch(query, tab)
+    }
+
     fun onDeepLinkProcessed() {
         deepLinkSearch.value = null
     }

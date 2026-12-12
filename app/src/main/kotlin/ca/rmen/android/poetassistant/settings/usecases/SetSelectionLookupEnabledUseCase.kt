@@ -19,21 +19,18 @@
 
 package ca.rmen.android.poetassistant.settings.usecases
 
-import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import ca.rmen.android.poetassistant.main.dictionaries.search.DictionaryRouterActivity
-import ca.rmen.android.poetassistant.main.dictionaries.search.RhymerRouterActivity
-import ca.rmen.android.poetassistant.main.dictionaries.search.ThesaurusRouterActivity
+import ca.rmen.android.poetassistant.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
- * Enables or disables the process-text routers (the "look up selected
- * text" behavior): the router activities are enabled or disabled as
- * manifest components, so the system text-selection menu shows or
- * hides the Poet Assistant entries.
+ * Enables or disables the process-text aliases (the "look up selected
+ * text" behavior): the aliases are enabled or disabled as manifest
+ * components, so the system text-selection menu shows or hides the
+ * Poet Assistant entries.
  *
  * @param context The application context.
  */
@@ -42,16 +39,17 @@ class SetSelectionLookupEnabledUseCase @Inject constructor(
 ) {
 
     /**
-     * Enables or disables the process-text router activities.
+     * Enables or disables the process-text aliases. All three aliases are
+     * always toggled together.
      */
     operator fun invoke(enabled: Boolean) {
-        setEnabled(RhymerRouterActivity::class.java, enabled)
-        setEnabled(ThesaurusRouterActivity::class.java, enabled)
-        setEnabled(DictionaryRouterActivity::class.java, enabled)
+        setEnabled(Constants.PROCESS_TEXT_ALIAS_RHYMER, enabled)
+        setEnabled(Constants.PROCESS_TEXT_ALIAS_THESAURUS, enabled)
+        setEnabled(Constants.PROCESS_TEXT_ALIAS_DICTIONARY, enabled)
     }
 
-    private fun setEnabled(activityClass: Class<out Activity>, enabled: Boolean) {
-        val componentName = ComponentName(context, activityClass)
+    private fun setEnabled(aliasClassName: String, enabled: Boolean) {
+        val componentName = ComponentName(context, aliasClassName)
         context.packageManager.setComponentEnabledSetting(
             componentName,
             if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED

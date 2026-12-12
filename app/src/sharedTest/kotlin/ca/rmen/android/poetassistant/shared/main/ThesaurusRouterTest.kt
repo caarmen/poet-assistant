@@ -29,14 +29,15 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstSynonym
 import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerRight
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DICTIONARY_SCREEN_CONTENT_EMPTY_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_SCREEN_CONTENT_EMPTY_TAG
-import ca.rmen.android.poetassistant.main.dictionaries.search.ThesaurusRouterActivity
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_HEADER_TEXT_TAG
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -67,9 +68,9 @@ class ThesaurusRouterTest {
     fun onTextRouted() {
         val intent = Intent(Intent.ACTION_PROCESS_TEXT).apply {
             putExtra(Intent.EXTRA_PROCESS_TEXT, "almostic")
-            component = ComponentName(getInstrumentation().targetContext, ThesaurusRouterActivity::class.java)
+            component = ComponentName(getInstrumentation().targetContext, Constants.PROCESS_TEXT_ALIAS_THESAURUS)
         }
-        ActivityScenario.launch<ThesaurusRouterActivity>(intent).use {
+        ActivityScenario.launch<MainActivity>(intent).use {
             checkTitleStripOrTab(composeTestRule, R.string.tab_thesaurus)
             composeTestRule.onNodeWithTag(THESAURUS_HEADER_TEXT_TAG).assertTextEquals("almost")
             checkFirstSynonym(composeTestRule, "about")
