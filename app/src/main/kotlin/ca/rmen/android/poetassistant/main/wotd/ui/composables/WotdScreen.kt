@@ -55,7 +55,7 @@ fun WotdScreen(
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
-    onSnackbarText: (String) -> Unit,
+    onSnackbarText: suspend (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current

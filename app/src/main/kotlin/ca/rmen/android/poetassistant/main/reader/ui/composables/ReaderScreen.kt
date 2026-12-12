@@ -84,7 +84,7 @@ data class MenuItem(
 fun ReaderScreen(
     printPoemUseCase: PrintPoemUseCase,
     onMenuChanged: (List<MenuItem>) -> Unit,
-    onSnackbarText: (String) -> Unit,
+    onSnackbarText: suspend (String) -> Unit,
     onTtsError: (String) -> Unit,
     onImeClosed: () -> Unit,
     modifier: Modifier = Modifier,

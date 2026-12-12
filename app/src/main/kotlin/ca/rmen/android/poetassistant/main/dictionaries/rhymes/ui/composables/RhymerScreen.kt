@@ -66,7 +66,7 @@ fun RhymerScreen(
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
-    onSnackbarText: (String) -> Unit,
+    onSnackbarText: suspend (String) -> Unit,
     isLargeScreen: Boolean,
     modifier: Modifier = Modifier,
 ) {

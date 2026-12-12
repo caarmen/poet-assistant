@@ -38,7 +38,7 @@ fun MainTabContent(
     onShareRhymerConsumed: () -> Unit = {},
     onShareThesaurusConsumed: () -> Unit = {},
     onShareWotdConsumed: () -> Unit = {},
-    onSnackbarText: (String) -> Unit = {},
+    onSnackbarText: suspend (String) -> Unit = {},
     queryDictionary: String? = null,
     queryPattern: String? = null,
     queryRhymer: String? = null,

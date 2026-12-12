@@ -67,7 +67,7 @@ fun ThesaurusScreen(
     onShareConsumed: () -> Unit,
     isLargeScreen: Boolean,
     onSearchInTab: (String, Tab) -> Unit,
-    onSnackbarText: (String) -> Unit,
+    onSnackbarText: suspend (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: ThesaurusScreenViewModel = hiltViewModel()
