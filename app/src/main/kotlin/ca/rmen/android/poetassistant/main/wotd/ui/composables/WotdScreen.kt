@@ -36,9 +36,7 @@ import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.wotd.WotdScreenViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Top-level composable for the WOTD history screen.
@@ -88,11 +86,8 @@ fun WotdScreen(
     LaunchedEffect(snackbarTextResId) {
         snackbarText?.let {
             onSnackbarText(it)
+            viewModel.onSnackbarShown()
         }
-        // Hardcode this duration for now, while we have a mixed integration between views
-        // and compose for snackbar. This value comes from views SnackbarManager.LENGTH_LONG
-        delay(2750.milliseconds)
-        viewModel.onSnackbarShown()
     }
 
     WotdScreenContent(

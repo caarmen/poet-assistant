@@ -33,12 +33,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
-import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternScreenViewModel
 import ca.rmen.android.poetassistant.main.Tab
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -101,11 +98,8 @@ fun PatternScreen(
     LaunchedEffect(snackbarTextResId) {
         snackbarText?.let {
             onSnackbarText(it)
+            viewModel.onSnackbarShown()
         }
-        // Hardcode this duration for now, while we have a mixed integration between views
-        // and compose for snackbar. This value comes from views SnackbarManager.LENGTH_LONG
-        delay(2750.milliseconds)
-        viewModel.onSnackbarShown()
     }
 
     PatternScreenContent(
