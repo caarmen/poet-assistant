@@ -42,9 +42,7 @@ import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.favorites.FavoritesScreenViewModel
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 const val CONFIRM_DELETE_DIALOG_CONFIRM_BUTTON_TAG = "FavoritesScreen_ConfirmDeleteDialog_ConfirmButton"
 const val CONFIRM_DELETE_DIALOG_CANCEL_BUTTON_TAG = "FavoritesScreen_ConfirmDeleteDialog_CancelButton"
@@ -54,7 +52,7 @@ fun FavoritesScreen(
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
-    onSnackbarText: (String) -> Unit,
+    onSnackbarText: suspend (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -64,7 +62,7 @@ fun FavoritesScreen(
     val favorites by viewModel.favorites.collectAsStateWithLifecycle(emptyList())
     val layout by viewModel.layout.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
-    val snackbarResId by viewModel.snackbarTextResId.collectAsStateWithLifecycle(null)
+    val snackbarResId by viewModel.snackbarTextResId.collectAsStateWithLifecycle()
     val snackbarText = snackbarResId?.let { stringResource(it) }
 
     val shareState by viewModel.share.collectAsStateWithLifecycle(null)
@@ -87,11 +85,8 @@ fun FavoritesScreen(
     LaunchedEffect(snackbarResId) {
         snackbarText?.let {
             onSnackbarText(it)
+            viewModel.onSnackbarShown()
         }
-        // Hardcode this duration for now, while we have a mixed integration between views
-        // and compose for snackbar. This value comes from views SnackbarManager.LENGTH_LONG
-        delay(2750.milliseconds)
-        viewModel.onSnackbarShown()
     }
 
 

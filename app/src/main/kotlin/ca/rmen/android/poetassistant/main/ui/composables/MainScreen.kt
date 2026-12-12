@@ -275,9 +275,7 @@ fun MainScreen(
                     onShareThesaurusConsumed = { shareRequestedThesaurus = false },
                     onShareWotdConsumed = { shareRequestedWotd = false },
                     onSnackbarText = { text ->
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar(message = text)
-                        }
+                        snackbarHostState.showSnackbar(message = text)
                     },
                     queryDictionary = queryDictionary,
                     queryPattern = queryPattern,

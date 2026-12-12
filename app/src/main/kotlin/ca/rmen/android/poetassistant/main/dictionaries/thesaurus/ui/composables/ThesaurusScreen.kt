@@ -42,9 +42,7 @@ import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseC
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusScreenViewModel
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusScreenState
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Top-level composable for the thesaurus screen.
@@ -69,7 +67,7 @@ fun ThesaurusScreen(
     onShareConsumed: () -> Unit,
     isLargeScreen: Boolean,
     onSearchInTab: (String, Tab) -> Unit,
-    onSnackbarText: (String) -> Unit,
+    onSnackbarText: suspend (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: ThesaurusScreenViewModel = hiltViewModel()
@@ -111,11 +109,8 @@ fun ThesaurusScreen(
     LaunchedEffect(snackbarTextResId) {
         snackbarText?.let {
             onSnackbarText(it)
+            viewModel.onSnackbarShown()
         }
-        // Hardcode this duration for now, while we have a mixed integration between views
-        // and compose for snackbar. This value comes from views SnackbarManager.LENGTH_LONG
-        delay(2750.milliseconds)
-        viewModel.onSnackbarShown()
     }
 
     ThesaurusScreenContent(
