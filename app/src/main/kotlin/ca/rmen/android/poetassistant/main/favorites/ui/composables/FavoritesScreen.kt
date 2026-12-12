@@ -62,7 +62,7 @@ fun FavoritesScreen(
     val favorites by viewModel.favorites.collectAsStateWithLifecycle(emptyList())
     val layout by viewModel.layout.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
-    val snackbarResId by viewModel.snackbarTextResId.collectAsStateWithLifecycle(null)
+    val snackbarResId by viewModel.snackbarTextResId.collectAsStateWithLifecycle()
     val snackbarText = snackbarResId?.let { stringResource(it) }
 
     val shareState by viewModel.share.collectAsStateWithLifecycle(null)
