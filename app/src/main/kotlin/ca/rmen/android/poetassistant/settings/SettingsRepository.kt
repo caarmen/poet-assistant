@@ -55,6 +55,8 @@ class SettingsRepository @Inject constructor(application: Application) {
         // not part of the Settings object.
         private const val PREF_TAB = "PREF_TAB"
         private const val PREF_TAB_DEFAULT = "RHYMER"
+
+        private const val PREF_WOTD_MIGRATION_LAST_UPDATE_TIME = "PREF_WOTD_MIGRATION_LAST_UPDATE_TIME"
     }
 
     private val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(application)
@@ -209,5 +211,19 @@ class SettingsRepository @Inject constructor(application: Application) {
 
     set(newValue) {
         sharedPreferences.edit { putString(PREF_TAB, newValue.name) }
+    }
+
+    /**
+     * The app update time for which the WOTD migration last ran,
+     * or -1 if it never ran.
+     */
+    fun getWotdMigrationLastUpdateTime(): Long =
+        sharedPreferences.getLong(PREF_WOTD_MIGRATION_LAST_UPDATE_TIME, -1L)
+
+    /**
+     * Records the app update time for which the WOTD migration last ran.
+     */
+    fun setWotdMigrationLastUpdateTime(newValue: Long) {
+        sharedPreferences.edit { putLong(PREF_WOTD_MIGRATION_LAST_UPDATE_TIME, newValue) }
     }
 }
