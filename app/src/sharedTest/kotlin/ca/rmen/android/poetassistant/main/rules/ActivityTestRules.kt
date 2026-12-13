@@ -36,6 +36,7 @@ import androidx.work.Configuration
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import ca.rmen.android.poetassistant.Tts
+import ca.rmen.android.poetassistant.di.DataStoreScope
 import ca.rmen.android.poetassistant.di.PoemDataStore
 import ca.rmen.android.poetassistant.di.SettingsDataStore
 import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
@@ -46,6 +47,9 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import java.io.File
@@ -71,6 +75,9 @@ object ActivityTestRules {
 
         @SettingsDataStore
         fun settingsDataStore(): DataStore<Preferences>
+
+        @DataStoreScope
+        fun dataStoreScope(): CoroutineScope
     }
 
     fun beforeActivityLaunched(targetContext: Context) {
@@ -101,9 +108,11 @@ object ActivityTestRules {
             Log.v(TAG, "Failed to cancel work manager on activity finished")
         }
         cleanup(targetContext)
-        val tts = EntryPointAccessors.fromApplication(targetContext.applicationContext, ActivityTestRulesEntryPoint::class.java).tts()
-        getInstrumentation().runOnMainSync { tts.shutdown() }
         val entryPoint = EntryPointAccessors.fromApplication(targetContext.applicationContext, ActivityTestRulesEntryPoint::class.java)
+        getInstrumentation().runOnMainSync { entryPoint.tts().shutdown() }
+        runBlocking {
+            entryPoint.dataStoreScope().coroutineContext.job.cancelAndJoin()
+        }
         entryPoint.testTeardownStrategy().tearDown()
     }
 

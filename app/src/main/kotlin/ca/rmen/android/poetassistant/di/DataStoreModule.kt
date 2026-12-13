@@ -23,6 +23,10 @@ annotation class DataStoreRepositoryScope
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
+annotation class DataStoreScope
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
 annotation class SettingsDataStore
 
 @Qualifier
@@ -38,6 +42,12 @@ object DataStoreModule {
 
     @Singleton
     @Provides
+    @DataStoreScope
+    fun providesDataStoreScope(@IODispatcher ioDispatcher: CoroutineDispatcher) = CoroutineScope(ioDispatcher + SupervisorJob())
+
+
+    @Singleton
+    @Provides
     @DataStoreRepositoryScope
     fun providesDataStoreRepositoryScope(@SerialDispatcher dispatcher: CoroutineDispatcher): CoroutineScope {
         // Start writes one at a time, in the order they were requested.
@@ -50,7 +60,7 @@ object DataStoreModule {
     @SettingsDataStore
     fun provideSettingsDataStore(
         @ApplicationContext context: Context,
-        @IODispatcher ioDispatcher: CoroutineDispatcher
+        @DataStoreScope dataStoreScope: CoroutineScope,
     ): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(
             corruptionHandler = null,
@@ -75,7 +85,7 @@ object DataStoreModule {
                     )
                 )
             ),
-            scope = CoroutineScope(ioDispatcher + SupervisorJob())
+            scope = dataStoreScope
         ) {
             context.preferencesDataStoreFile("settings")
         }
@@ -85,7 +95,7 @@ object DataStoreModule {
     @PoemDataStore
     fun providePoemDataStore(
         @ApplicationContext context: Context,
-        @IODispatcher ioDispatcher: CoroutineDispatcher
+        @DataStoreScope dataStoreScope: CoroutineScope,
     ): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(
             corruptionHandler = null,
@@ -96,7 +106,7 @@ object DataStoreModule {
                     keysToMigrate = setOf("poem_text", "poem_uri", "poem_name")
                 )
             ),
-            scope = CoroutineScope(ioDispatcher + SupervisorJob())
+            scope = dataStoreScope
         )
         {
             context.preferencesDataStoreFile("poem")
