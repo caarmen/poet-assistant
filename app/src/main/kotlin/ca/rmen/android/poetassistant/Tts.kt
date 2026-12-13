@@ -159,17 +159,17 @@ class Tts(
     }
 
     private fun useVoiceFromSettings() {
-        mVoice = settingsRepository.voice
+        mVoice = settingsRepository.getVoice()
         useVoice(mTextToSpeech, mVoice)
     }
 
     private fun setVoiceSpeedFromSettings() {
-        mVoiceSpeed = settingsRepository.voiceSpeed
+        mVoiceSpeed = settingsRepository.getVoiceSpeed()
         mTextToSpeech?.setSpeechRate(Math.max(MIN_VOICE_SPEED, mVoiceSpeed / 100f))
     }
 
     private fun setVoicePitchFromSettings() {
-        mVoicePitch = settingsRepository.voicePitch
+        mVoicePitch = settingsRepository.getVoicePitch()
         mTextToSpeech?.setPitch(Math.max(MIN_VOICE_PITCH, mVoicePitch / 100f))
     }
 

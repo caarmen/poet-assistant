@@ -173,15 +173,15 @@ class SettingsScreenViewModel @Inject constructor(
     }
 
     fun onVoiceSelected(voiceId: String) {
-        settingsRepository.voice = voiceId
+        settingsRepository.setVoice(voiceId)
     }
 
     fun onVoiceSpeedChanged(voiceSpeed: Int) {
-        settingsRepository.voiceSpeed = voiceSpeed
+        settingsRepository.setVoiceSpeed(voiceSpeed)
     }
 
     fun onVoicePitchChanged(voicePitch: Int) {
-        settingsRepository.voicePitch = voicePitch
+        settingsRepository.setVoicePitch(voicePitch)
     }
 
     fun onAllRhymesChanged(enabled: Boolean) {
@@ -201,7 +201,7 @@ class SettingsScreenViewModel @Inject constructor(
     }
 
     fun onThemeSelected(theme: Theme) {
-        settingsRepository.theme = theme
+        settingsRepository.setTheme(theme)
         applyThemeUseCase(theme)
     }
 

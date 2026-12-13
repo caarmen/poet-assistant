@@ -26,11 +26,11 @@ class MainScreenViewModel @Inject constructor(
 
     val deepLinkSearch: StateFlow<DeepLinkSearch?> field = MutableStateFlow(null)
 
-    fun getSelectedTab() = settingsRepository.tab
+    fun getSelectedTab() = settingsRepository.getTab()
 
     fun setSelectedTab(tab: Tab) {
         if (tab <= Tab.FAVORITES) {
-            settingsRepository.tab = tab
+            settingsRepository.setTab(tab)
         }
     }
 

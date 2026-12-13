@@ -127,44 +127,51 @@ class SettingsRepository @Inject constructor(
         }
     }
 
-    var theme: Theme
-        get() = settingsFlow.value.theme
-        set(newValue) {
-            update { prefs ->
-                prefs[SettingsKeys.THEME] = when (newValue) {
-                    Theme.LIGHT -> PREF_THEME_LIGHT
-                    Theme.DARK -> PREF_THEME_DARK
-                    Theme.AUTO -> PREF_THEME_AUTO
-                }
+    fun getTheme(): Theme = settingsFlow.value.theme
+    fun setTheme(theme: Theme) {
+        update { prefs ->
+            prefs[SettingsKeys.THEME] = when (theme) {
+                Theme.LIGHT -> PREF_THEME_LIGHT
+                Theme.DARK -> PREF_THEME_DARK
+                Theme.AUTO -> PREF_THEME_AUTO
             }
         }
+    }
 
-    var voice: String get() = settingsFlow.value.voice
-        set(newValue) {
-            update { prefs -> prefs[SettingsKeys.VOICE] = newValue }
-        }
+    fun getVoice(): String = settingsFlow.value.voice
+    fun setVoice(voice: String) {
+        update { prefs -> prefs[SettingsKeys.VOICE] = voice }
+    }
+
+    /**
+     * Gets the voice speed.
+     */
+    fun getVoiceSpeed(): Int = settingsFlow.value.voiceSpeed
 
     /**
      * Sets the voice speed. The value is clamped to the 0-200 range,
      * which is the range the sliders offer.
      */
-    var voiceSpeed: Int get() = settingsFlow.value.voiceSpeed
-        set(newValue) {
-            update { prefs ->
-                prefs[SettingsKeys.VOICE_SPEED] = newValue.coerceIn(VOICE_SPEED_MIN, VOICE_SPEED_MAX)
-            }
+    fun setVoiceSpeed(voiceSpeed: Int) {
+        update { prefs ->
+            prefs[SettingsKeys.VOICE_SPEED] = voiceSpeed.coerceIn(VOICE_SPEED_MIN, VOICE_SPEED_MAX)
         }
+    }
+
+    /**
+     * Gets the voice pitch.
+     */
+    fun getVoicePitch(): Int = settingsFlow.value.voicePitch
 
     /**
      * Sets the voice pitch. The value is clamped to the 0-200 range,
      * like the speed.
      */
-    var voicePitch: Int get() = settingsFlow.value.voicePitch
-        set(newValue) {
-            update { prefs ->
-                prefs[SettingsKeys.VOICE_PITCH] = newValue.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX)
-            }
+    fun setVoicePitch(voicePitch: Int) {
+        update { prefs ->
+            prefs[SettingsKeys.VOICE_PITCH] = voicePitch.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX)
         }
+    }
 
     fun setSelectionLookupEnabled(enabled: Boolean) {
         update { prefs -> prefs[SettingsKeys.SELECTION_LOOKUP] = enabled }
@@ -206,10 +213,11 @@ class SettingsRepository @Inject constructor(
     /**
      * The last-opened tab: persisted app state, not a user setting.
      */
-    var tab: Tab get() = tabFlow.value
-        set(newValue) {
-            update { prefs -> prefs[SettingsKeys.TAB] = newValue.name }
-        }
+    fun getTab(): Tab = tabFlow.value
+
+    fun setTab(newValue: Tab) {
+        update { prefs -> prefs[SettingsKeys.TAB] = newValue.name }
+    }
 
     /**
      * The app update time for which the WOTD migration last ran,
