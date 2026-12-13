@@ -65,7 +65,6 @@ class TestThreadingModule {
         ArchTaskExecutor.getInstance().setDelegate(archExecutor)
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Provides
     @Singleton
     @IODispatcher
