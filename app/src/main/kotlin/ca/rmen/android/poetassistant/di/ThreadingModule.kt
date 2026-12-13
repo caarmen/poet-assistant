@@ -39,4 +39,9 @@ class ThreadingModule {
     @Singleton
     @MainDispatcher
     fun providesMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
+
+    @Provides
+    @Singleton
+    @SerialDispatcher
+    fun providesSerialDispatcher(): CoroutineDispatcher = Dispatchers.Default.limitedParallelism(1)
 }

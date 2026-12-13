@@ -68,7 +68,7 @@ class WotdMigration @Inject constructor(
         private val OLD_JOB_SCHEDULER_JOB_ID = "PoetAssistant/WotdJob".hashCode()
     }
 
-    fun migrate() {
+    suspend fun migrate() {
         val lastUpdateTime = getLastUpdateTime()
         if (settingsRepository.getWotdMigrationLastUpdateTime() == lastUpdateTime) return
         (application.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler?)

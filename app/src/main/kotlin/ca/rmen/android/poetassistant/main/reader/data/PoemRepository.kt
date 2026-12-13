@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Repository for poem persistence.
- * The SharedPreferences keys are stable across app versions, so a
+ * The DataStore keys are stable across app versions, so a
  * user's poem survives app updates.
  */
 interface PoemRepository {

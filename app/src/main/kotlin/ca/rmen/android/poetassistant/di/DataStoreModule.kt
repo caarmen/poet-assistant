@@ -19,6 +19,10 @@ import javax.inject.Singleton
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
+annotation class DataStoreRepositoryScope
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
 annotation class SettingsDataStore
 
 @Qualifier
@@ -31,6 +35,15 @@ object DataStoreModule {
 
     private val Context.legacySharedPrefsName: String
         get() = "${packageName}_preferences"
+
+    @Singleton
+    @Provides
+    @DataStoreRepositoryScope
+    fun providesDataStoreRepositoryScope(@SerialDispatcher dispatcher: CoroutineDispatcher): CoroutineScope {
+        // Start writes one at a time, in the order they were requested.
+        // DataStore itself serializes the actual updates.
+        return CoroutineScope(dispatcher + SupervisorJob())
+    }
 
     @Provides
     @Singleton

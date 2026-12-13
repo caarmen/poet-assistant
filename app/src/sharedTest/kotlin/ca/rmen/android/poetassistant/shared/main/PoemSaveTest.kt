@@ -25,11 +25,15 @@ import android.net.Uri
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.preference.PreferenceManager
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.di.PoemDataStore
+import ca.rmen.android.poetassistant.main.reader.data.PoemKeys
 import ca.rmen.android.poetassistant.main.MainActivity
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -45,8 +49,10 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltTestApplication
+import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.robolectric.annotation.Config
+import javax.inject.Inject
 
 @LargeTest
 @HiltAndroidTest
@@ -66,9 +72,13 @@ class PoemSaveTest {
     @Rule(order = 2)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
+    @Inject
+    @PoemDataStore
+    lateinit var poemDataStore: DataStore<Preferences>
 
     @Before
     fun setUp() {
+        hiltTestRule.inject()
         fakeExistingPoemFilePref()
     }
 
@@ -85,14 +95,14 @@ class PoemSaveTest {
     }
 
     private fun fakeExistingPoemFilePref() {
-        val context: Context = getInstrumentation().targetContext
         val poemFile = getPoemFile()
 
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        prefs.edit()
-                .putString("poem_uri", Uri.fromFile(poemFile).toString())
-                .putString("poem_name", "testpoem")
-                .apply()
+        runBlocking {
+            poemDataStore.edit { prefs ->
+                prefs[PoemKeys.POEM_URI] = Uri.fromFile(poemFile).toString()
+                prefs[PoemKeys.POEM_NAME] = "testpoem"
+            }
+        }
     }
 
     private fun getPoemFile(): File {

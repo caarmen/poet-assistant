@@ -66,4 +66,10 @@ class TestThreadingModule {
     @Singleton
     @MainDispatcher
     fun providesMainDispatcher(): CoroutineDispatcher = UnconfinedTestDispatcher()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Provides
+    @Singleton
+    @SerialDispatcher
+    fun providesSerialDispatcher(): CoroutineDispatcher = UnconfinedTestDispatcher()
 }

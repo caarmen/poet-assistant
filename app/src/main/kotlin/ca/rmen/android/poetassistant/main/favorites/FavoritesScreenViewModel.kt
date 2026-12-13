@@ -40,7 +40,7 @@ class FavoritesScreenViewModel @Inject constructor(
         )
 
     /**
-     * Current layout setting from SharedPreferences, observed dynamically.
+     * Current layout setting from DataStore, observed dynamically.
      */
     val layout: StateFlow<Layout> = settingsRepository.settingsFlow.map {
         it.layout

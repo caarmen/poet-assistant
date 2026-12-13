@@ -22,10 +22,12 @@ package ca.rmen.android.poetassistant.main.rules
 import android.app.NotificationManager
 import android.content.Context
 import android.util.Log
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.hilt.work.HiltWorkerFactory
 import ca.rmen.android.poetassistant.testsupport.TestTeardownStrategy
 import androidx.lifecycle.ViewModelProvider
-import androidx.preference.PreferenceManager
+import androidx.datastore.preferences.core.edit
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.IdlingResource
@@ -34,7 +36,8 @@ import androidx.work.Configuration
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import ca.rmen.android.poetassistant.Tts
-import ca.rmen.android.poetassistant.UserDb
+import ca.rmen.android.poetassistant.di.PoemDataStore
+import ca.rmen.android.poetassistant.di.SettingsDataStore
 import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
 import ca.rmen.android.poetassistant.settings.usecases.SetSelectionLookupEnabledUseCase
 import ca.rmen.android.poetassistant.main.wotd.work.WotdPeriodicWork
@@ -43,6 +46,7 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import java.io.File
 
@@ -54,12 +58,19 @@ object ActivityTestRules {
     @InstallIn(SingletonComponent::class)
     interface ActivityTestRulesEntryPoint {
         fun tts(): Tts
+
         fun embeddedDb(): EmbeddedDb
         fun testTeardownStrategy(): TestTeardownStrategy
 
         fun workerFactory(): HiltWorkerFactory
 
         fun applyThemeUseCase(): ApplyThemeUseCase
+
+        @PoemDataStore
+        fun poemDataStore(): DataStore<Preferences>
+
+        @SettingsDataStore
+        fun settingsDataStore(): DataStore<Preferences>
     }
 
     fun beforeActivityLaunched(targetContext: Context) {
@@ -97,8 +108,12 @@ object ActivityTestRules {
     }
 
     private fun cleanup(targetContext: Context) {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(targetContext)
-        prefs.edit().clear().commit()
+        runBlocking {
+            val entryPoint = EntryPointAccessors
+                .fromApplication(targetContext.applicationContext, ActivityTestRulesEntryPoint::class.java)
+            entryPoint.settingsDataStore().edit { it.clear() }
+            entryPoint.poemDataStore().edit { it.clear() }
+        }
         val filesDir = targetContext.filesDir
         if (filesDir.exists()) {
             deleteFiles(filesDir)
