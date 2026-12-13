@@ -66,7 +66,7 @@ import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_WOTD_NOTIF
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
-import junit.framework.TestCase.assertTrue
+import javax.inject.Inject
 import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -90,6 +90,9 @@ class RandomWordTest {
 
     @get:Rule(order = 2)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
 
     @Test
     fun randomWordTest() {
@@ -208,25 +211,19 @@ class RandomWordTest {
         composeTestRule.waitForIdle()
         val notificationManager = getInstrumentation().targetContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         assertNotNull(notificationManager)
-        val activeNotifications = notificationManager.activeNotifications
-        var foundNotification = false
-        for (statusBarNotification in activeNotifications) {
-            statusBarNotification.notification
-            val title = statusBarNotification.notification.extras.getCharSequence("android.title")
-            if (title != null && title.toString().startsWith(composeTestRule.activity.getString(R.string.wotd_setting_title))) {
-                foundNotification = true
-                break
+        val expectedTitle = composeTestRule.activity.getString(R.string.wotd_setting_title)
+        composeTestRule.waitUntil("WOTD notification posted", timeoutMillis = 5_000) {
+            composeTestRule.waitForIdle()
+            notificationManager.activeNotifications.any {
+                it.notification.extras.getCharSequence("android.title")
+                    ?.startsWith(expectedTitle) == true
             }
         }
-        assertTrue("Didn't find a Wotd notification", foundNotification)
 
         // Disable it again
         clickPreference(composeTestRule, composeTestRule.activity, R.string.wotd_setting_title)
     }
 
     private fun wotdNotificationPriority(): WotdNotificationPriority =
-        SettingsRepository(composeTestRule.activity.application)
-            .settingsFlow
-            .value
-            .wotdNotificationPriority
+        settingsRepository.settingsFlow.value.wotdNotificationPriority
 }

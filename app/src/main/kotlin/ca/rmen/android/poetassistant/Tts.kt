@@ -20,8 +20,6 @@
 package ca.rmen.android.poetassistant
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.preference.PreferenceManager
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.text.TextUtils
@@ -29,15 +27,23 @@ import android.util.Log
 import androidx.annotation.MainThread
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.SettingsRepository
+import ca.rmen.android.poetassistant.di.MainDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.decrementAndFetch
 
-class Tts(private val context: Context, private val settingsRepository: SettingsRepository) {
+class Tts(
+    private val context: Context,
+    private val settingsRepository: SettingsRepository,
+    @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
+
+    ) {
     companion object {
         private var TAG = Constants.TAG + Tts::class.java.simpleName
         private const val PAUSE_DURATION_MS = 500L
@@ -46,19 +52,21 @@ class Tts(private val context: Context, private val settingsRepository: Settings
 
     }
 
+    private val scope = CoroutineScope(mainDispatcher)
+
     private var mTextToSpeech: TextToSpeech? = null
     private var mTtsStatus = TextToSpeech.ERROR
 
-    // The last voice/speed/pitch applied to the engine. The prefs
-    // listener compares against these to re-apply only what changed.
+    // The last voice/speed/pitch applied to the engine. The flow
+    // collectors compare against these to re-apply only what changed.
     private var mVoice: String? = null
     private var mVoiceSpeed = 0
     private var mVoicePitch = 0
 
     private val mUtteranceListener = UtteranceListener()
     private val mInitListener = TtsInitListener()
-    // This can't be local or it will be removed from the shared prefs manager!
-    private val mTtsPrefsListener = TtsPreferenceListener()
+
+    private val collectorJobs = mutableListOf<Job>()
 
     val ttsFlow: Flow<TtsState?>
     field = MutableSharedFlow<TtsState?>(replay=1, extraBufferCapacity = 10)
@@ -67,7 +75,21 @@ class Tts(private val context: Context, private val settingsRepository: Settings
     private val utteranceCount = AtomicInt(0)
 
     init {
-        PreferenceManager.getDefaultSharedPreferences(context).registerOnSharedPreferenceChangeListener(mTtsPrefsListener)
+        collectorJobs += scope.launch {
+            settingsRepository.voiceFlow.collect { voice ->
+                if (isReady() && voice != mVoice) useVoiceFromSettings()
+            }
+        }
+        collectorJobs += scope.launch {
+            settingsRepository.voiceSpeedFlow.collect { speed ->
+                if (isReady() && speed != mVoiceSpeed) setVoiceSpeedFromSettings()
+            }
+        }
+        collectorJobs += scope.launch {
+            settingsRepository.voicePitchFlow.collect { pitch ->
+                if (isReady() && pitch != mVoicePitch) setVoicePitchFromSettings()
+            }
+        }
         init()
     }
 
@@ -124,6 +146,8 @@ class Tts(private val context: Context, private val settingsRepository: Settings
 
     @MainThread
     fun shutdown() {
+        collectorJobs.forEach { it.cancel() }
+        collectorJobs.clear()
         mTextToSpeech?.let {
             it.setOnUtteranceProgressListener(null)
             @Suppress("DEPRECATION")
@@ -133,7 +157,6 @@ class Tts(private val context: Context, private val settingsRepository: Settings
             ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.UNINITIALIZED, null))
             mTextToSpeech = null
         }
-        PreferenceManager.getDefaultSharedPreferences(context).unregisterOnSharedPreferenceChangeListener(mTtsPrefsListener)
     }
 
     private fun useVoiceFromSettings() {
@@ -191,21 +214,6 @@ class Tts(private val context: Context, private val settingsRepository: Settings
                 ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.INITIALIZED, null))
             } else {
                 ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.UNINITIALIZED, TtsState.TtsStatus.UNINITIALIZED, null))
-            }
-        }
-    }
-
-    private inner class TtsPreferenceListener : SharedPreferences.OnSharedPreferenceChangeListener {
-        override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
-            // The listener fires on any change in the settings file -
-            // including the frequent poem autosave writes. The
-            // preference keys are private to SettingsRepository, so we
-            // compare the repository values against the last applied
-            // ones, and re-apply only what changed.
-            if (isReady()) {
-                if (settingsRepository.voice != mVoice) useVoiceFromSettings()
-                if (settingsRepository.voiceSpeed != mVoiceSpeed) setVoiceSpeedFromSettings()
-                if (settingsRepository.voicePitch != mVoicePitch) setVoicePitchFromSettings()
             }
         }
     }
