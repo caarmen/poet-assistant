@@ -54,7 +54,6 @@ object ActivityTestRules {
     @InstallIn(SingletonComponent::class)
     interface ActivityTestRulesEntryPoint {
         fun tts(): Tts
-        fun userDb(): UserDb
         fun embeddedDb(): EmbeddedDb
         fun testTeardownStrategy(): TestTeardownStrategy
 
