@@ -202,7 +202,7 @@ class SettingsScreenViewModel @Inject constructor(
 
     fun onThemeSelected(theme: Theme) {
         settingsRepository.theme = theme
-        applyThemeUseCase()
+        applyThemeUseCase(theme)
     }
 
     fun onLayoutSelected(layout: Layout) {
