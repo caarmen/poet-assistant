@@ -39,7 +39,7 @@ class ApplyThemeUseCase @Inject constructor(
      * activity, so the new theme applies immediately.
      */
     @MainThread
-    operator fun invoke(theme: Theme = settingsRepository.theme) {
+    operator fun invoke(theme: Theme = settingsRepository.getTheme()) {
         when (theme) {
             Theme.DARK -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
             Theme.LIGHT -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)

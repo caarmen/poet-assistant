@@ -77,8 +77,8 @@ class GetSaveAsFilenameUseCaseTest {
 
     private fun fakePoemRepository(poem: Poem?): PoemRepository = object : PoemRepository {
         override val poem: StateFlow<Poem?> = MutableStateFlow(poem)
-        override fun setPoem(poem: Poem) = Unit
-        override fun updatePoemText(text: String) = Unit
-        override fun clear() = Unit
+        override suspend fun setPoem(poem: Poem) = Unit
+        override suspend fun updatePoemText(text: String) = Unit
+        override suspend fun clear() = Unit
     }
 }

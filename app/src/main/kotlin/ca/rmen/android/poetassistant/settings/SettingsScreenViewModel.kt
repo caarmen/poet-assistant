@@ -173,44 +173,64 @@ class SettingsScreenViewModel @Inject constructor(
     }
 
     fun onVoiceSelected(voiceId: String) {
-        settingsRepository.voice = voiceId
+        viewModelScope.launch {
+            settingsRepository.setVoice(voiceId)
+        }
     }
 
     fun onVoiceSpeedChanged(voiceSpeed: Int) {
-        settingsRepository.voiceSpeed = voiceSpeed
+        viewModelScope.launch {
+            settingsRepository.setVoiceSpeed(voiceSpeed)
+        }
     }
 
     fun onVoicePitchChanged(voicePitch: Int) {
-        settingsRepository.voicePitch = voicePitch
+        viewModelScope.launch {
+            settingsRepository.setVoicePitch(voicePitch)
+        }
     }
 
     fun onAllRhymesChanged(enabled: Boolean) {
-        settingsRepository.setAllRhymesEnabled(enabled)
+        viewModelScope.launch {
+            settingsRepository.setAllRhymesEnabled(enabled)
+        }
     }
 
     fun onAOAAMatchChanged(enabled: Boolean) {
-        settingsRepository.setAOAAMatchEnabled(enabled)
+        viewModelScope.launch {
+            settingsRepository.setAOAAMatchEnabled(enabled)
+        }
     }
 
     fun onAORAOMatchChanged(enabled: Boolean) {
-        settingsRepository.setAORAOMatchEnabled(enabled)
+        viewModelScope.launch {
+            settingsRepository.setAORAOMatchEnabled(enabled)
+        }
     }
 
     fun onThesaurusReverseLookupChanged(enabled: Boolean) {
-        settingsRepository.setThesaurusReverseLookupEnabled(enabled)
+        viewModelScope.launch {
+            settingsRepository.setThesaurusReverseLookupEnabled(enabled)
+        }
     }
 
     fun onThemeSelected(theme: Theme) {
-        settingsRepository.theme = theme
-        applyThemeUseCase()
+        viewModelScope.launch {
+            settingsRepository.setTheme(theme)
+        }
+        applyThemeUseCase(theme)
     }
 
     fun onLayoutSelected(layout: Layout) {
-        settingsRepository.setLayout(layout)
+        viewModelScope.launch {
+            settingsRepository.setLayout(layout)
+        }
     }
 
     fun onSelectionLookupChanged(enabled: Boolean) {
-        settingsRepository.setSelectionLookupEnabled(enabled)
+        viewModelScope.launch {
+            settingsRepository.setSelectionLookupEnabled(enabled)
+        }
         setSelectionLookupEnabledUseCase(enabled)
     }
 
@@ -222,13 +242,17 @@ class SettingsScreenViewModel @Inject constructor(
      * settings-flow collector applies the schedule on the write.
      */
     fun onWotdEnabledChanged(enabled: Boolean) {
-        settingsRepository.setWotdEnabled(enabled)
+        viewModelScope.launch {
+            settingsRepository.setWotdEnabled(enabled)
+        }
     }
 
     fun onWotdNotificationPrioritySelected(priority: WotdNotificationPriority) {
         // The settings-flow collector re-applies the schedule at the
         // new priority via REPLACE, when WOTD is enabled.
-        settingsRepository.setWotdNotificationPriority(priority)
+        viewModelScope.launch {
+            settingsRepository.setWotdNotificationPriority(priority)
+        }
     }
 
     fun onExportFavorites(uri: Uri) {

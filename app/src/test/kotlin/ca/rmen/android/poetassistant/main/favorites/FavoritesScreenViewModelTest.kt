@@ -128,9 +128,9 @@ class FavoritesScreenViewModelTest {
 
         // When the settings change
         settingsRepository.setLayout(Layout.EFFICIENT)
-        settingsRepository.theme = Theme.AUTO
+        settingsRepository.setTheme(Theme.AUTO)
         settingsRepository.setLayout(Layout.CLEAN)
-        settingsRepository.theme = Theme.DARK
+        settingsRepository.setTheme(Theme.DARK)
         observeLayoutJob.cancel()
 
         // Then the viewmodel emits layout changes.

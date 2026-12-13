@@ -53,6 +53,12 @@ class TestThreadingModule {
         "Main",
         Handler(Looper.getMainLooper()).asCoroutineDispatcher(),
     )
+
+    private val testDefaultDispatcher = CountingIdlingResourceDispatcher(
+        "Default",
+        Dispatchers.Default,
+    )
+
     private val archExecutor = CountingIdlingResourceArchTaskExecutor()
 
     init {
@@ -65,7 +71,6 @@ class TestThreadingModule {
         ArchTaskExecutor.getInstance().setDelegate(archExecutor)
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Provides
     @Singleton
     @IODispatcher
@@ -75,4 +80,9 @@ class TestThreadingModule {
     @Singleton
     @MainDispatcher
     fun providesMainDispatcher(): CoroutineDispatcher = testMainDispatcher
+
+    @Provides
+    @Singleton
+    @SerialDispatcher
+    fun providesSerialDispatcher(): CoroutineDispatcher = testDefaultDispatcher.limitedParallelism(1)
 }

@@ -66,10 +66,12 @@ import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_WOTD_NOTIF
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
-import junit.framework.TestCase.assertTrue
+import javax.inject.Inject
 import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -90,6 +92,14 @@ class RandomWordTest {
 
     @get:Rule(order = 2)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
+
+    @Before
+    fun setUp() {
+        hiltTestRule.inject()
+    }
 
     @Test
     fun randomWordTest() {
@@ -225,8 +235,5 @@ class RandomWordTest {
     }
 
     private fun wotdNotificationPriority(): WotdNotificationPriority =
-        SettingsRepository(composeTestRule.activity.application)
-            .settingsFlow
-            .value
-            .wotdNotificationPriority
+        settingsRepository.settingsFlow.value.wotdNotificationPriority
 }

@@ -38,8 +38,11 @@ class AppModule {
 
     @Provides
     @Singleton
-    fun providesTts(application: Application, settingsRepository: SettingsRepository): Tts =
-        Tts(application, settingsRepository)
+    fun providesTts(
+        application: Application,
+        settingsRepository: SettingsRepository,
+        @MainDispatcher mainDispatcher: CoroutineDispatcher
+    ): Tts = Tts(application, settingsRepository, mainDispatcher)
 
     @Provides
     @Singleton

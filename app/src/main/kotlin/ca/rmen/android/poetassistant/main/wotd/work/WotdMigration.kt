@@ -24,11 +24,9 @@ import android.app.job.JobScheduler
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.preference.PreferenceManager
 import androidx.work.ExistingPeriodicWorkPolicy
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import javax.inject.Inject
-import androidx.core.content.edit
 
 /**
  * Moves the WOTD notification pipeline forward for devices which upgrade
@@ -68,29 +66,17 @@ class WotdMigration @Inject constructor(
          * ("PoetAssistant/" + "WotdJob").
          */
         private val OLD_JOB_SCHEDULER_JOB_ID = "PoetAssistant/WotdJob".hashCode()
-
-        /**
-         * Pref key storing the app update time for which the migration
-         * last ran.
-         */
-        private const val PREF_LAST_MIGRATION_UPDATE_TIME = "PREF_WOTD_MIGRATION_LAST_UPDATE_TIME"
     }
 
-    fun migrate() {
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(application)
+    suspend fun migrate() {
         val lastUpdateTime = getLastUpdateTime()
-        if (sharedPreferences.getLong(PREF_LAST_MIGRATION_UPDATE_TIME, -1L) == lastUpdateTime) return
+        if (settingsRepository.getWotdMigrationLastUpdateTime() == lastUpdateTime) return
         (application.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler?)
             ?.cancel(OLD_JOB_SCHEDULER_JOB_ID)
         if (settingsRepository.settingsFlow.value.isWotdEnabled) {
             WotdPeriodicWork.enqueue(application, ExistingPeriodicWorkPolicy.KEEP)
         }
-        sharedPreferences.edit(commit = true) {
-            putLong(
-                PREF_LAST_MIGRATION_UPDATE_TIME,
-                lastUpdateTime
-            )
-        }
+        settingsRepository.setWotdMigrationLastUpdateTime(lastUpdateTime)
     }
 
     private fun getLastUpdateTime(): Long =

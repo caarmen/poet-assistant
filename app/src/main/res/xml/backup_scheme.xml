@@ -19,8 +19,11 @@
 
 <full-backup-content>
     <include
-        domain="sharedpref"
-        path="ca.rmen.android.poetassistant_preferences.xml" />
+        domain="file"
+        path="datastore/settings.pb" />
+    <include
+        domain="file"
+        path="datastore/poem.pb" />
     <include
         domain="database"
         path="userdata.db" />

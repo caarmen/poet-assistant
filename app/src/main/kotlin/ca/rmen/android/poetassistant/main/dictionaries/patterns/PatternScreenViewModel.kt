@@ -76,7 +76,7 @@ class PatternScreenViewModel @Inject constructor(
     val share: StateFlow<Share?> field = MutableStateFlow(null)
 
     /**
-     * Current layout setting from SharedPreferences, observed dynamically.
+     * Current layout setting from DataStore, observed dynamically.
      * Used for UI display only (efficient vs clean mode), not for sorting.
      */
     val layout: StateFlow<Layout> = settingsRepository.settingsFlow.map {

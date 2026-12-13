@@ -154,7 +154,11 @@ class ReaderScreenViewModel @Inject constructor(
     fun onPoemEdited(newValue: TextFieldValue) {
         val textChanged = newValue.text != textFieldValue.value.text
         textFieldValue.value = newValue
-        if (textChanged) poemRepository.updatePoemText(newValue.text)
+        if (textChanged) {
+            viewModelScope.launch {
+                poemRepository.updatePoemText(newValue.text)
+            }
+        }
     }
 
     /**
@@ -174,7 +178,9 @@ class ReaderScreenViewModel @Inject constructor(
      * Clears the poem.
      */
     fun onClearPoemConfirmClicked() {
-        poemRepository.clear()
+        viewModelScope.launch {
+            poemRepository.clear()
+        }
         textFieldValue.value = TextFieldValue("")
     }
 
@@ -258,7 +264,9 @@ class ReaderScreenViewModel @Inject constructor(
      * any). Called by the fragment on pause.
      */
     fun onPersistPoem() {
-        poemRepository.updatePoemText(textFieldValue.value.text)
+        viewModelScope.launch {
+            poemRepository.updatePoemText(textFieldValue.value.text)
+        }
     }
 
     /**
@@ -267,7 +275,7 @@ class ReaderScreenViewModel @Inject constructor(
      *
      * @param savedPoem The saved poem, or null on failure.
      */
-    private fun onPoemSaved(savedPoem: Poem.PersistedPoem?) {
+    private suspend fun onPoemSaved(savedPoem: Poem.PersistedPoem?) {
         if (savedPoem == null) {
             event.value = ReaderEvent.PoemSaveError
         } else {

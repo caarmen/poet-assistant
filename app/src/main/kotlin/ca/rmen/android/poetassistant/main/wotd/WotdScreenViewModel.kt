@@ -77,7 +77,7 @@ class WotdScreenViewModel @Inject constructor(
         )
 
     /**
-     * Current layout setting from SharedPreferences, observed dynamically.
+     * Current layout setting from DataStore, observed dynamically.
      * Used for UI display only (efficient vs clean mode).
      */
     val layout: StateFlow<Layout> = settingsRepository.settingsFlow.map {
