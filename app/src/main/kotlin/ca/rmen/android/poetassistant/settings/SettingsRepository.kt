@@ -12,12 +12,12 @@ import ca.rmen.android.poetassistant.di.SettingsDataStore
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.settings.data.SettingsKeys
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -59,14 +59,14 @@ class SettingsRepository @Inject constructor(
     // Blocks once: the getters need real values from the start.
     private val initialPrefs = runBlocking { dataStore.data.first() }
 
-    private fun update(transform: (MutablePreferences) -> Unit) {
-        scope.launch {
+    private suspend fun update(transform: (MutablePreferences) -> Unit) {
+        scope.async {
             try {
                 dataStore.edit(transform)
             } catch (e: IOException) {
                 Log.e(TAG, "Couldn't save settings", e)
             }
-        }
+        }.await()
     }
 
     private fun Preferences.toSettings() = Settings(
@@ -118,7 +118,7 @@ class SettingsRepository @Inject constructor(
         .map { prefs -> prefs.toTab() }
         .stateIn(scope, SharingStarted.Eagerly, initialPrefs.toTab())
 
-    fun setLayout(layout: Layout) {
+    suspend fun setLayout(layout: Layout) {
         update { prefs ->
             prefs[SettingsKeys.LAYOUT] = when (layout) {
                 Layout.CLEAN -> PREF_LAYOUT_CLEAN
@@ -128,7 +128,7 @@ class SettingsRepository @Inject constructor(
     }
 
     fun getTheme(): Theme = settingsFlow.value.theme
-    fun setTheme(theme: Theme) {
+    suspend fun setTheme(theme: Theme) {
         update { prefs ->
             prefs[SettingsKeys.THEME] = when (theme) {
                 Theme.LIGHT -> PREF_THEME_LIGHT
@@ -139,7 +139,7 @@ class SettingsRepository @Inject constructor(
     }
 
     fun getVoice(): String = settingsFlow.value.voice
-    fun setVoice(voice: String) {
+    suspend fun setVoice(voice: String) {
         update { prefs -> prefs[SettingsKeys.VOICE] = voice }
     }
 
@@ -152,7 +152,7 @@ class SettingsRepository @Inject constructor(
      * Sets the voice speed. The value is clamped to the 0-200 range,
      * which is the range the sliders offer.
      */
-    fun setVoiceSpeed(voiceSpeed: Int) {
+    suspend fun setVoiceSpeed(voiceSpeed: Int) {
         update { prefs ->
             prefs[SettingsKeys.VOICE_SPEED] = voiceSpeed.coerceIn(VOICE_SPEED_MIN, VOICE_SPEED_MAX)
         }
@@ -167,21 +167,21 @@ class SettingsRepository @Inject constructor(
      * Sets the voice pitch. The value is clamped to the 0-200 range,
      * like the speed.
      */
-    fun setVoicePitch(voicePitch: Int) {
+    suspend fun setVoicePitch(voicePitch: Int) {
         update { prefs ->
             prefs[SettingsKeys.VOICE_PITCH] = voicePitch.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX)
         }
     }
 
-    fun setSelectionLookupEnabled(enabled: Boolean) {
+    suspend fun setSelectionLookupEnabled(enabled: Boolean) {
         update { prefs -> prefs[SettingsKeys.SELECTION_LOOKUP] = enabled }
     }
 
-    fun setWotdEnabled(enabled: Boolean) {
+    suspend fun setWotdEnabled(enabled: Boolean) {
         update { prefs -> prefs[SettingsKeys.WOTD_ENABLED] = enabled }
     }
 
-    fun setWotdNotificationPriority(priority: WotdNotificationPriority) {
+    suspend fun setWotdNotificationPriority(priority: WotdNotificationPriority) {
         val value = when (priority) {
             WotdNotificationPriority.MAX -> PREF_WOTD_NOTIFICATION_PRIORITY_MAX
             WotdNotificationPriority.HIGH -> PREF_WOTD_NOTIFICATION_PRIORITY_HIGH
@@ -192,19 +192,19 @@ class SettingsRepository @Inject constructor(
         update { prefs -> prefs[SettingsKeys.WOTD_NOTIFICATION_PRIORITY] = value }
     }
 
-    fun setAllRhymesEnabled(enabled: Boolean) {
+    suspend fun setAllRhymesEnabled(enabled: Boolean) {
         update { prefs -> prefs[SettingsKeys.ALL_RHYMES_ENABLED] = enabled }
     }
 
-    fun setAOAAMatchEnabled(enabled: Boolean) {
+    suspend fun setAOAAMatchEnabled(enabled: Boolean) {
         update { prefs -> prefs[SettingsKeys.MATCH_AO_AA_ENABLED] = enabled }
     }
 
-    fun setAORAOMatchEnabled(enabled: Boolean) {
+    suspend fun setAORAOMatchEnabled(enabled: Boolean) {
         update { prefs -> prefs[SettingsKeys.MATCH_AOR_AO_ENABLED] = enabled }
     }
 
-    fun setThesaurusReverseLookupEnabled(enabled: Boolean) {
+    suspend fun setThesaurusReverseLookupEnabled(enabled: Boolean) {
         update { prefs ->
             prefs[SettingsKeys.THESAURUS_REVERSE_LOOKUP_ENABLED] = enabled
         }
@@ -215,7 +215,7 @@ class SettingsRepository @Inject constructor(
      */
     fun getTab(): Tab = tabFlow.value
 
-    fun setTab(newValue: Tab) {
+    suspend fun setTab(newValue: Tab) {
         update { prefs -> prefs[SettingsKeys.TAB] = newValue.name }
     }
 

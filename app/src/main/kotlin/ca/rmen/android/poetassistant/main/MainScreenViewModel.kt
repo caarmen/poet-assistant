@@ -3,11 +3,13 @@ package ca.rmen.android.poetassistant.main
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 sealed class DeepLinkSearch {
@@ -30,7 +32,9 @@ class MainScreenViewModel @Inject constructor(
 
     fun setSelectedTab(tab: Tab) {
         if (tab <= Tab.FAVORITES) {
-            settingsRepository.setTab(tab)
+            viewModelScope.launch {
+                settingsRepository.setTab(tab)
+            }
         }
     }
 
