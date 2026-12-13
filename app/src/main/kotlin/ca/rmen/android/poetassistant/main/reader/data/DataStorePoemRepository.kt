@@ -11,12 +11,12 @@ import ca.rmen.android.poetassistant.di.PoemDataStore
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.di.DataStoreRepositoryScope
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -44,7 +44,7 @@ class DataStorePoemRepository @Inject constructor(
         .map { prefs -> prefs.toPoem() }
         .stateIn(scope, SharingStarted.Eagerly, initialPrefs.toPoem())
 
-    override fun setPoem(poem: Poem) {
+    override suspend fun setPoem(poem: Poem) {
         update { prefs ->
             when (poem) {
                 is Poem.PersistedPoem -> {
@@ -64,11 +64,11 @@ class DataStorePoemRepository @Inject constructor(
         }
     }
 
-    override fun updatePoemText(text: String) {
+    override suspend fun updatePoemText(text: String) {
         update { prefs -> prefs[PoemKeys.POEM_TEXT] = text }
     }
 
-    override fun clear() {
+    override suspend fun clear() {
         update { prefs ->
             prefs.remove(PoemKeys.POEM_TEXT)
             prefs.remove(PoemKeys.POEM_URI)
@@ -76,14 +76,14 @@ class DataStorePoemRepository @Inject constructor(
         }
     }
 
-    private fun update(transform: (MutablePreferences) -> Unit) {
-        scope.launch {
+    private suspend fun update(transform: (MutablePreferences) -> Unit) {
+        scope.async {
             try {
                 dataStore.edit(transform)
             } catch (e: IOException) {
                 Log.e(TAG, "Couldn't save poem", e)
             }
-        }
+        }.await()
     }
 
     private fun Preferences.toPoem(): Poem? {
