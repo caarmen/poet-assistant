@@ -38,7 +38,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -61,7 +60,6 @@ import androidx.compose.ui.platform.LocalContext
 import ca.rmen.android.poetassistant.ExcludeFromJacocoGeneratedReport
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.usecases.GetAppVersionTextUseCase
-import ca.rmen.android.poetassistant.about.usecases.OpenLicenseUseCase
 import ca.rmen.android.poetassistant.theme.AppTheme
 
 // Test tags for the rows, which are defined here.
@@ -92,7 +90,7 @@ private data class AboutLinkEntry(
     val isSubItem: Boolean = false,
 )
 
-/** A clickable license row, opening a license asset in [LicenseActivity]. */
+/** A clickable license row, opening a license asset via [onOpenLicense]. */
 private data class LicenseEntry(
     @StringRes val labelRes: Int,
     @StringRes val titleRes: Int,
@@ -153,16 +151,16 @@ private val SUB_LINK_ENTRIES = listOf(
  * old `autoLink="all"` TextViews.
  *
  * @param onNavigateUp Called when the up affordance is tapped.
+ * @param onOpenLicense Called when a license row is tapped, with the license title and asset file.
  */
 @Composable
 fun AboutScreen(
     onNavigateUp: () -> Unit,
+    onOpenLicense: (title: String, assetFile: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val activity = LocalActivity.current
     val appVersionText = remember { GetAppVersionTextUseCase()(context) }
-    val openLicenseUseCase = remember { OpenLicenseUseCase() }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -233,7 +231,7 @@ fun AboutScreen(
                         testTag = entry.testTag,
                         isSubItem = true,
                         isLink = true,
-                        onClick = { activity?.let { openLicenseUseCase(it, title, entry.assetFile) } },
+                        onClick = { onOpenLicense(title, entry.assetFile) },
                     )
                 }
                 SUB_LINK_ENTRIES.forEach { entry ->

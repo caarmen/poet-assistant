@@ -3,19 +3,19 @@ package ca.rmen.android.poetassistant.main
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import ca.rmen.android.poetassistant.Constants
-import ca.rmen.android.poetassistant.main.ui.composables.MainScreen
 import ca.rmen.android.poetassistant.theme.AppTheme
+import ca.rmen.android.poetassistant.navigation.AppNavHost
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
 @AndroidEntryPoint
 class MainActivity : MainActivityImpl()
-open class MainActivityImpl : AppCompatActivity() {
+open class MainActivityImpl : ComponentActivity() {
 
     private val mainScreenViewModel: MainScreenViewModel by viewModels()
 
@@ -60,11 +60,8 @@ open class MainActivityImpl : AppCompatActivity() {
 
         setContent {
             AppTheme {
-                MainScreen(
+                AppNavHost(
                     mainScreenViewModel = mainScreenViewModel,
-                    onStartActivity = { clazz ->
-                        startActivity(Intent(this, clazz))
-                    }
                 )
             }
         }
