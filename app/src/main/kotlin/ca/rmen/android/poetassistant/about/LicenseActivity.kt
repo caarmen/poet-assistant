@@ -22,9 +22,7 @@ package ca.rmen.android.poetassistant.about
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.runtime.collectAsState
 import ca.rmen.android.poetassistant.about.usecases.OpenLicenseUseCase
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -40,16 +38,13 @@ open class LicenseActivityImpl : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val licenseViewModel: LicenseViewModel by viewModels()
         val title = intent.getStringExtra(OpenLicenseUseCase.EXTRA_TITLE)!!
         val licenseFile = intent.getStringExtra(OpenLicenseUseCase.EXTRA_LICENSE_TEXT_ASSET_FILE)!!
-        licenseViewModel.readLicenseText(licenseFile)
         setContent {
-            val licenseText = licenseViewModel.licenseText.collectAsState()
             AppTheme {
                 LicenseScreen(
                     title = title,
-                    licenseText = licenseText.value,
+                    licenseFile = licenseFile,
                     onBack = onBackPressedDispatcher::onBackPressed
                 )
             }

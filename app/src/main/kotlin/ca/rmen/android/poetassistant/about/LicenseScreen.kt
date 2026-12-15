@@ -33,16 +33,37 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import ca.rmen.android.poetassistant.ExcludeFromJacocoGeneratedReport
 import ca.rmen.android.poetassistant.R
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LicenseScreen(
+    title: String,
+    licenseFile: String,
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit = {}
+) {
+    val viewModel: LicenseViewModel = hiltViewModel()
+    LaunchedEffect(licenseFile) { viewModel.readLicenseText(licenseFile) }
+    val licenseText = viewModel.licenseText.collectAsState()
+    LicenseScreenContent(
+        title = title,
+        licenseText = licenseText.value,
+        modifier = modifier,
+        onBack = onBack,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LicenseScreenContent(
     title: String,
     licenseText: String,
     modifier: Modifier = Modifier,
@@ -89,8 +110,8 @@ fun LicenseScreen(
 @Composable
 @ExcludeFromJacocoGeneratedReport
 @Preview(showBackground = true, heightDp = 300)
-fun LicenseScreenPreview() {
-    LicenseScreen(
+fun LicenseScreenContentPreview() {
+    LicenseScreenContent(
         title = stringResource(R.string.about_license_thesaurus), licenseText = """
              The app uses the WordNet thesaurus.
 
