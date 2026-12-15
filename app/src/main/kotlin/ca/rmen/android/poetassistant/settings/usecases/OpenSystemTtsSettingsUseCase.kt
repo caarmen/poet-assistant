@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import javax.inject.Inject
 
 /**
  * Use case for the system text-to-speech settings screen.
@@ -12,7 +11,7 @@ import javax.inject.Inject
  * can handle it, and opens it.
  * Called with a context parameter (not injected) as it requires one.
  */
-class OpenSystemTtsSettingsUseCase @Inject constructor() {
+class OpenSystemTtsSettingsUseCase {
 
     /**
      * Returns true when a system activity can handle the TTS settings
