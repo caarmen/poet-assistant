@@ -26,6 +26,7 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.TtsState
 import ca.rmen.android.poetassistant.main.common.usecases.GetFileDisplayNameUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.GetTtsStateUseCase
+import ca.rmen.android.poetassistant.main.common.usecases.RestartTtsUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.SpeakTextUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.StopTtsUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.SuggestionsRepository
@@ -65,6 +66,7 @@ class SettingsScreenViewModel @Inject constructor(
     private val setWotdEnabledUseCase: SetWotdEnabledUseCase,
     private val speakTextUseCase: SpeakTextUseCase,
     private val stopTtsUseCase: StopTtsUseCase,
+    private val restartTtsUseCase: RestartTtsUseCase,
 ) : ViewModel() {
 
     private val ttsState = MutableStateFlow(getTtsStateUseCase.current)
@@ -156,6 +158,22 @@ class SettingsScreenViewModel @Inject constructor(
                 // list action.
             }
         }
+    }
+
+    /**
+     * Stops any current speech. Called by the screen when it is left,
+     * so a voice preview does not keep speaking over another screen.
+     */
+    fun stopTts() {
+        stopTtsUseCase()
+    }
+
+    /**
+     * Restarts the TTS engine, to pick up a changed default engine and
+     * its voices after the user visited the system TTS settings.
+     */
+    fun restartTts() {
+        restartTtsUseCase()
     }
 
     /**

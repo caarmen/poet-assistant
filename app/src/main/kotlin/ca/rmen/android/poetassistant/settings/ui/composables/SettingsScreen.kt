@@ -44,6 +44,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -82,12 +84,8 @@ private const val POST_NOTIFICATIONS = Manifest.permission.POST_NOTIFICATIONS
  * do not replay on re-entry.
  *
  * @param viewModel The settings screen ViewModel.
- * @param openSystemTtsSettingsUseCase Queries and opens the system TTS
  * settings screen.
  * @param onNavigateUp Called when the up affordance is tapped.
- * @param onOpenSystemTtsSettings Called when the system TTS settings
- * row is tapped: the host stores the restart-on-resume flag and
- * launches the intent.
  * @param onOpenAppDetailsSettings Called when a notification-permission
  * denial is permanent: the host opens the app-details settings screen.
  */
@@ -95,12 +93,11 @@ private const val POST_NOTIFICATIONS = Manifest.permission.POST_NOTIFICATIONS
 @Composable
 fun SettingsScreen(
     viewModel: SettingsScreenViewModel,
-    openSystemTtsSettingsUseCase: OpenSystemTtsSettingsUseCase,
     onNavigateUp: () -> Unit,
-    onOpenSystemTtsSettings: () -> Unit,
     onOpenAppDetailsSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val openSystemTtsSettingsUseCase = remember { OpenSystemTtsSettingsUseCase() }
     val context = LocalContext.current
     val activity = LocalActivity.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -149,6 +146,25 @@ fun SettingsScreen(
 
     // The suggested file name passed to the export document picker.
     val exportFavoritesDefaultFilename = stringResource(R.string.export_favorites_default_filename)
+
+    // TTS lifecycle: stop the preview speech when the screen is paused
+    // or leaves composition (in-app navigation), and restart the
+    // engine on resume when the user visited the system TTS settings.
+    // Lifecycle/composition effects instead of activity callbacks, so
+    // the host activity stays a thin shell.
+    var restartTtsOnResume by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        viewModel.stopTts()
+    }
+    DisposableEffect(viewModel) {
+        onDispose { viewModel.stopTts() }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (restartTtsOnResume) {
+            viewModel.restartTts()
+            restartTtsOnResume = false
+        }
+    }
 
     // One-shot snackbars: collected only while started, with no
     // replay. The pending snackbar is hoisted to state so its text is
@@ -214,7 +230,12 @@ fun SettingsScreen(
                 onVoiceSpeedChanged = viewModel::onVoiceSpeedChanged,
                 onVoicePitchChanged = viewModel::onVoicePitchChanged,
                 onPreviewClicked = viewModel::onPreviewClicked,
-                onOpenSystemTtsSettings = onOpenSystemTtsSettings,
+                onOpenSystemTtsSettings = {
+                    activity?.let {
+                        restartTtsOnResume = true
+                        openSystemTtsSettingsUseCase(it)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
 

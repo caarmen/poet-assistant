@@ -29,36 +29,21 @@ import androidx.activity.viewModels
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NavUtils
-import ca.rmen.android.poetassistant.settings.usecases.OpenSystemTtsSettingsUseCase
-import ca.rmen.android.poetassistant.main.common.usecases.RestartTtsUseCase
-import ca.rmen.android.poetassistant.main.common.usecases.StopTtsUseCase
 import ca.rmen.android.poetassistant.settings.ui.composables.SettingsScreen
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 
 /**
  * The settings screen: a thin Compose host for [SettingsScreen].
  *
- * The host triggers the TTS lifecycle stop/restart through the TTS
- * use cases: it never touches the engine directly.
+ * All screen logic, including the TTS lifecycle stop/restart, lives
+ * in [SettingsScreen] and [SettingsScreenViewModel], so this host can
+ * be removed when navigation moves to Navigation 3.
  */
 @AndroidEntryPoint
 class SettingsActivity : AppCompatActivity() {
 
-    @Inject
-    lateinit var stopTtsUseCase: StopTtsUseCase
-
-    @Inject
-    lateinit var restartTtsUseCase: RestartTtsUseCase
-
-    @Inject
-    lateinit var openSystemTtsSettingsUseCase: OpenSystemTtsSettingsUseCase
-
     private val viewModel: SettingsScreenViewModel by viewModels()
-
-    /** Set when the user opens the system TTS settings: Tts restarts on return. */
-    private var restartTtsOnResume = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,37 +53,17 @@ class SettingsActivity : AppCompatActivity() {
             AppTheme {
                 SettingsScreen(
                     viewModel = viewModel,
-                    openSystemTtsSettingsUseCase = openSystemTtsSettingsUseCase,
                     onNavigateUp = { onSupportNavigateUp() },
-                    onOpenSystemTtsSettings = ::openSystemTtsSettings,
                     onOpenAppDetailsSettings = ::openAppDetailsSettings,
                 )
             }
         }
     }
 
-    private fun openSystemTtsSettings() {
-        restartTtsOnResume = true
-        openSystemTtsSettingsUseCase(this)
-    }
-
     private fun openAppDetailsSettings() {
         val settingsIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         settingsIntent.data = Uri.fromParts("package", packageName, null)
         startActivity(settingsIntent)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (restartTtsOnResume) {
-            restartTtsUseCase()
-            restartTtsOnResume = false
-        }
-    }
-
-    override fun onPause() {
-        stopTtsUseCase()
-        super.onPause()
     }
 
     /**
