@@ -19,36 +19,21 @@
 
 package ca.rmen.android.poetassistant.about
 
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.collectAsState
+import ca.rmen.android.poetassistant.about.usecases.OpenLicenseUseCase
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
-
-private const val EXTRA_TITLE = "title"
-private const val EXTRA_LICENSE_TEXT_ASSET_FILE = "license_text_asset_file"
 
 // Split into separate impl and base class to get full code coverage stats:
 // https://medium.com/livefront/dagger-hilt-testing-injected-android-components-with-code-coverage-30089a1f6872
 
 @AndroidEntryPoint
-class LicenseActivity: LicenseActivityImpl() {
-    companion object {
-
-        fun start(context: Context, title: String, licenseText: String) {
-            context.startActivity(
-                Intent(context, LicenseActivity::class.java)
-                    .putExtra(EXTRA_TITLE, title)
-                    .putExtra(EXTRA_LICENSE_TEXT_ASSET_FILE, licenseText)
-            )
-        }
-    }
-}
+class LicenseActivity: LicenseActivityImpl()
 
 open class LicenseActivityImpl : AppCompatActivity() {
 
@@ -56,8 +41,8 @@ open class LicenseActivityImpl : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val licenseViewModel: LicenseViewModel by viewModels()
-        val title = intent.getStringExtra(EXTRA_TITLE)!!
-        val licenseFile = intent.getStringExtra(EXTRA_LICENSE_TEXT_ASSET_FILE)!!
+        val title = intent.getStringExtra(OpenLicenseUseCase.EXTRA_TITLE)!!
+        val licenseFile = intent.getStringExtra(OpenLicenseUseCase.EXTRA_LICENSE_TEXT_ASSET_FILE)!!
         licenseViewModel.readLicenseText(licenseFile)
         setContent {
             val licenseText = licenseViewModel.licenseText.collectAsState()

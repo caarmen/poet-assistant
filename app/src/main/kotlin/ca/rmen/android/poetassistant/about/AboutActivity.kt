@@ -37,9 +37,6 @@ class AboutActivity : AppCompatActivity() {
             AppTheme {
                 AboutScreen(
                     onNavigateUp = { onSupportNavigateUp() },
-                    onOpenLicense = { title, licenseAssetFile ->
-                        LicenseActivity.start(this, title, licenseAssetFile)
-                    },
                 )
             }
         }
