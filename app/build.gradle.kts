@@ -48,7 +48,7 @@ android {
     }
 
     testCoverage {
-        jacocoVersion = "0.8.15"
+        jacocoVersion = "0.8.16"
     }
     lint {
         abortOnError = false
@@ -196,7 +196,7 @@ android {
 }
 
 jacoco {
-    toolVersion = "0.8.15"
+    toolVersion = "0.8.16"
 }
 kotlin {
     compilerOptions {
@@ -316,6 +316,12 @@ dependencies {
     kspAndroidTest(libs.hilt.android.compiler)
 
     androidTestUtil(libs.androidx.test.orchesetrator)
+    
+    constraints {
+        // Workaround for Hilt potentially lagging behind latest Kotlin:
+        // https://github.com/google/dagger/issues/5415
+        ksp(libs.kotlin.metadataJvm)
+    }
 }
 
 // Only show real releases with the ben-manes plugin.
