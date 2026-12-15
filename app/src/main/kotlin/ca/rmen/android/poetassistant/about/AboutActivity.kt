@@ -19,12 +19,10 @@
 
 package ca.rmen.android.poetassistant.about
 
-import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.theme.AppTheme
 
 /**
@@ -35,18 +33,9 @@ class AboutActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val versionName = try {
-            val packageInfo = packageManager.getPackageInfo(packageName, 0)
-            packageInfo.versionName
-        } catch (e: PackageManager.NameNotFoundException) {
-            // Should never happen
-            ""
-        }
-        val appVersionText = getString(R.string.about_app_version, getString(R.string.app_name), versionName)
         setContent {
             AppTheme {
                 AboutScreen(
-                    appVersionText = appVersionText,
                     onNavigateUp = { onSupportNavigateUp() },
                     onOpenLicense = { title, licenseAssetFile ->
                         LicenseActivity.start(this, title, licenseAssetFile)

@@ -40,6 +40,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -56,8 +57,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import ca.rmen.android.poetassistant.ExcludeFromJacocoGeneratedReport
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.about.usecases.GetAppVersionTextUseCase
 import ca.rmen.android.poetassistant.theme.AppTheme
 
 // Test tags for the rows, which are defined here.
@@ -148,7 +151,6 @@ private val SUB_LINK_ENTRIES = listOf(
  * URLs and email addresses in the text are clickable links, like the
  * old `autoLink="all"` TextViews.
  *
- * @param appVersionText The formatted "app version" line.
  * @param onNavigateUp Called when the up affordance is tapped.
  * @param onOpenLicense Called with the license title and asset file when
  * a license row is tapped.
@@ -156,11 +158,12 @@ private val SUB_LINK_ENTRIES = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
-    appVersionText: String,
     onNavigateUp: () -> Unit,
     onOpenLicense: (title: String, licenseAssetFile: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val appVersionText = remember { GetAppVersionTextUseCase()(context) }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -333,7 +336,6 @@ private fun LinkText(
 fun AboutScreenPreview() {
     AppTheme {
         AboutScreen(
-            appVersionText = "Poet Assistant v1.0",
             onNavigateUp = {},
             onOpenLicense = { _, _ -> },
         )
