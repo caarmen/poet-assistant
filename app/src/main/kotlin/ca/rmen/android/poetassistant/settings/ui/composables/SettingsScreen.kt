@@ -61,6 +61,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.settings.usecases.OpenAppDetailsSettingsUseCase
 import ca.rmen.android.poetassistant.settings.usecases.OpenSystemTtsSettingsUseCase
 import ca.rmen.android.poetassistant.settings.SettingsScreenViewModel
 import ca.rmen.android.poetassistant.settings.SettingsSnackbar
@@ -86,18 +87,16 @@ private const val POST_NOTIFICATIONS = Manifest.permission.POST_NOTIFICATIONS
  * @param viewModel The settings screen ViewModel.
  * settings screen.
  * @param onNavigateUp Called when the up affordance is tapped.
- * @param onOpenAppDetailsSettings Called when a notification-permission
- * denial is permanent: the host opens the app-details settings screen.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsScreenViewModel,
     onNavigateUp: () -> Unit,
-    onOpenAppDetailsSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val openSystemTtsSettingsUseCase = remember { OpenSystemTtsSettingsUseCase() }
+    val openAppDetailsSettingsUseCase = remember { OpenAppDetailsSettingsUseCase() }
     val context = LocalContext.current
     val activity = LocalActivity.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -117,7 +116,7 @@ fun SettingsScreen(
                 // setting stays false).
                 val permanentlyDenied =
                     activity?.shouldShowRequestPermissionRationale(POST_NOTIFICATIONS) == false
-                if (permanentlyDenied) onOpenAppDetailsSettings()
+                if (permanentlyDenied) openAppDetailsSettingsUseCase(context)
             }
         }
 

@@ -19,11 +19,8 @@
 
 package ca.rmen.android.poetassistant.settings
 
-import android.content.Intent
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.activity.compose.setContent
@@ -54,16 +51,9 @@ class SettingsActivity : AppCompatActivity() {
                 SettingsScreen(
                     viewModel = viewModel,
                     onNavigateUp = { onSupportNavigateUp() },
-                    onOpenAppDetailsSettings = ::openAppDetailsSettings,
                 )
             }
         }
-    }
-
-    private fun openAppDetailsSettings() {
-        val settingsIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-        settingsIntent.data = Uri.fromParts("package", packageName, null)
-        startActivity(settingsIntent)
     }
 
     /**
