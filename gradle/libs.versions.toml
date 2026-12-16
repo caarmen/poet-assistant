@@ -28,6 +28,7 @@ kotlinSerialization = "2.5.0"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerializationCore = "1.13.0"
 ksp = "2.3.15"
+ktfmt = "0.29.0"
 nav3Core = "1.2.2"
 porterStemmer = "1.0.0"
 rhymer = "1.2.0"
@@ -94,6 +95,7 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 benmanes = { id = "com.github.ben-manes.versions", version.ref = "benmanes" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ktfmt = { id = "com.ncorti.ktfmt.gradle", version.ref = "ktfmt" }
 jetbrains-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinSerialization"}
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room", version.ref = "androidxRoom" }

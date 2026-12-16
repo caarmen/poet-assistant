@@ -28,6 +28,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.jetbrains.kotlin.serialization)
+    alias(libs.plugins.ktfmt)
     id("jacoco")
 }
 android {
@@ -390,4 +391,8 @@ configurations.all {
     resolutionStrategy {
         force("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
     }
+}
+
+ktfmt {
+    kotlinLangStyle()
 }
