@@ -21,7 +21,6 @@ package ca.rmen.android.poetassistant.shared.main
 
 
 import android.content.Context
-import android.os.SystemClock
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -36,7 +35,6 @@ import androidx.test.espresso.action.ViewActions.swipeDown
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.checkPatterns
 import ca.rmen.android.poetassistant.main.CustomChecks.checkRootViewCount
@@ -104,7 +102,6 @@ class SearchTest {
 
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performImeAction()
 
-        getInstrumentation().waitForIdleSync()
         composeTestRule.waitForIdle()
         openSearchView(composeTestRule)
         checkSearchSuggestions(composeTestRule, "carmen")
@@ -112,7 +109,6 @@ class SearchTest {
         typeQuery(composeTestRule, "benoit")
         checkRootViewCount(composeTestRule.activity, 2)
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performImeAction()
-        getInstrumentation().waitForIdleSync()
 
         openSearchView(composeTestRule)
         checkSearchSuggestions(composeTestRule, "benoit", "carmen")
@@ -133,7 +129,6 @@ class SearchTest {
         Espresso.onIdle()
 
         composeTestRule.waitForIdle()
-        SystemClock.sleep(500) // :( the previous idle apis aren't enough
         clearSearchHistory(composeTestRule, composeTestRule.activity)
 
         openSearchView(composeTestRule)

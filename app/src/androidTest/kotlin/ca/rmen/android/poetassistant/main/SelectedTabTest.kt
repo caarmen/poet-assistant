@@ -20,7 +20,6 @@
 package ca.rmen.android.poetassistant.main
 
 
-import android.os.SystemClock
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -66,10 +65,8 @@ class SelectedTabTest {
 
             // Open a deep link
             getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
-            SystemClock.sleep(500) // :'(
 
             // Check the results
-            getInstrumentation().waitForIdleSync()
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
             checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
         }
@@ -85,10 +82,8 @@ class SelectedTabTest {
 
             // Open a deep link
             getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
-            SystemClock.sleep(500) // :'(
 
             // Check the results
-            getInstrumentation().waitForIdleSync()
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
             checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
         }

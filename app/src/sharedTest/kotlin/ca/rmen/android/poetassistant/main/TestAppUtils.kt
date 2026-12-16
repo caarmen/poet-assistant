@@ -22,7 +22,6 @@ package ca.rmen.android.poetassistant.main
 import android.app.Application
 import android.content.Context
 import android.content.Intent
-import android.os.SystemClock
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -50,7 +49,6 @@ import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_ITEM_ROW_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_SCREEN_CONTENT_LIST_TAG
 import androidx.test.espresso.Espresso.pressBack
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.common.ui.composables.ITEM_THESAURUS_TAG
 import ca.rmen.android.poetassistant.main.common.ui.composables.TEXT_INPUT_DIALOG_TEXT
@@ -152,9 +150,7 @@ object TestAppUtils {
     }
 
     fun openFilter(composeTestRule: ComposeTestRule, expectedPrefilledFilter: String) {
-        getInstrumentation().waitForIdleSync()
         composeTestRule.onNodeWithTag(RHYMER_HEADER_FILTER_TAG).performClick()
-        SystemClock.sleep(200)
         composeTestRule.onNodeWithTag(TEXT_INPUT_DIALOG_TEXT).assertTextEquals(expectedPrefilledFilter)
             .assertIsFocused()
     }
@@ -240,7 +236,6 @@ object TestAppUtils {
 
     fun clearStarredWords(composeTestRule: ComposeTestRule) {
         composeTestRule.onNodeWithTag(FAVORITES_HEADER_DELETE_ALL_TAG).performClick()
-        SystemClock.sleep(200)
         composeTestRule.onNodeWithTag(CONFIRM_DELETE_DIALOG_CONFIRM_BUTTON_TAG).performClick()
     }
 
@@ -248,7 +243,6 @@ object TestAppUtils {
         typePoem(composeTestRule, poem)
         speakPoem(composeTestRule)
         pressBack()
-        getInstrumentation().waitForIdleSync()
     }
 
     fun typePoem(composeTestRule: ComposeTestRule, poem: String) {

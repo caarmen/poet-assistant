@@ -21,7 +21,6 @@ package ca.rmen.android.poetassistant.main
 
 import android.content.ClipboardManager
 import android.content.Context
-import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -131,7 +130,6 @@ object CustomChecks {
     }
 
     fun checkRootViewCount(context: Context, expectedCount: Int) {
-        SystemClock.sleep(500)
         val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val impl = Reflection.field("mGlobal").ofType(Any::class.java).`in`(windowManager).get()
         val views = Reflection.field("mViews").ofType(List::class.java).`in`(impl).get() as List<*>
@@ -139,8 +137,6 @@ object CustomChecks {
     }
 
     fun checkSearchSuggestions(composeTestRule: ComposeTestRule, vararg suggestions: String) {
-        // Replaces SystemClock.sleep(1000) + Espresso.onIdle().
-        // Waits for suggestions to load instead of sleeping blindly.
         composeTestRule.waitForIdle()
         Espresso.onIdle()
         composeTestRule.waitUntil(timeoutMillis = 15_000) {
