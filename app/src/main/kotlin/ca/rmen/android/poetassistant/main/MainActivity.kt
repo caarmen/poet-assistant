@@ -12,11 +12,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavBackStack
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.theme.AppTheme
 import ca.rmen.android.poetassistant.navigation.AppNavHost
+import ca.rmen.android.poetassistant.navigation.AppNavKey
+import ca.rmen.android.poetassistant.navigation.Main
 import ca.rmen.android.poetassistant.settings.Theme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Locale
 
 @AndroidEntryPoint
@@ -24,6 +28,7 @@ class MainActivity : MainActivityImpl()
 open class MainActivityImpl : ComponentActivity() {
 
     private val mainScreenViewModel: MainScreenViewModel by viewModels()
+    private val backStackFlow = MutableStateFlow(NavBackStack<AppNavKey>(Main))
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -33,6 +38,7 @@ open class MainActivityImpl : ComponentActivity() {
     fun processIntent(intent: Intent) {
         when (intent.action) {
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
+                backStackFlow.value = NavBackStack(Main)
                 mainScreenViewModel.onDeepLinkReceived(uri)
             }
 
@@ -41,6 +47,7 @@ open class MainActivityImpl : ComponentActivity() {
                 if (!text.isNullOrBlank()) {
                     val tab = tabForAlias(intent.component?.className)
                     if (tab != null) {
+                        backStackFlow.value = NavBackStack(Main)
                         mainScreenViewModel.onProcessText(
                             tab,
                             text.toString().trim().lowercase(Locale.US)
@@ -65,6 +72,7 @@ open class MainActivityImpl : ComponentActivity() {
         processIntent(intent)
 
         setContent {
+            val backStack = backStackFlow.collectAsStateWithLifecycle()
             val theme by mainScreenViewModel.theme.collectAsStateWithLifecycle()
             val darkTheme = when (theme) {
                 Theme.DARK -> true
@@ -87,6 +95,7 @@ open class MainActivityImpl : ComponentActivity() {
             AppTheme(darkTheme = darkTheme) {
                 AppNavHost(
                     mainScreenViewModel = mainScreenViewModel,
+                    backStack = backStack.value,
                 )
             }
         }
