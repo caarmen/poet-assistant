@@ -22,11 +22,11 @@ package ca.rmen.android.poetassistant.settings.data
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
+import android.text.Html
 import android.util.Log
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.Tts
-import ca.rmen.android.poetassistant.compat.HtmlCompat
 import ca.rmen.android.poetassistant.di.IODispatcher
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.TtsVoice
@@ -115,16 +115,16 @@ class TtsVoiceRepository @Inject constructor(
         return when {
             country.isNotEmpty() && gender != null ->
                 // We have a country and a gender
-                HtmlCompat.fromHtml(context.getString(R.string.pref_voice_value_with_country, language, country, gender))
+                Html.fromHtml(context.getString(R.string.pref_voice_value_with_country, language, country, gender))
             country.isNotEmpty() ->
                 // We have a country and no gender
-                HtmlCompat.fromHtml(context.getString(R.string.pref_voice_value_with_country, language, country, voiceId))
+                Html.fromHtml(context.getString(R.string.pref_voice_value_with_country, language, country, voiceId))
             gender != null ->
                 // We have a gender but no country
-                HtmlCompat.fromHtml(context.getString(R.string.pref_voice_value_without_country, language, gender))
+                Html.fromHtml(context.getString(R.string.pref_voice_value_without_country, language, gender))
             else ->
                 // We have neither gender nor country.
-                HtmlCompat.fromHtml(context.getString(R.string.pref_voice_value_without_country, language, voiceId))
+                Html.fromHtml(context.getString(R.string.pref_voice_value_without_country, language, voiceId))
         }
     }
 

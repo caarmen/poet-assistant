@@ -25,11 +25,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.text.Html
 import androidx.core.app.NotificationCompat
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.NotificationChannel
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.compat.HtmlCompat
 import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryEntry
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryRepository
@@ -130,7 +130,7 @@ class ShowWotdNotificationUseCase @Inject constructor(
         entry.details.forEach {
             builder.append(application.getString(R.string.wotd_notification_definition, it.partOfSpeech, it.definition))
         }
-        return HtmlCompat.fromHtml(builder.toString())
+        return Html.fromHtml(builder.toString())
     }
 
     private fun buildShareContent(entry: DictionaryEntry): String {

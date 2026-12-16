@@ -20,6 +20,7 @@
 package ca.rmen.android.poetassistant.main.reader.ui.composables
 
 import android.graphics.Typeface
+import android.text.Html
 import android.text.Spanned
 import android.text.style.StyleSpan
 import androidx.compose.material3.AlertDialog
@@ -34,7 +35,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.compat.HtmlCompat
 
 /**
  * The word count help dialog. Explains which characters do not break
@@ -68,7 +68,7 @@ fun ReaderWordCountHelpDialog(
 private fun rememberWordCountHelpMessage(): AnnotatedString {
     val context = LocalContext.current
     return remember {
-        val spanned = HtmlCompat.fromHtml(context.getString(R.string.word_count_help_message)) as Spanned
+        val spanned = Html.fromHtml(context.getString(R.string.word_count_help_message)) as Spanned
         buildAnnotatedString {
             append(spanned.toString())
             spanned.getSpans(0, spanned.length, Any::class.java).forEach { span ->

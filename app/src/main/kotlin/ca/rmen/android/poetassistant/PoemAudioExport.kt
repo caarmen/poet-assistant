@@ -27,8 +27,6 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import androidx.annotation.DrawableRes
-import androidx.annotation.MainThread
-import androidx.annotation.WorkerThread
 import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
@@ -84,7 +82,6 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
         }
     }
 
-    @WorkerThread
     private fun deleteExistingAudioFile(audioFile: File) {
         if (audioFile.exists()) {
             if (audioFile.delete()) {
@@ -95,7 +92,6 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
         }
     }
 
-    @MainThread
     private fun speakToFile(textToSpeech: TextToSpeech, textToRead: String, audioFile: File) {
         textToSpeech.synthesizeToFile(textToRead, Bundle(), audioFile, TEMP_AUDIO_FILE)
     }
