@@ -31,6 +31,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -40,7 +41,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MENU_OVERFLOW_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
@@ -77,7 +77,8 @@ object TestUiUtils {
     fun checkTitleStripOrTab(composeTestRule: ComposeTestRule, @StringRes titleRes: Int) {
         val context = getInstrumentation().targetContext
         val tabTitle = context.getString(titleRes)
-        if (context.resources.getBoolean(R.bool.tab_text)) {
+        val tabTitleNodeExists = composeTestRule.onAllNodesWithTag("tab_$tabTitle", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        if (tabTitleNodeExists) {
             composeTestRule.onNodeWithTag("tab_$tabTitle").assertIsSelected()
         } else {
             composeTestRule.onNodeWithTag(TABS_TITLE_STRIP_LABEL_TAG).assertIsDisplayed()

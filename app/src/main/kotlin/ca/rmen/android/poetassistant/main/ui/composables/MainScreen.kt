@@ -38,6 +38,7 @@ import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem
+import ca.rmen.android.poetassistant.main.ui.tabBarDisplay
 import ca.rmen.android.poetassistant.navigation.About
 import ca.rmen.android.poetassistant.navigation.AppNavKey
 import ca.rmen.android.poetassistant.navigation.Settings
@@ -216,6 +217,7 @@ fun MainScreen(
         }
     }
 
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class) val tabBarDisplay = tabBarDisplay(calculateWindowSizeClass(LocalActivity.current!!))
     Scaffold(
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
@@ -234,8 +236,8 @@ fun MainScreen(
                 )
                 MainTabBarContent(
                     selectedTabIndex = pagerState.currentPage,
-                    showTabText = resources.getBoolean(R.bool.tab_text),
-                    showTabIcons = resources.getBoolean(R.bool.tab_icons),
+                    showTabText = tabBarDisplay.showText,
+                    showTabIcons = tabBarDisplay.showIcons,
                     pages = pages,
                     onTabClicked = { index ->
                         coroutineScope.launch {
@@ -246,6 +248,7 @@ fun MainScreen(
                 )
             }
         },
+        modifier = modifier,
     ) { contentPadding ->
         HorizontalPager(
             state = pagerState,

@@ -59,7 +59,6 @@ const val READER_PLAY_BUTTON_TAG = "Reader_Play_Button"
 const val READER_CLEAR_CONFIRM_BUTTON_TAG = "Reader_Clear_Confirm_Button"
 
 data class MenuItem(
-    val id: Int,
     @StringRes val titleResId: Int,
     val onSelected: () -> Unit = {},
     val enabled: Boolean=true,
@@ -170,32 +169,33 @@ fun ReaderScreen(
     val hasSavedPoem = state.poem is Poem.PersistedPoem
     val hasPoemText = state.textFieldValue.text.isNotEmpty()
     val menu: List<MenuItem> = listOf(
-        MenuItem(id=R.id.action_file, titleResId = R.string.file, children=listOf(
-            MenuItem(id = R.id.action_new, titleResId = R.string.file_new, enabled=hasPoemText, onSelected = {
+        MenuItem(
+            titleResId = R.string.file, children=listOf(
+            MenuItem(titleResId = R.string.file_new, enabled=hasPoemText, onSelected = {
                 newPoemDialogState = true
             }),
-            MenuItem(id = R.id.action_open, titleResId = R.string.file_open, onSelected = {
+            MenuItem(titleResId = R.string.file_open, onSelected = {
                 openPoemLauncher.launch(arrayOf("text/plain"))
             }),
-            MenuItem(id = R.id.action_save, titleResId = R.string.file_save, enabled=hasSavedPoem, onSelected = {
+            MenuItem(titleResId = R.string.file_save, enabled=hasSavedPoem, onSelected = {
                 viewModel.onSavePoem()
             }),
-            MenuItem(id = R.id.action_save_as, titleResId = R.string.file_save_as, enabled=hasPoemText, onSelected = {
+            MenuItem(titleResId = R.string.file_save_as, enabled=hasPoemText, onSelected = {
                 val filename = viewModel.getSaveAsFilename()
                 if (!filename.isNullOrBlank()) {
                     saveAsPoemLauncher.launch(filename)
                 }
             }),
-            MenuItem(id = R.id.action_print, titleResId = R.string.file_print, enabled=hasPoemText, onSelected = {
+            MenuItem(titleResId = R.string.file_print, enabled=hasPoemText, onSelected = {
                 localActivity?.let {
                     viewModel.onPrintPoem()
                 }
             }),
         )),
-        MenuItem(id = R.id.action_share_poem_text, titleResId = R.string.share_poem_text, enabled=state.textFieldValue.text.isNotEmpty(), onSelected = {
+        MenuItem(titleResId = R.string.share_poem_text, enabled=state.textFieldValue.text.isNotEmpty(), onSelected = {
             viewModel.onSharePoem()
         }),
-        MenuItem(id = R.id.action_share_poem_audio, titleResId = R.string.share_poem_audio, enabled=state.textFieldValue.text.isNotEmpty(), onSelected = {
+        MenuItem(titleResId = R.string.share_poem_audio, enabled=state.textFieldValue.text.isNotEmpty(), onSelected = {
             viewModel.onSharePoemAsAudio()
         }),
     )
