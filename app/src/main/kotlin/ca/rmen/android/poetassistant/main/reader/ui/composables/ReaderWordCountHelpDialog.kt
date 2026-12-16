@@ -28,7 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -65,9 +65,10 @@ fun ReaderWordCountHelpDialog(
  */
 @Composable
 private fun rememberWordCountHelpMessage(): AnnotatedString {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     return remember {
-        val spanned = Html.fromHtml(context.getString(R.string.word_count_help_message)) as Spanned
+        val spanned =
+            Html.fromHtml(resources.getString(R.string.word_count_help_message)) as Spanned
         buildAnnotatedString {
             append(spanned.toString())
             spanned.getSpans(0, spanned.length, Any::class.java).forEach { span ->

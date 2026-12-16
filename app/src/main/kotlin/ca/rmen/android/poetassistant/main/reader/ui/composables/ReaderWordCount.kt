@@ -26,7 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.R
@@ -69,7 +69,7 @@ fun ReaderWordCount(
 ) {
     if (wordCount != null) {
         Text(
-            text = formatWordCount(LocalContext.current.resources, wordCount),
+            text = formatWordCount(LocalResources.current, wordCount),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier =
