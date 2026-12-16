@@ -48,6 +48,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
+data class Print(
+    val poemName: String?,
+    val poemContent: String,
+)
 /**
  * ViewModel for the reader screen.
  * The ViewModel owns the full TextFieldValue (text + selection) so the
@@ -144,6 +148,8 @@ class ReaderScreenViewModel @Inject constructor(
      * Share data to be shared. Null means no share action is pending.
      */
     val share: StateFlow<Share?> field = MutableStateFlow(null)
+
+    val print: StateFlow<Print?> field = MutableStateFlow(null)
 
     /**
      * Updates the poem text and selection. Does not persist; the poem
@@ -247,6 +253,22 @@ class ReaderScreenViewModel @Inject constructor(
      */
     fun onShareSent() {
         share.value = null
+    }
+
+    fun onPrintPoem() {
+        val poemContent = state.value.textFieldValue.text
+        val printName = when (val poem = poemRepository.poem.value) {
+            is Poem.PersistedPoem -> poem.name
+            else -> getSaveAsFilenameUseCase(poemContent)
+        }
+        print.value = Print(
+            poemName = printName,
+            poemContent = poemContent,
+        )
+    }
+
+    fun onPoemPrinted() {
+        print.value = null
     }
 
     /**

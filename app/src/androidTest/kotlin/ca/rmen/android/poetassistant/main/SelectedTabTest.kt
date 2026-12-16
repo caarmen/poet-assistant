@@ -61,7 +61,7 @@ class SelectedTabTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             val deepLinkUrl = "poetassistant://dictionary/muffin"
 
-            swipeViewPagerLeft(1)
+            swipeViewPagerLeft(composeTestRule, 1)
             checkTitleStripOrTab(composeTestRule, R.string.tab_thesaurus)
 
             // Open a deep link
@@ -80,7 +80,7 @@ class SelectedTabTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             val deepLinkUrl = "poetassistant://dictionary/muffin"
 
-            swipeViewPagerLeft(2)
+            swipeViewPagerLeft(composeTestRule, 2)
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
 
             // Open a deep link

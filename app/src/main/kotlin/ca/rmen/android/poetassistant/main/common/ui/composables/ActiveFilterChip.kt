@@ -21,7 +21,6 @@ package ca.rmen.android.poetassistant.main.common.ui.composables
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
@@ -29,7 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,7 +44,6 @@ import ca.rmen.android.poetassistant.R
  * @param onClearFilter Callback to request clearing the filter.
  * @param modifier The modifier for this composable.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActiveFilterChip(
     title: String,

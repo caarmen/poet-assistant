@@ -23,7 +23,7 @@ package ca.rmen.android.poetassistant.main
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.IdlingRegistry
@@ -45,8 +45,8 @@ import org.junit.runners.MethodSorters
 import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstDefinition
 import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
+import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
-import ca.rmen.android.poetassistant.settings.SettingsActivity
 
 /**
  * Test for these issues:
@@ -71,7 +71,7 @@ class TaskStackTest {
     val cleanupTestRule = CleanupTestRule()
 
     @get:Rule(order = 3)
-    val composeTestRule = createEmptyComposeRule()
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun dictionaryDeepLinkAfterThemeChangeTest() {
@@ -84,9 +84,10 @@ class TaskStackTest {
     }
 
     private fun deepLinkAfterThemeChangeTest(deepLinkUrl: String) {
-        // Change the theme
-        ActivityScenario.launch(SettingsActivity::class.java).use {
+        // Change the theme: launch MainActivity, navigate to Settings via UI
+        ActivityScenario.launch(MainActivity::class.java).use {
             val context = getInstrumentation().targetContext
+            openMenuItem(composeTestRule, R.string.action_settings)
             clickPreference(composeTestRule, context, R.string.pref_theme_title)
             composeTestRule.onNode(hasText(context.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
             composeTestRule.onNode(hasText(context.getString(R.string.pref_theme_value_dark)) and isSelectable()).performClick()

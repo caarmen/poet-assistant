@@ -70,14 +70,14 @@ class ThesaurusSettingsTest {
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, composeTestRule.activity, R.string.thesaurus_reverse_lookup_setting_title)
         pressBack()
-        swipeViewPagerLeft(1)
+        swipeViewPagerLeft(composeTestRule, 1)
         search(composeTestRule, "mistake")
         checkSynonym(composeTestRule, "blunder")
     }
 
     @Test
     fun testReverseLookupDisabled() {
-        swipeViewPagerLeft(1)
+        swipeViewPagerLeft(composeTestRule, 1)
         search(composeTestRule, "mistake")
         // Wait for the results to load, then check that the reverse synonym
         // is not in the list.

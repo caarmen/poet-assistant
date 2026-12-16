@@ -76,10 +76,10 @@ class IntentTest {
             }
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
             checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
-            swipeViewPagerRight(1)
+            swipeViewPagerRight(composeTestRule, 1)
             checkFirstSynonym(composeTestRule, "quick bread")
             composeTestRule.waitForIdle()
-            swipeViewPagerRight(1)
+            swipeViewPagerRight(composeTestRule, 1)
             composeTestRule.waitForIdle()
             checkRhymes(composeTestRule, "mcguffin", "toughen")
         }
@@ -123,9 +123,9 @@ class IntentTest {
         ActivityScenario.launch<MainActivity>(intent).use {
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
             checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
-            swipeViewPagerRight(1)
+            swipeViewPagerRight(composeTestRule, 1)
             checkFirstSynonym(composeTestRule, "quick bread")
-            swipeViewPagerRight(1)
+            swipeViewPagerRight(composeTestRule, 1)
             checkRhymes(composeTestRule, "mcguffin", "toughen")
         }
     }
@@ -170,10 +170,10 @@ class IntentTest {
     private fun checkRhymerOnly(composeTestRule: ComposeTestRule, expectedRhyme1: String, expectedRhyme2: String) {
         checkTitleStripOrTab(composeTestRule, R.string.tab_rhymer)
         checkRhymes(composeTestRule, expectedRhyme1, expectedRhyme2)
-        swipeViewPagerLeft(1)
+        swipeViewPagerLeft(composeTestRule, 1)
         // Thesaurus
         composeTestRule.onNodeWithTag(THESAURUS_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
-        swipeViewPagerLeft(1)
+        swipeViewPagerLeft(composeTestRule, 1)
         // Dictionary
         composeTestRule.onNodeWithTag(DICTIONARY_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
     }
@@ -181,10 +181,10 @@ class IntentTest {
     private fun checkThesaurusOnly(composeTestRule: ComposeTestRule, expectedFirstSynonym: String) {
         checkTitleStripOrTab(composeTestRule, R.string.tab_thesaurus)
         checkFirstSynonym(composeTestRule, expectedFirstSynonym)
-        swipeViewPagerLeft(1)
+        swipeViewPagerLeft(composeTestRule, 1)
         // Dictionary
         composeTestRule.onNodeWithTag(DICTIONARY_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
-        swipeViewPagerRight(2)
+        swipeViewPagerRight(composeTestRule, 2)
         // Rhymer
         composeTestRule.onNodeWithTag(RHYMER_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
     }
@@ -192,10 +192,10 @@ class IntentTest {
     private fun checkDictionaryOnly(composeTestRule: ComposeTestRule, expectedFirstDefinition: String) {
         checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
         checkFirstDefinition(composeTestRule, expectedFirstDefinition)
-        swipeViewPagerRight(1)
+        swipeViewPagerRight(composeTestRule, 1)
         // Thesaurus
         composeTestRule.onNodeWithTag(THESAURUS_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
-        swipeViewPagerRight(1)
+        swipeViewPagerRight(composeTestRule, 1)
         // Rhymer
         composeTestRule.onNodeWithTag(RHYMER_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
     }

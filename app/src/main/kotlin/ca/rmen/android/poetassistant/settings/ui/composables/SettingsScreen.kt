@@ -34,7 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,9 +51,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -68,10 +69,13 @@ import ca.rmen.android.poetassistant.settings.SettingsSnackbar
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.Theme
 
+const val SETTINGS_TOP_BAR_TITLE_TAG = "SETTINGS_TOP_BAR_TITLE"
+
 // Test tags for the interface-section rows, which are defined here.
 const val SETTINGS_THEME_ROW_TAG = "PREF_THEME"
 const val SETTINGS_LAYOUT_ROW_TAG = "PREF_LAYOUT"
 const val SETTINGS_SELECTION_LOOKUP_ROW_TAG = "PREF_SELECTION_LOOKUP"
+
 
 // A compile-time inlined string constant: safe to reference on any API
 // level. Every use is guarded by an SDK_INT check.
@@ -84,17 +88,14 @@ private const val POST_NOTIFICATIONS = Manifest.permission.POST_NOTIFICATIONS
  * The one-shot events are collected only while started, so snackbars
  * do not replay on re-entry.
  *
- * @param viewModel The settings screen ViewModel.
- * settings screen.
  * @param onNavigateUp Called when the up affordance is tapped.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    viewModel: SettingsScreenViewModel,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val viewModel: SettingsScreenViewModel = hiltViewModel()
     val openSystemTtsSettingsUseCase = remember { OpenSystemTtsSettingsUseCase() }
     val openAppDetailsSettingsUseCase = remember { OpenAppDetailsSettingsUseCase() }
     val context = LocalContext.current
@@ -200,7 +201,7 @@ fun SettingsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_activity_settings)) },
+                title = { Text(stringResource(R.string.title_activity_settings), modifier=Modifier.testTag(SETTINGS_TOP_BAR_TITLE_TAG)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
                         Icon(

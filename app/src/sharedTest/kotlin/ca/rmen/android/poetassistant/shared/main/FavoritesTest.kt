@@ -20,14 +20,12 @@
 package ca.rmen.android.poetassistant.shared.main
 
 import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.test.espresso.IdlingRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import androidx.test.runner.lifecycle.Stage
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.checkAllStarredWords
 import ca.rmen.android.poetassistant.main.MainActivity
@@ -43,18 +41,15 @@ import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHY
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_ITEM_STAR_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_HEADER_STAR_TAG
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FAVORITE_ITEM_STAR_TAG
-import ca.rmen.android.poetassistant.main.rules.ActivityStageIdlingResource
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
-import ca.rmen.android.poetassistant.settings.SettingsActivity
+import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_TOP_BAR_TITLE_TAG
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.util.EnumSet
 
 @LargeTest
 @HiltAndroidTest
@@ -79,13 +74,13 @@ class FavoritesTest {
         composeTestRule.onNodeWithTag("${RHYMER_ITEM_STAR_TAG}ache").performClick()
         swipeViewPagerLeft(composeTestRule, 4)
         checkAllStarredWords(context, composeTestRule, "cheesecake", "ache")
-        swipeViewPagerRight(3)
+        swipeViewPagerRight(composeTestRule, 3)
         unStarQueryWord(composeTestRule, testTag = THESAURUS_HEADER_STAR_TAG)
         swipeViewPagerLeft(composeTestRule, 3)
         checkAllStarredWords(context, composeTestRule, "ache")
         composeTestRule.onNodeWithTag("${FAVORITE_ITEM_STAR_TAG}ache").performClick()
         checkAllStarredWords(context, composeTestRule)
-        swipeViewPagerRight(2)
+        swipeViewPagerRight(composeTestRule, 2)
         starQueryWord(composeTestRule)
         swipeViewPagerLeft(composeTestRule, 2)
         checkAllStarredWords(context, composeTestRule, "cheesecake")
@@ -96,27 +91,16 @@ class FavoritesTest {
     @Test
     fun exportTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
+        composeTestRule.onNodeWithTag(SETTINGS_TOP_BAR_TITLE_TAG).assertIsDisplayed()
         clickPreference(composeTestRule, composeTestRule.activity, R.string.action_export_favorites)
-        checkActivityHidden(SettingsActivity::class.java.name)
+        composeTestRule.onNodeWithTag(SETTINGS_TOP_BAR_TITLE_TAG).assertDoesNotExist()
     }
 
     @Test
     fun importTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
+        composeTestRule.onNodeWithTag(SETTINGS_TOP_BAR_TITLE_TAG).assertIsDisplayed()
         clickPreference(composeTestRule, composeTestRule.activity, R.string.action_import_favorites)
-        checkActivityHidden(SettingsActivity::class.java.name)
-    }
-
-    private fun checkActivityHidden(activityClassName: String) {
-        // Wait for the activity to pause
-        composeTestRule.waitForIdle()
-        val stages: Set<Stage> = EnumSet.of(Stage.PAUSED, Stage.STOPPED, Stage.DESTROYED)
-        val waitForActivityPause = ActivityStageIdlingResource(activityClassName, stages)
-        IdlingRegistry.getInstance().register(waitForActivityPause)
-        getInstrumentation().runOnMainSync {
-            assertTrue("activity $activityClassName not paused or stopped",
-                ActivityStageIdlingResource.isActivityInStages(activityClassName, stages))
-            IdlingRegistry.getInstance().unregister(waitForActivityPause)
-        }
+        composeTestRule.onNodeWithTag(SETTINGS_TOP_BAR_TITLE_TAG).assertDoesNotExist()
     }
 }

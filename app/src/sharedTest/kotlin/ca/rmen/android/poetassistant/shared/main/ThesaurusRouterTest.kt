@@ -74,10 +74,10 @@ class ThesaurusRouterTest {
             checkTitleStripOrTab(composeTestRule, R.string.tab_thesaurus)
             composeTestRule.onNodeWithTag(THESAURUS_HEADER_TEXT_TAG).assertTextEquals("almost")
             checkFirstSynonym(composeTestRule, "about")
-            swipeViewPagerLeft(1)
+            swipeViewPagerLeft(composeTestRule, 1)
             // Dictionary
             composeTestRule.onNodeWithTag(DICTIONARY_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
-            swipeViewPagerRight(2)
+            swipeViewPagerRight(composeTestRule, 2)
             // Rhymer
             composeTestRule.onNodeWithTag(RHYMER_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
         }

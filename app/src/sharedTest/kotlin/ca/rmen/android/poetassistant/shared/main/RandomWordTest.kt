@@ -190,20 +190,20 @@ class RandomWordTest {
         composeTestRule.onAllNodes(
             hasContentDescription(context.getString(R.string.tab_rhymer)) and hasAnyAncestor(wotdListMatcher)
         ).onFirst().performClick()
-        swipeViewPagerLeft(5)
+        swipeViewPagerLeft(composeTestRule, 5)
         composeTestRule.onAllNodes(
             hasContentDescription(context.getString(R.string.tab_thesaurus)) and hasAnyAncestor(wotdListMatcher)
         ).onFirst().performClick()
-        swipeViewPagerLeft(4)
+        swipeViewPagerLeft(composeTestRule, 4)
         composeTestRule.onAllNodes(
             hasContentDescription(context.getString(R.string.tab_dictionary)) and hasAnyAncestor(wotdListMatcher)
         ).onFirst().performClick()
-        swipeViewPagerLeft(3)
+        swipeViewPagerLeft(composeTestRule, 3)
         // Star the word of the day
         composeTestRule.onAllNodes(
             hasContentDescription(context.getString(R.string.content_description_toggle_favorite)) and hasAnyAncestor(wotdListMatcher)
         ).onFirst().performClick()
-        swipeViewPagerRight(1)
+        swipeViewPagerRight(composeTestRule, 1)
         composeTestRule.onNodeWithTag(FAVORITES_SCREEN_CONTENT_LIST_TAG)
             .onChildren().assertCountEquals(1)
     }

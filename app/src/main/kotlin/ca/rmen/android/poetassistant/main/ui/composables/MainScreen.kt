@@ -1,6 +1,7 @@
 package ca.rmen.android.poetassistant.main.ui.composables
 
 import android.content.res.Resources
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -13,6 +14,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,24 +33,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.AboutActivity
-import ca.rmen.android.poetassistant.main.DeepLinkSearch
+import ca.rmen.android.poetassistant.main.Search
 import ca.rmen.android.poetassistant.main.MainScreenViewModel
 import ca.rmen.android.poetassistant.main.Tab
-import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem
-import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import ca.rmen.android.poetassistant.settings.SettingsActivity
-import ca.rmen.android.poetassistant.theme.AppTheme
 import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
     mainScreenViewModel: MainScreenViewModel,
-    isLargeScreen: Boolean,
-    printPoemUseCase: PrintPoemUseCase,
-    getRandomWordUseCase: GetRandomWordUseCase,
     onStartActivity: (Class<*>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,11 +56,17 @@ fun MainScreen(
         Tab.FAVORITES,
     )
 
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+    val isLargeScreen: Boolean =
+        LocalActivity.current?.let {
+            calculateWindowSizeClass(it).widthSizeClass != WindowWidthSizeClass.Compact
+        }?: false
+
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
 
-    val deepLinkSearch = mainScreenViewModel.deepLinkSearch.collectAsStateWithLifecycle()
+    val search = mainScreenViewModel.search.collectAsStateWithLifecycle()
     var pages by rememberSaveable { mutableStateOf(defaultPages) }
     val pagerState = rememberPagerState(pageCount = {
         pages.size
@@ -137,12 +141,7 @@ fun MainScreen(
         SearchBarMenuItem(
             title = stringResource(R.string.action_random_word),
             onSelected = {
-                coroutineScope.launch {
-                    getRandomWordUseCase()?.let {
-                        search(it)
-                        pagerState.scrollToPage(Tab.DICTIONARY.ordinal)
-                    }
-                }
+                mainScreenViewModel.requestRandomWord()
             }
         ),
         SearchBarMenuItem(
@@ -198,15 +197,15 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(deepLinkSearch) {
-        snapshotFlow { deepLinkSearch.value }.collect { dls ->
-            dls?.let {
+    LaunchedEffect(search) {
+        snapshotFlow { search.value }.collect { s ->
+            s?.let {
                 when (it) {
-                    is DeepLinkSearch.TabSearch -> {
+                    is Search.TabSearch -> {
                         onSearchInTab(it.word, it.tab)
                     }
 
-                    is DeepLinkSearch.GlobalSearch -> {
+                    is Search.GlobalSearch -> {
                         search(it.word)
                         pagerState.scrollToPage(Tab.DICTIONARY.ordinal)
                     }
@@ -216,79 +215,76 @@ fun MainScreen(
         }
     }
 
-    AppTheme {
-        Scaffold(
-            snackbarHost = {
-                SnackbarHost(hostState = snackbarHostState)
-            },
-            topBar = {
-                Column(
-                    modifier = Modifier.windowInsetsPadding(
-                        WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-                    )
-                ) {
-                    MainSearchBar(
-                        isLargeScreen = isLargeScreen,
-                        menuItems = { menuItems },
-                        onSearch = ::search,
-                        onExpandedChange = {},
-                    )
-                    MainTabBarContent(
-                        selectedTabIndex = pagerState.currentPage,
-                        showTabText = resources.getBoolean(R.bool.tab_text),
-                        showTabIcons = resources.getBoolean(R.bool.tab_icons),
-                        pages = pages,
-                        onTabClicked = { index ->
-                            coroutineScope.launch {
-                                // Call scroll to on pagerState
-                                pagerState.scrollToPage(index)
-                            }
-                        },
-                    )
-                }
-            },
-        ) { contentPadding ->
-            HorizontalPager(
-                state = pagerState,
-                beyondViewportPageCount = 5,
-                modifier = Modifier
-                    .padding(contentPadding)
-                    .testTag(MAIN_PAGER_TAG)
-            ) { page ->
-                val tab = pages[page]
-                MainTabContent(
+    Scaffold(
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
+        },
+        topBar = {
+            Column(
+                modifier = Modifier.windowInsetsPadding(
+                    WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                )
+            ) {
+                MainSearchBar(
                     isLargeScreen = isLargeScreen,
-                    tab = tab,
-                    printPoemUseCase = printPoemUseCase,
-                    onQueryDictionaryConsumed = { queryDictionary = null },
-                    onQueryPatternConsumed = { queryPattern = null },
-                    onQueryRhymerConsumed = { queryRhymer = null },
-                    onQueryThesaurusConsumed = { queryThesaurus = null },
-                    onReaderMenuChanged = { menu ->
-                        readerMenuItems = createMenuItems(resources, mutableListOf(), menu)
+                    menuItems = { menuItems },
+                    onSearch = ::search,
+                    onExpandedChange = {},
+                )
+                MainTabBarContent(
+                    selectedTabIndex = pagerState.currentPage,
+                    showTabText = resources.getBoolean(R.bool.tab_text),
+                    showTabIcons = resources.getBoolean(R.bool.tab_icons),
+                    pages = pages,
+                    onTabClicked = { index ->
+                        coroutineScope.launch {
+                            // Call scroll to on pagerState
+                            pagerState.scrollToPage(index)
+                        }
                     },
-                    onSearchInTab = ::onSearchInTab,
-                    onShareDictionaryConsumed = { shareRequestedDictionary = false },
-                    onShareFavoritesConsumed = { shareRequestedFavorites = false },
-                    onShareRhymerConsumed = { shareRequestedRhymer = false },
-                    onSharePatternConsumed = { shareRequestedPattern = false },
-                    onShareThesaurusConsumed = { shareRequestedThesaurus = false },
-                    onShareWotdConsumed = { shareRequestedWotd = false },
-                    onSnackbarText = { text ->
-                        snackbarHostState.showSnackbar(message = text)
-                    },
-                    queryDictionary = queryDictionary,
-                    queryPattern = queryPattern,
-                    queryRhymer = queryRhymer,
-                    queryThesaurus = queryThesaurus,
-                    shareRequestedDictionary = shareRequestedDictionary,
-                    shareRequestedFavorites = shareRequestedFavorites,
-                    shareRequestedPattern = shareRequestedPattern,
-                    shareRequestedRhymer = shareRequestedRhymer,
-                    shareRequestedThesaurus = shareRequestedThesaurus,
-                    shareRequestedWotd = shareRequestedWotd,
                 )
             }
+        },
+    ) { contentPadding ->
+        HorizontalPager(
+            state = pagerState,
+            beyondViewportPageCount = 5,
+            modifier = Modifier
+                .padding(contentPadding)
+                .testTag(MAIN_PAGER_TAG)
+        ) { page ->
+            val tab = pages[page]
+            MainTabContent(
+                isLargeScreen = isLargeScreen,
+                tab = tab,
+                onQueryDictionaryConsumed = { queryDictionary = null },
+                onQueryPatternConsumed = { queryPattern = null },
+                onQueryRhymerConsumed = { queryRhymer = null },
+                onQueryThesaurusConsumed = { queryThesaurus = null },
+                onReaderMenuChanged = { menu ->
+                    readerMenuItems = createMenuItems(resources, mutableListOf(), menu)
+                },
+                onSearchInTab = ::onSearchInTab,
+                onShareDictionaryConsumed = { shareRequestedDictionary = false },
+                onShareFavoritesConsumed = { shareRequestedFavorites = false },
+                onShareRhymerConsumed = { shareRequestedRhymer = false },
+                onSharePatternConsumed = { shareRequestedPattern = false },
+                onShareThesaurusConsumed = { shareRequestedThesaurus = false },
+                onShareWotdConsumed = { shareRequestedWotd = false },
+                onSnackbarText = { text ->
+                    snackbarHostState.showSnackbar(message = text)
+                },
+                queryDictionary = queryDictionary,
+                queryPattern = queryPattern,
+                queryRhymer = queryRhymer,
+                queryThesaurus = queryThesaurus,
+                shareRequestedDictionary = shareRequestedDictionary,
+                shareRequestedFavorites = shareRequestedFavorites,
+                shareRequestedPattern = shareRequestedPattern,
+                shareRequestedRhymer = shareRequestedRhymer,
+                shareRequestedThesaurus = shareRequestedThesaurus,
+                shareRequestedWotd = shareRequestedWotd,
+            )
         }
     }
 }
