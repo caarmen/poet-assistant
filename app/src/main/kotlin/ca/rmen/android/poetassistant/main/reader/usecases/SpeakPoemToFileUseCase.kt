@@ -31,7 +31,7 @@ import javax.inject.Singleton
  * Use case for exporting the poem to an audio file.
  *
  * The use case owns its coroutine scope. The scope is never cancelled:
- * an audio write runs to completion, even if the fragment, the
+ * an audio write runs to completion, even if the
  * ViewModel, or the activity is destroyed meanwhile.
  *
  * @param tts The text-to-speech service.

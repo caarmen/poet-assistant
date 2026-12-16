@@ -63,7 +63,7 @@ fun FavoritesScreenContent(
             modifier = Modifier.fillMaxWidth()
         )
         
-        // Divider below header (matching legacy fragment_result_list.xml)
+        // Divider below header
         Box(
             modifier = Modifier
                 .fillMaxWidth()

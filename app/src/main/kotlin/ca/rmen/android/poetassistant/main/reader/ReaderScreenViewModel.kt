@@ -241,7 +241,7 @@ class ReaderScreenViewModel @Inject constructor(
     }
 
     /**
-     * Requests sharing the poem text as text. The fragment collects
+     * Requests sharing the poem text as text. The composable collects
      * [share], launches the chooser, then calls [onShareSent].
      */
     fun onSharePoem() {
@@ -283,7 +283,7 @@ class ReaderScreenViewModel @Inject constructor(
 
     /**
      * Persists the poem text, keeping the current file binding (if
-     * any). Called by the fragment on pause.
+     * any). Called by the composable on pause.
      */
     fun onPersistPoem() {
         viewModelScope.launch {
