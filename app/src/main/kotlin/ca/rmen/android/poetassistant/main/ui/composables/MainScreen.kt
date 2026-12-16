@@ -1,6 +1,7 @@
 package ca.rmen.android.poetassistant.main.ui.composables
 
 import android.content.res.Resources
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -13,6 +14,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,7 +46,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun MainScreen(
     mainScreenViewModel: MainScreenViewModel,
-    isLargeScreen: Boolean,
     onStartActivity: (Class<*>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -53,6 +56,12 @@ fun MainScreen(
         Tab.READER,
         Tab.FAVORITES,
     )
+
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+    val isLargeScreen: Boolean =
+        LocalActivity.current?.let {
+            calculateWindowSizeClass(it).widthSizeClass != WindowWidthSizeClass.Compact
+        }?: false
 
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
