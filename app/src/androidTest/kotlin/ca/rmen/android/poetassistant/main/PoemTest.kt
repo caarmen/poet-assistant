@@ -65,7 +65,7 @@ class PoemTest {
 
     @Test
     fun exportAudioTest() {
-        swipeViewPagerLeft(3)
+        swipeViewPagerLeft(composeTestRule, 3)
         typeAndSpeakPoem(composeTestRule, "Will export some text")
         val exportDir = File(composeTestRule.activity.filesDir, "export")
         val poemFile = File(exportDir, "poem.wav")

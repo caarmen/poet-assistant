@@ -75,10 +75,10 @@ class RhymerRouterTest {
                 text=context.getString(R.string.empty_rhymer_list_with_query, "polyvalent"),
                 substring = true,
             ).assertIsDisplayed()
-            swipeViewPagerLeft(1)
+            swipeViewPagerLeft(composeTestRule, 1)
             // Thesaurus
             composeTestRule.onNodeWithTag(THESAURUS_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
-            swipeViewPagerLeft(1)
+            swipeViewPagerLeft(composeTestRule, 1)
             // Dictionary
             composeTestRule.onNodeWithTag(DICTIONARY_SCREEN_CONTENT_EMPTY_TAG).assertIsDisplayed()
         }

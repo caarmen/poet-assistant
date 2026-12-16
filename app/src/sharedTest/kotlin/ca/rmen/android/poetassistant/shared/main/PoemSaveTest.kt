@@ -84,7 +84,7 @@ class PoemSaveTest {
 
     @Test
     fun saveTest() {
-        swipeViewPagerLeft(3)
+        swipeViewPagerLeft(composeTestRule, 3)
         val poemFile = getPoemFile()
         assertFalse(poemFile.exists())
         typeAndSpeakPoem(composeTestRule, "Let's save a file")

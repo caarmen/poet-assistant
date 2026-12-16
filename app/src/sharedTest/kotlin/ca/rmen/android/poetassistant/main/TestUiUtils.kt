@@ -22,7 +22,6 @@ package ca.rmen.android.poetassistant.main
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
-import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
@@ -40,17 +39,11 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.swipeLeft
-import androidx.test.espresso.action.ViewActions.swipeRight
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MENU_OVERFLOW_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
-import org.hamcrest.Matchers.allOf
 import java.io.File
 
 /**
@@ -64,20 +57,6 @@ object TestUiUtils {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText(getInstrumentation().targetContext.getString(titleRes)).performClick()
         composeTestRule.waitForIdle()
-    }
-
-    fun swipeViewPagerRight(count: Int) {
-        for (i in 0 until count) {
-            onView(allOf(withId(android.R.id.content), isDisplayed())).perform(swipeRight())
-        }
-        SystemClock.sleep(200)
-    }
-
-    fun swipeViewPagerLeft(count: Int) {
-        for (i in 0 until count) {
-            onView(allOf(withId(android.R.id.content), isDisplayed())).perform(swipeLeft())
-        }
-        SystemClock.sleep(200)
     }
 
     fun swipeViewPagerLeft(composeTestRule: ComposeTestRule, count: Int) {

@@ -101,7 +101,7 @@ class ATtsTest {
         composeTestRule.waitForIdle()
         clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
         pressBack()
-        swipeViewPagerLeft(3)
+        swipeViewPagerLeft(composeTestRule, 3)
         typeAndSpeakPoem(composeTestRule, "Do I have an accent?")
     }
 
@@ -157,7 +157,7 @@ class ATtsTest {
 
     @Test
     fun pauseTest() {
-        swipeViewPagerLeft(3)
+        swipeViewPagerLeft(composeTestRule, 3)
         val scope = CoroutineScope(SupervisorJob())
         val timeWithoutPause = timePoem("Hello. Bonjour", scope)
         pressBack()
