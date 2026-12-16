@@ -20,13 +20,13 @@
 package ca.rmen.android.poetassistant.main.dictionaries.patterns
 
 /**
- * Model for pattern search results.
- * Represents a word that matches a pattern search, with its favorite status.
+ * Model for pattern search results. Represents a word that matches a pattern search, with its
+ * favorite status.
  *
  * @param word The word that matches the pattern.
  * @param isFavorite Whether this word is marked as a favorite.
  */
 data class PatternEntry(
     val word: String,
-    val isFavorite: Boolean
+    val isFavorite: Boolean,
 )

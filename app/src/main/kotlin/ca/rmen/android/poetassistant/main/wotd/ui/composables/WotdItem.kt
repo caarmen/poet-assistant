@@ -58,8 +58,8 @@ const val WOTD_ITEM_STAR_TAG = "WotdItem_Star_"
 const val WOTD_ITEM_ROW_TAG = "WotdItem_Row_"
 
 /**
- * One row of the WOTD history: a star toggle, the date and the word,
- * and the R/T/D buttons in the efficient layout.
+ * One row of the WOTD history: a star toggle, the date and the word, and the R/T/D buttons in the
+ * efficient layout.
  *
  * @param word The word of the day.
  * @param date The pre-formatted display date.
@@ -90,39 +90,38 @@ fun WotdItem(
     val coroutineScope = rememberCoroutineScope()
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .padding(horizontal = 16.dp)
-            .clickable(onClick = {
-                coroutineScope.launch {
-                    externalAppMenuItems = externalAppMenuItemsProducer(word)
-                    showPopupMenu = true
-                }
-            })
-            // The date suffix keeps the tag unique when a word repeats on several days
-            .testTag("${WOTD_ITEM_ROW_TAG}${word}_$date"),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .padding(horizontal = 16.dp)
+                .clickable(
+                    onClick = {
+                        coroutineScope.launch {
+                            externalAppMenuItems = externalAppMenuItemsProducer(word)
+                            showPopupMenu = true
+                        }
+                    },
+                )
+                // The date suffix keeps the tag unique when a word repeats on several days
+                .testTag("${WOTD_ITEM_ROW_TAG}${word}_$date"),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         // Star icon on the left - clickable to add or remove from favorites
         IconToggleButton(
             checked = isFavorite,
             onCheckedChange = { onSetFavorite(it) },
-            modifier = Modifier
-                .size(40.dp)
-                .testTag("$WOTD_ITEM_STAR_TAG${word}_$date")
+            modifier = Modifier.size(40.dp).testTag("$WOTD_ITEM_STAR_TAG${word}_$date"),
         ) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
                 contentDescription = stringResource(R.string.content_description_toggle_favorite),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
 
         Box(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 8.dp)
+            modifier = Modifier.weight(1f).padding(start = 8.dp),
         ) {
             Column {
                 Text(
@@ -151,7 +150,7 @@ fun WotdItem(
                     onSearchInTab(tab)
                     showPopupMenu = false
                 },
-                onExternalAppSelected = { onExternalAppSelected(word, it) }
+                onExternalAppSelected = { onExternalAppSelected(word, it) },
             )
         }
 

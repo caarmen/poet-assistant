@@ -27,20 +27,20 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
- * Enables or disables the process-text aliases (the "look up selected
- * text" behavior): the aliases are enabled or disabled as manifest
- * components, so the system text-selection menu shows or hides the
- * Poet Assistant entries.
+ * Enables or disables the process-text aliases (the "look up selected text" behavior): the aliases
+ * are enabled or disabled as manifest components, so the system text-selection menu shows or hides
+ * the Poet Assistant entries.
  *
  * @param context The application context.
  */
-class SetSelectionLookupEnabledUseCase @Inject constructor(
+class SetSelectionLookupEnabledUseCase
+@Inject
+constructor(
     @ApplicationContext private val context: Context,
 ) {
 
     /**
-     * Enables or disables the process-text aliases. All three aliases are
-     * always toggled together.
+     * Enables or disables the process-text aliases. All three aliases are always toggled together.
      */
     operator fun invoke(enabled: Boolean) {
         setEnabled(Constants.PROCESS_TEXT_ALIAS_RHYMER, enabled)

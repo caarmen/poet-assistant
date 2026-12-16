@@ -62,12 +62,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.settings.usecases.OpenAppDetailsSettingsUseCase
-import ca.rmen.android.poetassistant.settings.usecases.OpenSystemTtsSettingsUseCase
+import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.SettingsScreenViewModel
 import ca.rmen.android.poetassistant.settings.SettingsSnackbar
-import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.Theme
+import ca.rmen.android.poetassistant.settings.usecases.OpenAppDetailsSettingsUseCase
+import ca.rmen.android.poetassistant.settings.usecases.OpenSystemTtsSettingsUseCase
 
 const val SETTINGS_TOP_BAR_TITLE_TAG = "SETTINGS_TOP_BAR_TITLE"
 
@@ -75,7 +75,6 @@ const val SETTINGS_TOP_BAR_TITLE_TAG = "SETTINGS_TOP_BAR_TITLE"
 const val SETTINGS_THEME_ROW_TAG = "PREF_THEME"
 const val SETTINGS_LAYOUT_ROW_TAG = "PREF_LAYOUT"
 const val SETTINGS_SELECTION_LOOKUP_ROW_TAG = "PREF_SELECTION_LOOKUP"
-
 
 // A compile-time inlined string constant: safe to reference on any API
 // level. Every use is guarded by an SDK_INT check.
@@ -85,8 +84,7 @@ private const val POST_NOTIFICATIONS = Manifest.permission.POST_NOTIFICATIONS
 /**
  * The settings screen, driven by [SettingsScreenViewModel].
  *
- * The one-shot events are collected only while started, so snackbars
- * do not replay on re-entry.
+ * The one-shot events are collected only while started, so snackbars do not replay on re-entry.
  *
  * @param onNavigateUp Called when the up affordance is tapped.
  */
@@ -125,9 +123,10 @@ fun SettingsScreen(
     // permission not granted, the pref is not written, the switch
     // reverts by itself, and the permission is requested instead.
     fun onWotdEnabledChanged(enabled: Boolean) {
-        val permissionGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        val permissionGranted =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(context, POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
+                    PackageManager.PERMISSION_GRANTED
         if (enabled && !permissionGranted) {
             requestNotificationPermissionLauncher.launch(POST_NOTIFICATIONS)
         } else {
@@ -137,12 +136,18 @@ fun SettingsScreen(
 
     // Document pickers: the CreateDocument input passes the suggested
     // file name to the system picker.
-    val exportFavoritesLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/plain")
-    ) { uri -> uri?.let(viewModel::onExportFavorites) }
-    val importFavoritesLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri -> uri?.let(viewModel::onImportFavorites) }
+    val exportFavoritesLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("text/plain"),
+        ) { uri ->
+            uri?.let(viewModel::onExportFavorites)
+        }
+    val importFavoritesLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            uri?.let(viewModel::onImportFavorites)
+        }
 
     // The suggested file name passed to the export document picker.
     val exportFavoritesDefaultFilename = stringResource(R.string.export_favorites_default_filename)
@@ -180,10 +185,11 @@ fun SettingsScreen(
     }
     pendingSnackbar?.let { snackbar ->
         // Nulls format as "null", like context.getString would.
-        val snackbarText = stringResource(
-            snackbar.resId,
-            *snackbar.formatArgs.map { it ?: "null" }.toTypedArray()
-        )
+        val snackbarText =
+            stringResource(
+                snackbar.resId,
+                *snackbar.formatArgs.map { it ?: "null" }.toTypedArray(),
+            )
         LaunchedEffect(snackbar) {
             snackbarHostState.showSnackbar(snackbarText)
             pendingSnackbar = null
@@ -201,12 +207,18 @@ fun SettingsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_activity_settings), modifier=Modifier.testTag(SETTINGS_TOP_BAR_TITLE_TAG)) },
+                title = {
+                    Text(
+                        stringResource(R.string.title_activity_settings),
+                        modifier = Modifier.testTag(SETTINGS_TOP_BAR_TITLE_TAG),
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.abc_action_bar_up_description),
+                            contentDescription =
+                                stringResource(R.string.abc_action_bar_up_description),
                         )
                     }
                 },
@@ -214,10 +226,8 @@ fun SettingsScreen(
         },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+            modifier =
+                Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()),
         ) {
             SettingsSectionHeader(stringResource(R.string.pref_category_voice))
             SettingsVoiceSection(
@@ -274,21 +284,32 @@ fun SettingsScreen(
             SettingsSectionHeader(stringResource(R.string.pref_category_ui))
             SettingsRadioSection(
                 title = stringResource(R.string.pref_theme_title),
-                choices = listOf(
-                    SettingsChoice(Theme.LIGHT, stringResource(R.string.pref_theme_value_light)),
-                    SettingsChoice(Theme.DARK, stringResource(R.string.pref_theme_value_dark)),
-                    SettingsChoice(Theme.AUTO, stringResource(R.string.pref_theme_value_auto)),
-                ),
+                choices =
+                    listOf(
+                        SettingsChoice(
+                            Theme.LIGHT,
+                            stringResource(R.string.pref_theme_value_light),
+                        ),
+                        SettingsChoice(Theme.DARK, stringResource(R.string.pref_theme_value_dark)),
+                        SettingsChoice(Theme.AUTO, stringResource(R.string.pref_theme_value_auto)),
+                    ),
                 selectedEntry = state.settings.theme,
                 onEntrySelected = viewModel::onThemeSelected,
                 testTag = SETTINGS_THEME_ROW_TAG,
             )
             SettingsRadioSection(
                 title = stringResource(R.string.pref_layout_title),
-                choices = listOf(
-                    SettingsChoice(Layout.CLEAN, stringResource(R.string.pref_layout_value_clean)),
-                    SettingsChoice(Layout.EFFICIENT, stringResource(R.string.pref_layout_value_efficient)),
-                ),
+                choices =
+                    listOf(
+                        SettingsChoice(
+                            Layout.CLEAN,
+                            stringResource(R.string.pref_layout_value_clean),
+                        ),
+                        SettingsChoice(
+                            Layout.EFFICIENT,
+                            stringResource(R.string.pref_layout_value_efficient),
+                        ),
+                    ),
                 selectedEntry = state.settings.layout,
                 onEntrySelected = viewModel::onLayoutSelected,
                 testTag = SETTINGS_LAYOUT_ROW_TAG,
@@ -315,7 +336,9 @@ fun SettingsScreen(
                 onExportFavoritesClicked = {
                     exportFavoritesLauncher.launch(exportFavoritesDefaultFilename)
                 },
-                onImportFavoritesClicked = { importFavoritesLauncher.launch(arrayOf("text/plain")) },
+                onImportFavoritesClicked = {
+                    importFavoritesLauncher.launch(arrayOf("text/plain"))
+                },
                 onClearSearchHistoryConfirmed = viewModel::onClearSearchHistory,
                 modifier = Modifier.fillMaxWidth(),
             )

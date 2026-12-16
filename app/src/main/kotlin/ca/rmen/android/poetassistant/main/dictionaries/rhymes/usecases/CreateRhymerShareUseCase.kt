@@ -31,8 +31,10 @@ import javax.inject.Inject
  *
  * @param context The application context for accessing string resources.
  */
-class CreateRhymerShareUseCase @Inject constructor(
-    @param:ApplicationContext private val context: Context
+class CreateRhymerShareUseCase
+@Inject
+constructor(
+    @param:ApplicationContext private val context: Context,
 ) {
 
     /**
@@ -43,21 +45,37 @@ class CreateRhymerShareUseCase @Inject constructor(
      * @param entries The result list items.
      * @return Share object with title and formatted content ready for sharing.
      */
-    operator fun invoke(word: String, synonymFilter: String?, entries: List<RhymerListItem>): Share = Share(
-        title = context.getString(R.string.share),
-        content = buildString {
-            append(
-                if (synonymFilter.isNullOrEmpty()) context.getString(R.string.share_rhymer_title, word)
-                else context.getString(R.string.share_rhymer_title_with_filter, word, synonymFilter)
-            )
-            entries.forEach { item ->
-                when (item) {
-                    is RhymerListItem.VariantHeading -> append(context.getString(R.string.share_rt_heading, item.text))
-                    is RhymerListItem.SectionHeading -> append(context.getString(R.string.share_rt_subheading, item.text))
-                    is RhymerListItem.MaxResultsNotice -> append(context.getString(R.string.share_rt_subheading, item.text))
-                    is RhymerListItem.Word -> append(context.getString(R.string.share_rt_entry, item.word))
-                }
-            }
-        }
-    )
+    operator fun invoke(
+        word: String,
+        synonymFilter: String?,
+        entries: List<RhymerListItem>,
+    ): Share =
+        Share(
+            title = context.getString(R.string.share),
+            content =
+                buildString {
+                    append(
+                        if (synonymFilter.isNullOrEmpty())
+                            context.getString(R.string.share_rhymer_title, word)
+                        else
+                            context.getString(
+                                R.string.share_rhymer_title_with_filter,
+                                word,
+                                synonymFilter,
+                            ),
+                    )
+                    entries.forEach { item ->
+                        when (item) {
+                            is RhymerListItem.VariantHeading ->
+                                append(context.getString(R.string.share_rt_heading, item.text))
+                            is RhymerListItem.SectionHeading ->
+                                append(context.getString(R.string.share_rt_subheading, item.text))
+                            is RhymerListItem.MaxResultsNotice ->
+                                append(context.getString(R.string.share_rt_subheading, item.text))
+                            is RhymerListItem.Word ->
+                                append(context.getString(R.string.share_rt_entry, item.word))
+                        }
+                    }
+                },
+        )
 }

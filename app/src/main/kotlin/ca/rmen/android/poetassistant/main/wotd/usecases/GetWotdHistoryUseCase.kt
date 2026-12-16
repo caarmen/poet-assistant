@@ -21,17 +21,15 @@ package ca.rmen.android.poetassistant.main.wotd.usecases
 
 import ca.rmen.android.poetassistant.main.wotd.WotdHistoryItem
 
-/**
- * Use case for generating the words-of-the-day history.
- */
+/** Use case for generating the words-of-the-day history. */
 interface GetWotdHistoryUseCase {
 
     /**
      * Generates the history of words of the day.
      *
      * @param favoriteWords The current set of favorite words.
-     * @return one history entry per day, starting with today; an empty list
-     *         if the dictionary DB is not loaded.
+     * @return one history entry per day, starting with today; an empty list if the dictionary DB is
+     *   not loaded.
      */
     suspend operator fun invoke(favoriteWords: Set<String>): List<WotdHistoryItem>
 }

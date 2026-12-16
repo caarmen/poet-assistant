@@ -19,14 +19,10 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.rhymes
 
-/**
- * Sealed class representing the UI state of the rhymer screen.
- */
+/** Sealed class representing the UI state of the rhymer screen. */
 sealed class RhymerScreenState {
 
-    /**
-     * Idle state when no word has been searched.
-     */
+    /** Idle state when no word has been searched. */
     object Idle : RhymerScreenState()
 
     /**

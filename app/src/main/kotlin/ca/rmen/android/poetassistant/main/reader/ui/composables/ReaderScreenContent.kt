@@ -29,9 +29,8 @@ import ca.rmen.android.poetassistant.main.reader.PlayButtonState
 import ca.rmen.android.poetassistant.main.reader.ReaderScreenState
 
 /**
- * The reader screen content: the play button, the poem text field,
- * and the word count. Kept separate from [ReaderScreen] so previews
- * can render it with static state.
+ * The reader screen content: the play button, the poem text field, and the word count. Kept
+ * separate from [ReaderScreen] so previews can render it with static state.
  *
  * @param state The reader screen state.
  * @param onPoemEdited Called with the new poem text and selection.
@@ -48,24 +47,24 @@ fun ReaderScreenContent(
     onWordCountClicked: () -> Unit,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            // The whole screen scrolls, so the end of a long poem
-            // stays reachable with the keyboard open.
-            .verticalScroll(rememberScrollState())
-            .imePadding()
-            .padding(16.dp),
+        modifier =
+            modifier
+                .fillMaxSize()
+                // The whole screen scrolls, so the end of a long poem
+                // stays reachable with the keyboard open.
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(16.dp),
     ) {
         IconButton(
             onClick = onPlayClicked,
             enabled = state.playButtonState != PlayButtonState.PLAY_DISABLED,
-            colors = IconButtonDefaults.iconButtonColors(
-                contentColor = MaterialTheme.colorScheme.primary,
-                disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-            ),
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .testTag(READER_PLAY_BUTTON_TAG),
+            colors =
+                IconButtonDefaults.iconButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                ),
+            modifier = Modifier.align(Alignment.CenterHorizontally).testTag(READER_PLAY_BUTTON_TAG),
         ) {
             Icon(
                 painter = painterResource(playIcon(state.playButtonState)),
@@ -77,15 +76,14 @@ fun ReaderScreenContent(
             value = state.textFieldValue,
             onValueChange = onPoemEdited,
             placeholder = { Text(stringResource(R.string.tts_hint)) },
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences,
-                autoCorrect = true,
-            ),
+            keyboardOptions =
+                KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    autoCorrect = true,
+                ),
             // Multi-line: the text field grows with the poem.
             maxLines = Int.MAX_VALUE,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(READER_POEM_TEXT_FIELD_TAG),
+            modifier = Modifier.fillMaxWidth().testTag(READER_POEM_TEXT_FIELD_TAG),
         )
         ReaderWordCount(
             wordCount = state.wordCount,
@@ -95,8 +93,9 @@ fun ReaderScreenContent(
     }
 }
 
-private fun playIcon(playButtonState: PlayButtonState) = when (playButtonState) {
-    PlayButtonState.PLAY_ENABLED -> R.drawable.ic_play
-    PlayButtonState.PLAY_DISABLED -> R.drawable.ic_play
-    PlayButtonState.STOP -> R.drawable.ic_stop
-}
+private fun playIcon(playButtonState: PlayButtonState) =
+    when (playButtonState) {
+        PlayButtonState.PLAY_ENABLED -> R.drawable.ic_play
+        PlayButtonState.PLAY_DISABLED -> R.drawable.ic_play
+        PlayButtonState.STOP -> R.drawable.ic_stop
+    }

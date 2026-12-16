@@ -32,8 +32,8 @@ import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScreenViewModel
 
 /**
- * Top-level composable for the Dictionary screen.
- * Observes the ViewModel state and displays the appropriate UI.
+ * Top-level composable for the Dictionary screen. Observes the ViewModel state and displays the
+ * appropriate UI.
  *
  * @param query The word to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.

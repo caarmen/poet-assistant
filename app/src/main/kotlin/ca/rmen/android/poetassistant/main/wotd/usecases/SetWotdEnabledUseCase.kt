@@ -28,19 +28,18 @@ import javax.inject.Inject
 /**
  * Applies the WOTD-enabled setting:
  *
- * - enabled: posts the notification immediately, then schedules a
- *   periodic worker every 24 h, starting from the moment of enabling (not
- *   aligned to midnight). Replacing existing periodic work also re-applies
- *   the schedule on a priority change while enabled.
+ * - enabled: posts the notification immediately, then schedules a periodic worker every 24 h,
+ *   starting from the moment of enabling (not aligned to midnight). Replacing existing periodic
+ *   work also re-applies the schedule on a priority change while enabled.
  * - disabled: cancels the periodic work.
  *
  * @param application The application context.
- * @param showWotdNotificationUseCase The use case which posts the
- * notification.
- * @param settingsRepository The settings repository, for reading the
- * enable state.
+ * @param showWotdNotificationUseCase The use case which posts the notification.
+ * @param settingsRepository The settings repository, for reading the enable state.
  */
-class SetWotdEnabledUseCase @Inject constructor(
+class SetWotdEnabledUseCase
+@Inject
+constructor(
     private val application: Application,
     private val showWotdNotificationUseCase: ShowWotdNotificationUseCase,
     private val settingsRepository: SettingsRepository,
@@ -49,10 +48,9 @@ class SetWotdEnabledUseCase @Inject constructor(
     /**
      * Applies the current WOTD-enabled setting.
      *
-     * The [SettingsRepository.settingsFlow] read is safe against stale
-     * values because this use case runs from the settings flow collector:
-     * by the time the collector receives a new value, the flow has been
-     * updated, so the read returns the new value or a newer one.
+     * The [SettingsRepository.settingsFlow] read is safe against stale values because this use case
+     * runs from the settings flow collector: by the time the collector receives a new value, the
+     * flow has been updated, so the read returns the new value or a newer one.
      */
     suspend operator fun invoke() {
         if (settingsRepository.settingsFlow.value.isWotdEnabled) {

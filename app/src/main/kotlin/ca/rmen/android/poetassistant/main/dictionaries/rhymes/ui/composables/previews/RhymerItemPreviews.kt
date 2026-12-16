@@ -48,35 +48,68 @@ private fun RhymerItemPreviewContent(
 @Composable
 @Preview(showBackground = true)
 fun RhymerItemVariantHeadingPreview() {
-    RhymerItemPreviewContent(RhymerListItem.VariantHeading(id = "variant:1", text = "dove (2)"), Layout.EFFICIENT)
+    RhymerItemPreviewContent(
+        RhymerListItem.VariantHeading(id = "variant:1", text = "dove (2)"),
+        Layout.EFFICIENT,
+    )
 }
 
 @Composable
 @Preview(showBackground = true)
 fun RhymerItemSectionHeadingPreview() {
-    RhymerItemPreviewContent(RhymerListItem.SectionHeading(id = "section:0:strict", text = "Strict rhyme matches:"), Layout.EFFICIENT)
+    RhymerItemPreviewContent(
+        RhymerListItem.SectionHeading(id = "section:0:strict", text = "Strict rhyme matches:"),
+        Layout.EFFICIENT,
+    )
 }
 
 @Composable
 @Preview(showBackground = true)
 fun RhymerItemMaxResultsNoticePreview() {
-    RhymerItemPreviewContent(RhymerListItem.MaxResultsNotice(id = "max:0:strict", text = "Limited to 500 matches"), Layout.EFFICIENT)
+    RhymerItemPreviewContent(
+        RhymerListItem.MaxResultsNotice(id = "max:0:strict", text = "Limited to 500 matches"),
+        Layout.EFFICIENT,
+    )
 }
 
 @Composable
 @Preview(showBackground = true)
 fun RhymerItemWordPreview() {
-    RhymerItemPreviewContent(RhymerListItem.Word(id = "w:0:strict:love", word = "love", isFavorite = true, hasDefinition = true), Layout.EFFICIENT)
+    RhymerItemPreviewContent(
+        RhymerListItem.Word(
+            id = "w:0:strict:love",
+            word = "love",
+            isFavorite = true,
+            hasDefinition = true,
+        ),
+        Layout.EFFICIENT,
+    )
 }
 
 @Composable
 @Preview(showBackground = true)
 fun RhymerItemWordWithoutDefinitionPreview() {
-    RhymerItemPreviewContent(RhymerListItem.Word(id = "w:0:strict:luv", word = "luv", isFavorite = false, hasDefinition = false), Layout.EFFICIENT)
+    RhymerItemPreviewContent(
+        RhymerListItem.Word(
+            id = "w:0:strict:luv",
+            word = "luv",
+            isFavorite = false,
+            hasDefinition = false,
+        ),
+        Layout.EFFICIENT,
+    )
 }
 
 @Composable
 @Preview(showBackground = true)
 fun RhymerItemWordCleanPreview() {
-    RhymerItemPreviewContent(RhymerListItem.Word(id = "w:0:strict:hate", word = "hate", isFavorite = false, hasDefinition = true), Layout.CLEAN)
+    RhymerItemPreviewContent(
+        RhymerListItem.Word(
+            id = "w:0:strict:hate",
+            word = "hate",
+            isFavorite = false,
+            hasDefinition = true,
+        ),
+        Layout.CLEAN,
+    )
 }

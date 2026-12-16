@@ -39,9 +39,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 
 const val TEXT_INPUT_DIALOG_TEXT = "TextInput_DialogText"
-/**
- * A text input dialog.
- */
+
+/** A text input dialog. */
 @Composable
 fun TextInputDialog(
     title: String,
@@ -71,10 +70,10 @@ fun TextInputDialog(
                 OutlinedTextField(
                     value = textInput,
                     onValueChange = { textInput = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                        .testTag(TEXT_INPUT_DIALOG_TEXT),
+                    modifier =
+                        Modifier.fillMaxWidth()
+                            .focusRequester(focusRequester)
+                            .testTag(TEXT_INPUT_DIALOG_TEXT),
                 )
             }
         },

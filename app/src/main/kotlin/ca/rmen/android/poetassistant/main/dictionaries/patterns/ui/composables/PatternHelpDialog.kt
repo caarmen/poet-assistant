@@ -20,13 +20,13 @@ fun PatternHelpDialog(onDismiss: () -> Unit) {
         text = {
             Text(
                 text = AnnotatedString.fromHtml(stringResource(R.string.pattern_help_message)),
-                modifier = Modifier.verticalScroll(rememberScrollState())
+                modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(android.R.string.ok))
             }
-        }
+        },
     )
 }

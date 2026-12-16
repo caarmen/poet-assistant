@@ -37,9 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import ca.rmen.android.poetassistant.R
 
 /**
- * The word count help dialog. Explains which characters do not break
- * up words. The help message contains HTML (bold text, line breaks):
- * it is parsed with the project HtmlCompat and mapped to an
+ * The word count help dialog. Explains which characters do not break up words. The help message
+ * contains HTML (bold text, line breaks): it is parsed with the project HtmlCompat and mapped to an
  * AnnotatedString (bold spans, line breaks).
  *
  * @param onDismiss Called when the dialog is dismissed.
@@ -61,8 +60,8 @@ fun ReaderWordCountHelpDialog(
 }
 
 /**
- * The help message, parsed from HTML and mapped to an AnnotatedString:
- * bold spans become bold text, line breaks become newlines.
+ * The help message, parsed from HTML and mapped to an AnnotatedString: bold spans become bold text,
+ * line breaks become newlines.
  */
 @Composable
 private fun rememberWordCountHelpMessage(): AnnotatedString {

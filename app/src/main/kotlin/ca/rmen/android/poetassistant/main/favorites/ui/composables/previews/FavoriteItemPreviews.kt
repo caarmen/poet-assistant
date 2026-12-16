@@ -19,8 +19,8 @@ fun FavoriteItemPreview() {
             onToggleFavorite = {},
             onCopy = {},
             onSearchInTab = {},
-            onExternalAppSelected = {_, _ -> },
-            modifier = Modifier.fillMaxWidth()
+            onExternalAppSelected = { _, _ -> },
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -36,8 +36,8 @@ fun FavoriteItemEfficientPreview() {
             onToggleFavorite = {},
             onCopy = {},
             onSearchInTab = {},
-            onExternalAppSelected = {_, _ -> },
-            modifier = Modifier.fillMaxWidth()
+            onExternalAppSelected = { _, _ -> },
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

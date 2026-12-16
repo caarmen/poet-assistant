@@ -29,86 +29,108 @@ class TestTtsSplitter {
 
     @Test
     fun testSplit1() {
-        testSplit("To be or not to be",
-                "To be or not to be")
+        testSplit(
+            "To be or not to be",
+            "To be or not to be",
+        )
     }
 
     @Test
     fun testSplit2() {
-        testSplit("To be or not to be.. that is the question",
-                "To be or not to be. that is the question")
+        testSplit(
+            "To be or not to be.. that is the question",
+            "To be or not to be. that is the question",
+        )
     }
 
     @Test
     fun testSplit3() {
-        testSplit("To be or not to be... that is the question",
-                "To be or not to be",
-                "",
-                " that is the question")
+        testSplit(
+            "To be or not to be... that is the question",
+            "To be or not to be",
+            "",
+            " that is the question",
+        )
     }
 
     @Test
     fun testSplit4() {
-        testSplit("To be or not to be.... that is the question",
-                "To be or not to be",
-                "",
-                "",
-                " that is the question")
+        testSplit(
+            "To be or not to be.... that is the question",
+            "To be or not to be",
+            "",
+            "",
+            " that is the question",
+        )
     }
 
     @Test
     fun testSplit5() {
-        testSplit("To be or not to be..... that is the question",
-                "To be or not to be",
-                "",
-                "",
-                "",
-                " that is the question")
+        testSplit(
+            "To be or not to be..... that is the question",
+            "To be or not to be",
+            "",
+            "",
+            "",
+            " that is the question",
+        )
     }
 
     @Test
     fun testSplit6() {
-        testSplit("To be or not to be...... that is the question",
-                "To be or not to be",
-                "",
-                "",
-                "",
-                "",
-                " that is the question")
+        testSplit(
+            "To be or not to be...... that is the question",
+            "To be or not to be",
+            "",
+            "",
+            "",
+            "",
+            " that is the question",
+        )
     }
 
     @Test
     fun testSplit7() {
-        testSplit("To be  ... or not to be... that is the question",
-                "To be  ",
-                "",
-                " or not to be",
-                "",
-                " that is the question")
+        testSplit(
+            "To be  ... or not to be... that is the question",
+            "To be  ",
+            "",
+            " or not to be",
+            "",
+            " that is the question",
+        )
     }
 
     @Test
     fun testSplit8() {
-        testSplit("To be or not to be. That is the question",
-                "To be or not to be. That is the question")
+        testSplit(
+            "To be or not to be. That is the question",
+            "To be or not to be. That is the question",
+        )
     }
 
     @Test
     fun testSplit9() {
-        testSplit("To be or not to be. That. is. the. question",
-                "To be or not to be. That. is. the. question")
+        testSplit(
+            "To be or not to be. That. is. the. question",
+            "To be or not to be. That. is. the. question",
+        )
     }
 
     @Test
     fun testSplit10() {
-        testSplit("To be or not to be.. That.. is.. the.. question",
-                "To be or not to be. That. is. the. question")
+        testSplit(
+            "To be or not to be.. That.. is.. the.. question",
+            "To be or not to be. That. is. the. question",
+        )
     }
 
     @Test
     fun testSplit11() {
-        testSplit("To be or not to be.\nThat..\nis.\n the\nquestion",
-                "To be or not to be.\nThat.\nis.\n the\nquestion")
+        testSplit(
+            "To be or not to be.\nThat..\nis.\n the\nquestion",
+            "To be or not to be.\nThat.\nis.\n the\nquestion",
+        )
     }
 
     @Test

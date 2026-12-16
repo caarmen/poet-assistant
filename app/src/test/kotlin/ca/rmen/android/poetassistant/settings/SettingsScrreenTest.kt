@@ -30,13 +30,9 @@ import org.robolectric.annotation.Config
 @Config(application = HiltTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class SettingsScrreenTest {
-    @Rule(order = 1)
-    @JvmField
-    val hiltTestRule = HiltAndroidRule(this)
+    @Rule(order = 1) @JvmField val hiltTestRule = HiltAndroidRule(this)
 
-    @Rule(order = 2)
-    @JvmField
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @Rule(order = 2) @JvmField val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     companion object {
         private const val SYSTEM_TTS_SETTINGS_INTENT = "com.android.settings.TTS_SETTINGS"
@@ -51,7 +47,8 @@ class SettingsScrreenTest {
     fun testSystemSettings() {
         openMenuItem(composeTestRule, R.string.action_settings)
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag(SETTINGS_SYSTEM_TTS_SETTINGS_ROW_TAG)
+        composeTestRule
+            .onNodeWithTag(SETTINGS_SYSTEM_TTS_SETTINGS_ROW_TAG)
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()

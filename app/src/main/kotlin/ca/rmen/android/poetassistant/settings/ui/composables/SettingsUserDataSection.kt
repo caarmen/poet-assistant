@@ -44,9 +44,8 @@ const val SETTINGS_CLEAR_SEARCH_HISTORY_ROW_TAG = "PREF_CLEAR_SEARCH_HISTORY"
 const val SETTINGS_CLEAR_SEARCH_HISTORY_CONFIRM_BUTTON_TAG = "PREF_CLEAR_SEARCH_HISTORY_CONFIRM"
 
 /**
- * The user data section: export and import favorites (through the
- * system document pickers, launched by the host screen), and clear
- * search history behind a confirm dialog.
+ * The user data section: export and import favorites (through the system document pickers, launched
+ * by the host screen), and clear search history behind a confirm dialog.
  */
 @Composable
 fun SettingsUserDataSection(
@@ -65,9 +64,10 @@ fun SettingsUserDataSection(
                     contentDescription = null,
                 )
             },
-            modifier = Modifier
-                .testTag(SETTINGS_EXPORT_FAVORITES_ROW_TAG)
-                .clickable { onExportFavoritesClicked() },
+            modifier =
+                Modifier.testTag(SETTINGS_EXPORT_FAVORITES_ROW_TAG).clickable {
+                    onExportFavoritesClicked()
+                },
         )
         ListItem(
             headlineContent = { Text(stringResource(R.string.action_import_favorites)) },
@@ -77,9 +77,10 @@ fun SettingsUserDataSection(
                     contentDescription = null,
                 )
             },
-            modifier = Modifier
-                .testTag(SETTINGS_IMPORT_FAVORITES_ROW_TAG)
-                .clickable { onImportFavoritesClicked() },
+            modifier =
+                Modifier.testTag(SETTINGS_IMPORT_FAVORITES_ROW_TAG).clickable {
+                    onImportFavoritesClicked()
+                },
         )
         ListItem(
             headlineContent = { Text(stringResource(R.string.action_clear_search_history)) },
@@ -89,9 +90,10 @@ fun SettingsUserDataSection(
                     contentDescription = null,
                 )
             },
-            modifier = Modifier
-                .testTag(SETTINGS_CLEAR_SEARCH_HISTORY_ROW_TAG)
-                .clickable { showConfirmDialog = true },
+            modifier =
+                Modifier.testTag(SETTINGS_CLEAR_SEARCH_HISTORY_ROW_TAG).clickable {
+                    showConfirmDialog = true
+                },
         )
     }
     if (showConfirmDialog) {

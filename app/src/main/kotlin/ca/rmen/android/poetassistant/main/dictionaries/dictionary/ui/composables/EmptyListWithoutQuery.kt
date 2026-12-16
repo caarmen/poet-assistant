@@ -47,7 +47,7 @@ import ca.rmen.android.poetassistant.R
  */
 @Composable
 fun EmptyListWithoutQuery(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val fullText = stringResource(R.string.empty_list_without_query, "%s")
     val parts = fullText.split("%s")
@@ -56,30 +56,34 @@ fun EmptyListWithoutQuery(
         appendInlineContent(id = "searchIcon", alternateText = "[icon]")
         append(parts[1])
     }
-    val inlineContent = mapOf(
-        "searchIcon" to InlineTextContent(
-            placeholder = Placeholder(
-                width=1.2.em, height=1.2.em,
-                placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
-            )
-        ) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = stringResource(R.string.action_search),
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    )
+    val inlineContent =
+        mapOf(
+            "searchIcon" to
+                InlineTextContent(
+                    placeholder =
+                        Placeholder(
+                            width = 1.2.em,
+                            height = 1.2.em,
+                            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
+                        ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = stringResource(R.string.action_search),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                },
+        )
     Box(
-        modifier = modifier.fillMaxSize().padding(bottom=56.dp),
-        contentAlignment = Alignment.Center
+        modifier = modifier.fillMaxSize().padding(bottom = 56.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             inlineContent = inlineContent,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         )
     }
 }

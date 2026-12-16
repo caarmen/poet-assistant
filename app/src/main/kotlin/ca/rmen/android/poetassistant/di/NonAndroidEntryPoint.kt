@@ -8,11 +8,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
-/**
- * Provide access to dependencies without having easy access
- * to an AndroidEntryPoint
- */
+/** Provide access to dependencies without having easy access to an AndroidEntryPoint */
 interface NonAndroidEntryPoint {
     fun tts(): Tts
+
     @IODispatcher fun ioDispatcher(): CoroutineDispatcher
 }

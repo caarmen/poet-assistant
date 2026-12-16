@@ -39,9 +39,8 @@ import ca.rmen.android.poetassistant.main.wotd.WotdScreenViewModel
 import kotlinx.coroutines.launch
 
 /**
- * Top-level composable for the WOTD history screen.
- * Observes the ViewModel state and displays the history.
- * Collects share flow and triggers share actions.
+ * Top-level composable for the WOTD history screen. Observes the ViewModel state and displays the
+ * history. Collects share flow and triggers share actions.
  *
  * @param shareRequested True when a share was requested from outside the screen.
  * @param onShareConsumed Callback to indicate that the share request was consumed.
@@ -98,7 +97,8 @@ fun WotdScreen(
         onCopy = { word ->
             coroutineScope.launch {
                 clipboard.setClipEntry(
-                    ClipEntry(ClipData.newPlainText(word, word)))
+                    ClipEntry(ClipData.newPlainText(word, word)),
+                )
                 viewModel.onCopiedText()
             }
         },
@@ -106,6 +106,6 @@ fun WotdScreen(
         onExternalAppSelected = { word, menuItem ->
             openExternalAppUseCase(word, menuItem, context)
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }

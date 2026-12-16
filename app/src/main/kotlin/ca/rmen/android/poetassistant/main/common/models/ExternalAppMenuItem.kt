@@ -3,8 +3,8 @@ package ca.rmen.android.poetassistant.main.common.models
 import android.graphics.drawable.Drawable
 
 /**
- * Represents an external app that supports the ACTION_PROCESS_TEXT intent.
- * These apps can be shown as menu items for processing text.
+ * Represents an external app that supports the ACTION_PROCESS_TEXT intent. These apps can be shown
+ * as menu items for processing text.
  *
  * @param label The display name of the app.
  * @param icon The app's icon drawable.

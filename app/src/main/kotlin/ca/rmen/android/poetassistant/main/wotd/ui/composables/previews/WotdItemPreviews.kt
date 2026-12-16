@@ -21,7 +21,7 @@ private fun WotdItemPreviewContent(
             onSetFavorite = {},
             onCopy = {},
             onSearchInTab = {},
-            onExternalAppSelected = { _, _ -> }
+            onExternalAppSelected = { _, _ -> },
         )
     }
 }

@@ -59,28 +59,24 @@ const val MENU_OVERFLOW_TAG = "Menu_Overflow_Tag"
 const val SEARCH_ICON_TAG = "Search_Icon_Tag"
 const val SEARCH_INPUT_FIELD_TAG = "Search_Input_Field_Tag"
 
-/**
- * One entry of the overflow menu shown in the trailing icon.
- */
+/** One entry of the overflow menu shown in the trailing icon. */
 data class SearchBarMenuItem(
     val title: String,
     val enabled: Boolean = true,
     val children: List<SearchBarMenuItem> = emptyList(),
-    val onSelected: () -> Unit = {}
+    val onSelected: () -> Unit = {},
 )
 
 /**
- * The single top row of the main screen: a Material3 collapsed [SearchBar] in
- * the app bar, plus an [ExpandedFullScreenSearchBar] that renders the expanded
- * search (input field + suggestions) in its own full-screen window, so the
- * app bar layout is never affected by the expanded state.
+ * The single top row of the main screen: a Material3 collapsed [SearchBar] in the app bar, plus an
+ * [ExpandedFullScreenSearchBar] that renders the expanded search (input field + suggestions) in its
+ * own full-screen window, so the app bar layout is never affected by the expanded state.
  *
- * The query and expanded state survive config changes (both states are
- * remembered saveable).
+ * The query and expanded state survive config changes (both states are remembered saveable).
  *
  * @param suggestions The current search suggestions to show in the dropdown.
- * @param menuItems Produces the current overflow menu items; read when the
- * dropdown opens so menu provider updates (visibility, enabled) are reflected.
+ * @param menuItems Produces the current overflow menu items; read when the dropdown opens so menu
+ *   provider updates (visibility, enabled) are reflected.
  * @param onQueryChange Callback invoked when the query text changes.
  * @param onSearch Callback invoked with a non-blank term on IME search or suggestion click.
  * @param onExpandedChange Callback invoked when the expanded state changes.
@@ -128,10 +124,13 @@ fun MainSearchBarContent(
             // M3 pattern: back arrow while expanded, search icon when collapsed.
             leadingIcon = {
                 if (expanded) {
-                    IconButton(onClick = { coroutineScope.launch { searchBarState.animateToCollapsed() } }) {
+                    IconButton(
+                        onClick = { coroutineScope.launch { searchBarState.animateToCollapsed() } },
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.content_description_collapse_search),
+                            contentDescription =
+                                stringResource(R.string.content_description_collapse_search),
                         )
                     }
                 } else {
@@ -151,7 +150,8 @@ fun MainSearchBarContent(
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.content_description_open_menu),
+                            contentDescription =
+                                stringResource(R.string.content_description_open_menu),
                         )
                     }
                     DropdownMenu(
@@ -172,13 +172,11 @@ fun MainSearchBarContent(
     // Collapsed bar in the app bar, with 16dp horizontal margins.
     SearchBar(
         state = searchBarState,
-        inputField = {inputField(Modifier)},
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        inputField = { inputField(Modifier) },
+        modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
     )
 
-    val suggestionsContent: @Composable () -> Unit  = {
+    val suggestionsContent: @Composable () -> Unit = {
         LazyColumn {
             // A word can appear twice (history + dictionary), so the key
             // must include the source icon, not just the word.
@@ -208,4 +206,3 @@ fun MainSearchBarContent(
         }
     }
 }
-

@@ -31,8 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * Composable for displaying a single dictionary definition.
- * Shows the part of speech and definition text in a horizontal layout.
+ * Composable for displaying a single dictionary definition. Shows the part of speech and definition
+ * text in a horizontal layout.
  *
  * @param partOfSpeech The part of speech (e.g., "v" for verb, "n" for noun).
  * @param definition The definition text.
@@ -54,7 +54,7 @@ fun Definition(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.width(24.dp)
+            modifier = Modifier.width(24.dp),
         )
 
         // Definition text
@@ -67,4 +67,3 @@ fun Definition(
         }
     }
 }
-

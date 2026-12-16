@@ -28,8 +28,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Hilt module for thesaurus bindings.
- * Binds the ThesaurusRepository interface to its implementation.
+ * Hilt module for thesaurus bindings. Binds the ThesaurusRepository interface to its
+ * implementation.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -38,6 +38,6 @@ abstract class ThesaurusModule {
     @Binds
     @Singleton
     abstract fun bindThesaurusRepository(
-        impl: EmbeddedDbThesaurusRepository
+        impl: EmbeddedDbThesaurusRepository,
     ): ThesaurusRepository
 }

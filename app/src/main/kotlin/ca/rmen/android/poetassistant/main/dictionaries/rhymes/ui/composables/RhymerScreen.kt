@@ -40,14 +40,13 @@ import ca.rmen.android.poetassistant.main.common.ui.composables.TextInputDialog
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerScreenViewModel
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerScreenViewModel
 import kotlinx.coroutines.launch
 
 /**
- * Top-level composable for the rhymer screen.
- * Observes the ViewModel state, handles sharing, the snackbar interop,
- * clipboard copies, and the filter dialog.
+ * Top-level composable for the rhymer screen. Observes the ViewModel state, handles sharing, the
+ * snackbar interop, clipboard copies, and the filter dialog.
  *
  * @param query The word to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.
@@ -55,8 +54,8 @@ import kotlinx.coroutines.launch
  * @param onShareConsumed Callback to indicate that the share request was consumed.
  * @param onSearchInTab Callback to request searching a word in another tab.
  * @param onSnackbarText Callback to request showing a snackbar message.
- * @param isLargeScreen Whether the screen is large (e.g. tablet), for
- * list presentation choices like alternating row colors.
+ * @param isLargeScreen Whether the screen is large (e.g. tablet), for list presentation choices
+ *   like alternating row colors.
  * @param modifier The modifier for this composable.
  */
 @Composable
@@ -124,7 +123,8 @@ fun RhymerScreen(
         onCopy = { word ->
             coroutineScope.launch {
                 clipboard.setClipEntry(
-                    ClipEntry(ClipData.newPlainText(word, word)))
+                    ClipEntry(ClipData.newPlainText(word, word)),
+                )
                 viewModel.onCopiedText()
             }
         },
@@ -137,11 +137,12 @@ fun RhymerScreen(
         modifier = modifier,
     )
 
-    val currentSynonymFilter = when (val currentState = state) {
-        is RhymerScreenState.Success -> currentState.synonymFilter
-        is RhymerScreenState.NotFound -> currentState.synonymFilter
-        else -> null
-    }
+    val currentSynonymFilter =
+        when (val currentState = state) {
+            is RhymerScreenState.Success -> currentState.synonymFilter
+            is RhymerScreenState.NotFound -> currentState.synonymFilter
+            else -> null
+        }
     if (showSynonymFilterDialog) {
         TextInputDialog(
             title = stringResource(R.string.filter_title),

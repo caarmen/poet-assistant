@@ -19,12 +19,16 @@
 
 package ca.rmen.android.poetassistant
 
-data class TtsState(val previousStatus: TtsStatus?, val currentStatus: TtsStatus, val utteranceId: String?) {
+data class TtsState(
+    val previousStatus: TtsStatus?,
+    val currentStatus: TtsStatus,
+    val utteranceId: String?,
+) {
     enum class TtsStatus {
         UNINITIALIZED,
         INITIALIZED,
         SPEAKING,
         UTTERANCE_COMPLETE,
-        UTTERANCE_ERROR
+        UTTERANCE_ERROR,
     }
 }

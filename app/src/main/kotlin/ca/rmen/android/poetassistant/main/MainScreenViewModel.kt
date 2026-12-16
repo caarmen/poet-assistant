@@ -9,21 +9,24 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRa
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import ca.rmen.android.poetassistant.settings.Theme
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 sealed class Search {
     data class TabSearch(val word: String, val tab: Tab) : Search()
+
     data class GlobalSearch(val word: String) : Search()
 }
 
 @HiltViewModel
-class MainScreenViewModel @Inject constructor(
+class MainScreenViewModel
+@Inject
+constructor(
     private val settingsRepository: SettingsRepository,
     private val getRandomWordUseCase: GetRandomWordUseCase,
 ) : ViewModel() {
@@ -32,13 +35,17 @@ class MainScreenViewModel @Inject constructor(
         private val TAG = Constants.TAG + MainScreenViewModel::class.java.simpleName
     }
 
-    val theme: StateFlow<Theme> = settingsRepository.settingsFlow.map { it.theme }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = settingsRepository.getTheme(),
-    )
+    val theme: StateFlow<Theme> =
+        settingsRepository.settingsFlow
+            .map { it.theme }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = settingsRepository.getTheme(),
+            )
 
-    val search: StateFlow<Search?> field = MutableStateFlow(null)
+    val search: StateFlow<Search?>
+        field = MutableStateFlow(null)
 
     fun getSelectedTab() = settingsRepository.getTab()
 

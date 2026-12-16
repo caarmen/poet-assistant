@@ -61,8 +61,8 @@ const val THESAURUS_ITEM_STAR_TAG = "ThesaurusItem_Star_"
 const val THESAURUS_ITEM_ROW_TAG = "ThesaurusItem_Row_"
 
 /**
- * One item of the thesaurus result list: a word type heading,
- * a relation type subheading, or a result word.
+ * One item of the thesaurus result list: a word type heading, a relation type subheading, or a
+ * result word.
  *
  * @param item The list item to render.
  * @param layout The current layout setting.
@@ -87,43 +87,39 @@ fun ThesaurusItem(
     modifier: Modifier = Modifier,
 ) {
     when (item) {
-        is ThesaurusListItem.WordTypeHeading -> Text(
-            text = item.text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-        is ThesaurusListItem.RelationTypeHeading -> Text(
-            text = item.text,
-            style = MaterialTheme.typography.bodySmall,
-            fontStyle = FontStyle.Italic,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-        is ThesaurusListItem.Word -> ThesaurusWordItem(
-            word = item.word,
-            isFavorite = item.isFavorite,
-            layout = layout,
-            externalAppMenuItemsProducer = externalAppMenuItemsProducer,
-            onSetFavorite = onSetFavorite,
-            onCopy = onCopy,
-            onSearchInTab = onSearchInTab,
-            onExternalAppSelected = onExternalAppSelected,
-            rowBackgroundColor = rowBackgroundColor,
-            modifier = modifier,
-        )
+        is ThesaurusListItem.WordTypeHeading ->
+            Text(
+                text = item.text,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        is ThesaurusListItem.RelationTypeHeading ->
+            Text(
+                text = item.text,
+                style = MaterialTheme.typography.bodySmall,
+                fontStyle = FontStyle.Italic,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        is ThesaurusListItem.Word ->
+            ThesaurusWordItem(
+                word = item.word,
+                isFavorite = item.isFavorite,
+                layout = layout,
+                externalAppMenuItemsProducer = externalAppMenuItemsProducer,
+                onSetFavorite = onSetFavorite,
+                onCopy = onCopy,
+                onSearchInTab = onSearchInTab,
+                onExternalAppSelected = onExternalAppSelected,
+                rowBackgroundColor = rowBackgroundColor,
+                modifier = modifier,
+            )
     }
 }
 
-/**
- * A result word row: a star toggle, the word, and the R/T/D buttons in the
- * efficient layout.
- */
+/** A result word row: a star toggle, the word, and the R/T/D buttons in the efficient layout. */
 @Composable
 private fun ThesaurusWordItem(
     word: String,
@@ -140,35 +136,38 @@ private fun ThesaurusWordItem(
     // Keyed on the word: the popup state cannot attach to the wrong
     // word if the list composition changes.
     var showPopupMenu by remember(word) { mutableStateOf(false) }
-    var externalAppMenuItems by remember(word) { mutableStateOf<List<ExternalAppMenuItem>>(emptyList()) }
+    var externalAppMenuItems by
+        remember(word) { mutableStateOf<List<ExternalAppMenuItem>>(emptyList()) }
     val coroutineScope = rememberCoroutineScope()
 
-    val rowModifier = if (rowBackgroundColor != null) {
-        modifier.background(rowBackgroundColor)
-    } else {
-        modifier
-    }
+    val rowModifier =
+        if (rowBackgroundColor != null) {
+            modifier.background(rowBackgroundColor)
+        } else {
+            modifier
+        }
 
     Row(
-        modifier = rowModifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .padding(horizontal = 16.dp)
-            .clickable(onClick = {
-                coroutineScope.launch {
-                    externalAppMenuItems = externalAppMenuItemsProducer(word)
-                    showPopupMenu = true
-                }
-            })
-            .testTag("${THESAURUS_ITEM_ROW_TAG}$word"),
+        modifier =
+            rowModifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .padding(horizontal = 16.dp)
+                .clickable(
+                    onClick = {
+                        coroutineScope.launch {
+                            externalAppMenuItems = externalAppMenuItemsProducer(word)
+                            showPopupMenu = true
+                        }
+                    },
+                )
+                .testTag("${THESAURUS_ITEM_ROW_TAG}$word"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconToggleButton(
             checked = isFavorite,
             onCheckedChange = { onSetFavorite(word, it) },
-            modifier = Modifier
-                .size(40.dp)
-                .testTag("${THESAURUS_ITEM_STAR_TAG}$word"),
+            modifier = Modifier.size(40.dp).testTag("${THESAURUS_ITEM_STAR_TAG}$word"),
         ) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
@@ -178,9 +177,7 @@ private fun ThesaurusWordItem(
         }
 
         Box(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 8.dp),
+            modifier = Modifier.weight(1f).padding(start = 8.dp),
         ) {
             Text(
                 text = word,

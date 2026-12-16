@@ -36,6 +36,9 @@ import com.google.testing.junit.testparameterinjector.TestParameter
 import com.google.testing.junit.testparameterinjector.TestParameterInjector
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import java.io.File
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.FixMethodOrder
@@ -43,10 +46,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
-import java.io.File
-import java.io.IOException
-import javax.inject.Inject
-
 
 @LargeTest
 @HiltAndroidTest
@@ -55,27 +54,20 @@ import javax.inject.Inject
 class ScreenshotTest {
     enum class ThemePreference(val value: Theme) {
         LIGHT(Theme.LIGHT),
-        DARK(Theme.DARK)
+        DARK(Theme.DARK),
     }
 
-    @TestParameter
-    lateinit var themePreference: ThemePreference
+    @TestParameter lateinit var themePreference: ThemePreference
 
     private lateinit var deviceScreenshotsFolder: File
 
-    @get:Rule(order=0)
-    val hiltTestRule = HiltAndroidRule(this)
+    @get:Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
-    @JvmField
-    @Rule(order = 1)
-    val cleanupTestRule = CleanupTestRule()
+    @JvmField @Rule(order = 1) val cleanupTestRule = CleanupTestRule()
 
-    @JvmField
-    @Rule(order = 2)
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @JvmField @Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
 
-    @Inject
-    lateinit var settingsRepository: SettingsRepository
+    @Inject lateinit var settingsRepository: SettingsRepository
 
     @Before
     fun setup() {
@@ -88,10 +80,11 @@ class ScreenshotTest {
         }
 
         // Create a fresh folder to store the screenshots
-        deviceScreenshotsFolder = File(
-            ApplicationProvider.getApplicationContext<Application>().getExternalFilesDir(null),
-            "screenshots-${themePreference.value}"
-        )
+        deviceScreenshotsFolder =
+            File(
+                ApplicationProvider.getApplicationContext<Application>().getExternalFilesDir(null),
+                "screenshots-${themePreference.value}",
+            )
         if (deviceScreenshotsFolder.exists()) {
             deviceScreenshotsFolder.deleteRecursively()
         }
@@ -109,7 +102,7 @@ class ScreenshotTest {
             "implacable",
             "obfuscation",
             "peon",
-            "possibleness"
+            "possibleness",
         )
         TestAppUtils.search(composeTestRule, "chance")
         takeScreenshot("rhymer")
@@ -118,7 +111,10 @@ class ScreenshotTest {
         TestUiUtils.swipeViewPagerLeft(composeTestRule, 1)
         takeScreenshot("dictionary")
         TestUiUtils.swipeViewPagerLeft(composeTestRule, 1)
-        TestAppUtils.typePoem(composeTestRule, "Roses are red.\nViolets are blue.\nIf you are a poet,\nthis app is for you.")
+        TestAppUtils.typePoem(
+            composeTestRule,
+            "Roses are red.\nViolets are blue.\nIf you are a poet,\nthis app is for you.",
+        )
         takeScreenshot("composer")
         TestUiUtils.swipeViewPagerLeft(composeTestRule, 1)
         takeScreenshot("favorites")

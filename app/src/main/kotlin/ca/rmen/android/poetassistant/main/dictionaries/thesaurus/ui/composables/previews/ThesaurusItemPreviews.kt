@@ -35,7 +35,10 @@ fun ThesaurusItemHeadingPreview() {
 @Composable
 @Preview(showBackground = true)
 fun ThesaurusItemSubheadingPreview() {
-    ThesaurusItemPreviewContent(ThesaurusListItem.RelationTypeHeading("Synonyms:"), Layout.EFFICIENT)
+    ThesaurusItemPreviewContent(
+        ThesaurusListItem.RelationTypeHeading("Synonyms:"),
+        Layout.EFFICIENT,
+    )
 }
 
 @Composable

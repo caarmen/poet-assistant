@@ -26,13 +26,15 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
- * Use case for triggering text-to-speech.
- * Wraps the existing Tts class to provide a reusable use case across all tabs.
+ * Use case for triggering text-to-speech. Wraps the existing Tts class to provide a reusable use
+ * case across all tabs.
  *
  * @param context The application context, to resolve string resources.
  * @param tts The text-to-speech service.
  */
-class SpeakTextUseCase @Inject constructor(
+class SpeakTextUseCase
+@Inject
+constructor(
     @ApplicationContext private val context: Context,
     private val tts: Tts,
 ) {

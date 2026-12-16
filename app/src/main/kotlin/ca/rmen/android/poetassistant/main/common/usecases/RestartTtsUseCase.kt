@@ -23,21 +23,19 @@ import ca.rmen.android.poetassistant.Tts
 import javax.inject.Inject
 
 /**
- * Use case for restarting the text-to-speech engine: force a
- * reinitialization of the engine, e.g. after the user changed the
- * default engine in the system TTS settings.
- * Wraps the existing Tts class; the ViewModels and hosts never touch
- * it directly.
+ * Use case for restarting the text-to-speech engine: force a reinitialization of the engine, e.g.
+ * after the user changed the default engine in the system TTS settings. Wraps the existing Tts
+ * class; the ViewModels and hosts never touch it directly.
  *
  * @param tts The text-to-speech service.
  */
-class RestartTtsUseCase @Inject constructor(
+class RestartTtsUseCase
+@Inject
+constructor(
     private val tts: Tts,
 ) {
 
-    /**
-     * Restarts the text-to-speech engine.
-     */
+    /** Restarts the text-to-speech engine. */
     operator fun invoke() {
         tts.restart()
     }

@@ -23,9 +23,8 @@ import ca.rmen.android.poetassistant.main.reader.WordCount
 import javax.inject.Inject
 
 /**
- * Use case counting the words and characters of a poem.
- * Hyphens, apostrophes and underscores do not split words
- * (good-hearted, don't, variable_name are one word each).
+ * Use case counting the words and characters of a poem. Hyphens, apostrophes and underscores do not
+ * split words (good-hearted, don't, variable_name are one word each).
  */
 class GetWordCountUseCase @Inject constructor() {
 
@@ -43,15 +42,12 @@ class GetWordCountUseCase @Inject constructor() {
      * Counts the words and characters of the given text.
      *
      * @param text The poem text.
-     * @return the word and character counts, or null for a text with
-     * zero words (the count is hidden).
+     * @return the word and character counts, or null for a text with zero words (the count is
+     *   hidden).
      */
     operator fun invoke(text: String?): WordCount? {
         if (text.isNullOrEmpty()) return null
-        val words = text
-            .replace(REGEX_STRIP, "")
-            .split(REGEX_SPLIT)
-            .count { it.isNotEmpty() }
+        val words = text.replace(REGEX_STRIP, "").split(REGEX_SPLIT).count { it.isNotEmpty() }
         if (words == 0) return null
         return WordCount(words, text.length)
     }

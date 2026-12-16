@@ -30,7 +30,9 @@ import javax.inject.Inject
  *
  * @param application The application for accessing string resources.
  */
-class CreateWotdHistoryShareUseCase @Inject constructor(
+class CreateWotdHistoryShareUseCase
+@Inject
+constructor(
     private val application: Application,
 ) {
 
@@ -40,13 +42,21 @@ class CreateWotdHistoryShareUseCase @Inject constructor(
      * @param entries The history entries to share.
      * @return Share object with title and formatted content ready for sharing.
      */
-    operator fun invoke(entries: List<WotdHistoryItem>): Share = Share(
-        title = application.getString(R.string.share),
-        content = buildString {
-            append(application.getString(R.string.share_wotd_title))
-            entries.forEach { entry ->
-                append(application.getString(R.string.share_wotd_entry, entry.date, entry.word))
-            }
-        }
-    )
+    operator fun invoke(entries: List<WotdHistoryItem>): Share =
+        Share(
+            title = application.getString(R.string.share),
+            content =
+                buildString {
+                    append(application.getString(R.string.share_wotd_title))
+                    entries.forEach { entry ->
+                        append(
+                            application.getString(
+                                R.string.share_wotd_entry,
+                                entry.date,
+                                entry.word,
+                            ),
+                        )
+                    }
+                },
+        )
 }

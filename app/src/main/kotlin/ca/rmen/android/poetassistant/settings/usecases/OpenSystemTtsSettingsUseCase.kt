@@ -6,19 +6,16 @@ import android.content.pm.PackageManager
 import android.os.Build
 
 /**
- * Use case for the system text-to-speech settings screen.
- * Owns the TTS settings intent: it reports whether a system activity
- * can handle it, and opens it.
- * Called with a context parameter (not injected) as it requires one.
+ * Use case for the system text-to-speech settings screen. Owns the TTS settings intent: it reports
+ * whether a system activity can handle it, and opens it. Called with a context parameter (not
+ * injected) as it requires one.
  */
 class OpenSystemTtsSettingsUseCase {
 
     /**
-     * Returns true when a system activity can handle the TTS settings
-     * intent.
+     * Returns true when a system activity can handle the TTS settings intent.
      *
-     * @param context The Android context used to query the package
-     * manager.
+     * @param context The Android context used to query the package manager.
      */
     fun canOpen(context: Context): Boolean {
         val intent = Intent(SYSTEM_TTS_SETTINGS_ACTION)

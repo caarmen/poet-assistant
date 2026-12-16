@@ -7,10 +7,12 @@ import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import javax.inject.Inject
 
 /**
- * Use case for creating shareable content from the favorites list.
- * Formats the favorites into a shareable string with proper formatting.
+ * Use case for creating shareable content from the favorites list. Formats the favorites into a
+ * shareable string with proper formatting.
  */
-class CreateFavoritesShareUseCase @Inject constructor(
+class CreateFavoritesShareUseCase
+@Inject
+constructor(
     private val application: Application,
     private val repository: FavoritesRepository,
 ) {

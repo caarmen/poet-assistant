@@ -15,7 +15,8 @@ import kotlin.math.roundToInt
  *
  * @param drawable The Drawable to be painted.
  */
-// From https://github.com/BoD/a/blob/master/app/src/main/kotlin/org/jraf/android/a/ui/main/MainLayout.kt
+// From
+// https://github.com/BoD/a/blob/master/app/src/main/kotlin/org/jraf/android/a/ui/main/MainLayout.kt
 class DrawablePainter(private val drawable: Drawable) : Painter() {
     override val intrinsicSize: Size =
         Size(width = drawable.intrinsicWidth.toFloat(), height = drawable.intrinsicHeight.toFloat())

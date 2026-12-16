@@ -20,23 +20,17 @@
 package ca.rmen.android.poetassistant.main.dictionaries.dictionary
 
 /**
- * Domain policy for the interesting-words pool: words too rare or too
- * common are not interesting.
+ * Domain policy for the interesting-words pool: words too rare or too common are not interesting.
  *
- * The bounds are the single source of truth for the candidate pool
- * shared by the random word feature and the word-of-the-day pipeline
- * (the notification and the history tab). The values must not change:
- * the pool decides which words can be picked.
+ * The bounds are the single source of truth for the candidate pool shared by the random word
+ * feature and the word-of-the-day pipeline (the notification and the history tab). The values must
+ * not change: the pool decides which words can be picked.
  */
 object InterestingWords {
 
-    /**
-     * Words less frequent than this are not interesting (too rare).
-     */
+    /** Words less frequent than this are not interesting (too rare). */
     const val MIN_INTERESTING_FREQUENCY = 1500
 
-    /**
-     * Words more frequent than this are not interesting (too common).
-     */
+    /** Words more frequent than this are not interesting (too common). */
     const val MAX_INTERESTING_FREQUENCY = 25000
 }

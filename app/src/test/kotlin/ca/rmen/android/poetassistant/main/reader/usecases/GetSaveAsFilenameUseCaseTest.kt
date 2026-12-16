@@ -30,17 +30,20 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Tests the suggested save-as file name rule: the saved poem's name
- * when one exists, else a name generated from the poem text.
+ * Tests the suggested save-as file name rule: the saved poem's name when one exists, else a name
+ * generated from the poem text.
  */
 @RunWith(RobolectricTestRunner::class)
 class GetSaveAsFilenameUseCaseTest {
 
     @Test
     fun testSavedPoemName() {
-        val useCase = GetSaveAsFilenameUseCase(
-            fakePoemRepository(Poem.PersistedPoem(Uri.parse("content://poem"), "my-poem.txt", "text")),
-        )
+        val useCase =
+            GetSaveAsFilenameUseCase(
+                fakePoemRepository(
+                    Poem.PersistedPoem(Uri.parse("content://poem"), "my-poem.txt", "text"),
+                ),
+            )
         assertEquals("my-poem.txt", useCase.invoke("Roses are red"))
     }
 
@@ -56,8 +59,14 @@ class GetSaveAsFilenameUseCaseTest {
         assertEquals("Unthrifty.txt", useCase.invoke("Unthrifty loveliness, why dost thou spend"))
         assertEquals("Against-my-love.txt", useCase.invoke("Against my love shall be as I am now,"))
         assertEquals("As-a-decrepit.txt", useCase.invoke("As a decrepit father takes delight"))
-        assertEquals("Canst-thou-O.txt", useCase.invoke("Canst thou, O cruel! say I love thee not,"))
-        assertEquals("Farewell-thou.txt", useCase.invoke("Farewell! thou art too dear for my possessing,"))
+        assertEquals(
+            "Canst-thou-O.txt",
+            useCase.invoke("Canst thou, O cruel! say I love thee not,"),
+        )
+        assertEquals(
+            "Farewell-thou.txt",
+            useCase.invoke("Farewell! thou art too dear for my possessing,"),
+        )
         assertEquals("Lo-in-the.txt", useCase.invoke("Lo! in the orient when the gracious light"))
         assertEquals("Roses-are-red.txt", useCase.invoke("Roses are red,\nviolets are blue"))
         assertEquals("Róses-àré-réd.txt", useCase.invoke("Róses àré réd,\nvïólèts áré blüë"))
@@ -75,10 +84,14 @@ class GetSaveAsFilenameUseCaseTest {
         assertNull(useCase.invoke("& 2 !,$*-)°"))
     }
 
-    private fun fakePoemRepository(poem: Poem?): PoemRepository = object : PoemRepository {
-        override val poem: StateFlow<Poem?> = MutableStateFlow(poem)
-        override suspend fun setPoem(poem: Poem) = Unit
-        override suspend fun updatePoemText(text: String) = Unit
-        override suspend fun clear() = Unit
-    }
+    private fun fakePoemRepository(poem: Poem?): PoemRepository =
+        object : PoemRepository {
+            override val poem: StateFlow<Poem?> = MutableStateFlow(poem)
+
+            override suspend fun setPoem(poem: Poem) = Unit
+
+            override suspend fun updatePoemText(text: String) = Unit
+
+            override suspend fun clear() = Unit
+        }
 }

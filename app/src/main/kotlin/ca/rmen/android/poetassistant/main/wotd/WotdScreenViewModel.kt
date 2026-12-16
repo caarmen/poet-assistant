@@ -32,6 +32,7 @@ import ca.rmen.android.poetassistant.main.wotd.usecases.GetWotdHistoryUseCase
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -39,12 +40,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
- * ViewModel for the WOTD history screen.
- * Exposes the history state derived from the favorites flow, the layout
- * setting, and handles share, favorite and clipboard actions.
+ * ViewModel for the WOTD history screen. Exposes the history state derived from the favorites flow,
+ * the layout setting, and handles share, favorite and clipboard actions.
  *
  * @param settingsRepository Repository for accessing settings.
  * @param favoritesRepository Repository for managing favorites.
@@ -53,7 +52,9 @@ import javax.inject.Inject
  * @param getProcessTextMenuItemsUseCase Use case for getting external app menu items.
  */
 @HiltViewModel
-class WotdScreenViewModel @Inject constructor(
+class WotdScreenViewModel
+@Inject
+constructor(
     settingsRepository: SettingsRepository,
     private val favoritesRepository: FavoritesRepository,
     private val getWotdHistoryUseCase: GetWotdHistoryUseCase,
@@ -62,46 +63,48 @@ class WotdScreenViewModel @Inject constructor(
 ) : ViewModel() {
 
     /**
-     * Current UI state for the WOTD history screen.
-     * Re-runs the history use case when the favorites change. Room re-emits
-     * the current favorites on each re-subscription, so re-entering the tab
+     * Current UI state for the WOTD history screen. Re-runs the history use case when the favorites
+     * change. Room re-emits the current favorites on each re-subscription, so re-entering the tab
      * always recomputes the history.
      */
-    val state: StateFlow<WotdScreenState> = favoritesRepository.getFavoritesFlow()
-        .map { favorites -> favorites.map { it.getWord() }.toSet() }
-        .map { favoriteWords -> WotdScreenState.Success(getWotdHistoryUseCase(favoriteWords)) }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = WotdScreenState.Idle
-        )
+    val state: StateFlow<WotdScreenState> =
+        favoritesRepository
+            .getFavoritesFlow()
+            .map { favorites -> favorites.map { it.getWord() }.toSet() }
+            .map { favoriteWords -> WotdScreenState.Success(getWotdHistoryUseCase(favoriteWords)) }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = WotdScreenState.Idle,
+            )
 
     /**
-     * Current layout setting from DataStore, observed dynamically.
-     * Used for UI display only (efficient vs clean mode).
+     * Current layout setting from DataStore, observed dynamically. Used for UI display only
+     * (efficient vs clean mode).
      */
-    val layout: StateFlow<Layout> = settingsRepository.settingsFlow.map {
-        it.layout
-    }.distinctUntilChanged()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = settingsRepository.settingsFlow.value.layout
-        )
+    val layout: StateFlow<Layout> =
+        settingsRepository.settingsFlow
+            .map {
+                it.layout
+            }
+            .distinctUntilChanged()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = settingsRepository.settingsFlow.value.layout,
+            )
+
+    /** Snackbar message resource ID to display. Null means no snackbar should be shown. */
+    @StringRes
+    val snackbarTextResId: StateFlow<Int?>
+        field = MutableStateFlow(null)
+
+    /** Share data to be shared. Null means no share action is pending. */
+    val share: StateFlow<Share?>
+        field = MutableStateFlow(null)
 
     /**
-     * Snackbar message resource ID to display. Null means no snackbar should be shown.
-     */
-    @StringRes val snackbarTextResId: StateFlow<Int?> field = MutableStateFlow(null)
-
-    /**
-     * Share data to be shared. Null means no share action is pending.
-     */
-    val share: StateFlow<Share?> field = MutableStateFlow(null)
-
-    /**
-     * Sets the favorite status for a word.
-     * The WOTD star can both add and remove favorites.
+     * Sets the favorite status for a word. The WOTD star can both add and remove favorites.
      *
      * @param word The word to update.
      * @param isFavorite The new favorite status.
@@ -113,9 +116,8 @@ class WotdScreenViewModel @Inject constructor(
     }
 
     /**
-     * Initiates sharing of the history.
-     * Creates share content via CreateWotdHistoryShareUseCase and exposes it
-     * through the share StateFlow.
+     * Initiates sharing of the history. Creates share content via CreateWotdHistoryShareUseCase and
+     * exposes it through the share StateFlow.
      */
     fun onShare() {
         val currentState = state.value
@@ -124,26 +126,17 @@ class WotdScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * The share content was shared.
-     * Reset the share to null.
-     */
+    /** The share content was shared. Reset the share to null. */
     fun onShareSent() {
         share.value = null
     }
 
-    /**
-     * Called when text is copied to clipboard.
-     * Sets snackbar message for copy confirmation.
-     */
+    /** Called when text is copied to clipboard. Sets snackbar message for copy confirmation. */
     fun onCopiedText() {
         snackbarTextResId.value = R.string.snackbar_copied_text
     }
 
-    /**
-     * Called when snackbar has been shown.
-     * Resets the snackbar message.
-     */
+    /** Called when snackbar has been shown. Resets the snackbar message. */
     fun onSnackbarShown() {
         snackbarTextResId.value = null
     }

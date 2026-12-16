@@ -15,11 +15,12 @@ fun SettingsRadioSectionPreview() {
     AppTheme {
         SettingsRadioSection(
             title = "Theme",
-            choices = listOf(
-                SettingsChoice(Theme.LIGHT, "Light"),
-                SettingsChoice(Theme.DARK, "Dark"),
-                SettingsChoice(Theme.AUTO, "Auto"),
-            ),
+            choices =
+                listOf(
+                    SettingsChoice(Theme.LIGHT, "Light"),
+                    SettingsChoice(Theme.DARK, "Dark"),
+                    SettingsChoice(Theme.AUTO, "Auto"),
+                ),
             selectedEntry = Theme.AUTO,
             onEntrySelected = {},
             testTag = "doesnt matter",

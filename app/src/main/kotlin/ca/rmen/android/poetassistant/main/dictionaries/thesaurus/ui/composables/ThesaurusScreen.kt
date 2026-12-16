@@ -40,21 +40,20 @@ import ca.rmen.android.poetassistant.main.common.ui.composables.TextInputDialog
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusScreenViewModel
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusScreenViewModel
 import kotlinx.coroutines.launch
 
 /**
- * Top-level composable for the thesaurus screen.
- * Observes the ViewModel state, handles sharing, the snackbar interop,
- * clipboard copies, and the filter dialog.
+ * Top-level composable for the thesaurus screen. Observes the ViewModel state, handles sharing, the
+ * snackbar interop, clipboard copies, and the filter dialog.
  *
  * @param query The word to search, or null if no search was requested.
  * @param onQueryConsumed Callback to indicate that the query was consumed.
  * @param shareRequested True when a share was requested from outside the screen.
  * @param onShareConsumed Callback to indicate that the share request was consumed.
- * @param isLargeScreen Whether the screen is large (e.g. tablet), for
- * the alternating row colors in the result list.
+ * @param isLargeScreen Whether the screen is large (e.g. tablet), for the alternating row colors in
+ *   the result list.
  * @param onSearchInTab Callback to request searching a word in another tab.
  * @param onSnackbarText Callback to request showing a snackbar message.
  * @param modifier The modifier for this composable.
@@ -124,7 +123,8 @@ fun ThesaurusScreen(
         onCopy = { word ->
             coroutineScope.launch {
                 clipboard.setClipEntry(
-                    ClipEntry(ClipData.newPlainText(word, word)))
+                    ClipEntry(ClipData.newPlainText(word, word)),
+                )
                 viewModel.onCopiedText()
             }
         },
@@ -137,11 +137,12 @@ fun ThesaurusScreen(
         modifier = modifier,
     )
 
-    val currentRhymeFilter = when (val currentState = state) {
-        is ThesaurusScreenState.Success -> currentState.rhymeFilter
-        is ThesaurusScreenState.NotFound -> currentState.rhymeFilter
-        else -> null
-    }
+    val currentRhymeFilter =
+        when (val currentState = state) {
+            is ThesaurusScreenState.Success -> currentState.rhymeFilter
+            is ThesaurusScreenState.NotFound -> currentState.rhymeFilter
+            else -> null
+        }
     if (showRhymeFilterDialog) {
         TextInputDialog(
             title = stringResource(R.string.filter_title),
@@ -155,4 +156,3 @@ fun ThesaurusScreen(
         )
     }
 }
-

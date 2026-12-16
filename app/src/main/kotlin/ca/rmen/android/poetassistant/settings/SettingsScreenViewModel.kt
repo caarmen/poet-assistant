@@ -35,6 +35,7 @@ import ca.rmen.android.poetassistant.main.wotd.usecases.SetWotdEnabledUseCase
 import ca.rmen.android.poetassistant.settings.data.VoiceRepository
 import ca.rmen.android.poetassistant.settings.usecases.SetSelectionLookupEnabledUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -44,20 +45,19 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
- * ViewModel for the settings screen. All settings are written through
- * [SettingsRepository]. The ViewModel uses no Android context: the
- * screen owns the permission flow and the string building.
+ * ViewModel for the settings screen. All settings are written through [SettingsRepository]. The
+ * ViewModel uses no Android context: the screen owns the permission flow and the string building.
  */
 @HiltViewModel
-class SettingsScreenViewModel @Inject constructor(
+class SettingsScreenViewModel
+@Inject
+constructor(
     private val favoritesRepository: FavoritesRepository,
     private val settingsRepository: SettingsRepository,
     private val suggestionsRepository: SuggestionsRepository,
     private val voiceRepository: VoiceRepository,
-
     private val getFileDisplayNameUseCase: GetFileDisplayNameUseCase,
     private val getTtsStateUseCase: GetTtsStateUseCase,
     private val setSelectionLookupEnabledUseCase: SetSelectionLookupEnabledUseCase,
@@ -71,43 +71,44 @@ class SettingsScreenViewModel @Inject constructor(
     private val voices = MutableStateFlow<List<TtsVoice>>(emptyList())
 
     /**
-     * True when the voice list must be (re)loaded on the next
-     * collected INITIALIZED TTS state: set on a collected UNINITIALIZED
-     * state, which only happens on a Tts restart.
+     * True when the voice list must be (re)loaded on the next collected INITIALIZED TTS state: set
+     * on a collected UNINITIALIZED state, which only happens on a Tts restart.
      */
     private var voicesStale = true
 
     /**
-     * Current UI state. [SettingsScreenState.isSpeaking] is derived
-     * from the TTS state: [TtsState] carries no isSpeaking field, and
-     * the synchronous Tts.isSpeaking() must not be injected here.
+     * Current UI state. [SettingsScreenState.isSpeaking] is derived from the TTS state: [TtsState]
+     * carries no isSpeaking field, and the synchronous Tts.isSpeaking() must not be injected here.
      */
-    val state: StateFlow<SettingsScreenState> = combine(
-        settingsRepository.settingsFlow,
-        ttsState,
-        voices,
-    ) { settings, ttsState, voices ->
-        SettingsScreenState(
-            settings = settings,
-            isSpeaking = ttsState?.currentStatus == TtsState.TtsStatus.SPEAKING,
-            voices = voices,
-        )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = SettingsScreenState(
-            settings = settingsRepository.settingsFlow.value,
-            isSpeaking = ttsState.value?.currentStatus == TtsState.TtsStatus.SPEAKING,
-            voices = emptyList(),
-        ),
-    )
+    val state: StateFlow<SettingsScreenState> =
+        combine(
+                settingsRepository.settingsFlow,
+                ttsState,
+                voices,
+            ) { settings, ttsState, voices ->
+                SettingsScreenState(
+                    settings = settings,
+                    isSpeaking = ttsState?.currentStatus == TtsState.TtsStatus.SPEAKING,
+                    voices = voices,
+                )
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue =
+                    SettingsScreenState(
+                        settings = settingsRepository.settingsFlow.value,
+                        isSpeaking = ttsState.value?.currentStatus == TtsState.TtsStatus.SPEAKING,
+                        voices = emptyList(),
+                    ),
+            )
 
     /**
-     * One-shot snackbars.
-     * No-replay SharedFlow: collected only while the screen is started,
-     * so snackbars do not replay on re-entry.
+     * One-shot snackbars. No-replay SharedFlow: collected only while the screen is started, so
+     * snackbars do not replay on re-entry.
      */
-    val snackbars: SharedFlow<SettingsSnackbar> field = MutableSharedFlow(extraBufferCapacity = 10)
+    val snackbars: SharedFlow<SettingsSnackbar>
+        field = MutableSharedFlow(extraBufferCapacity = 10)
 
     init {
         // Voice list loading: state-based, with a staleness guard.
@@ -131,8 +132,10 @@ class SettingsScreenViewModel @Inject constructor(
         viewModelScope.launch {
             var previousSettings = settingsRepository.settingsFlow.value
             settingsRepository.settingsFlow.collect { newSettings ->
-                if (previousSettings.isWotdEnabled != newSettings.isWotdEnabled ||
-                    previousSettings.wotdNotificationPriority != newSettings.wotdNotificationPriority
+                if (
+                    previousSettings.isWotdEnabled != newSettings.isWotdEnabled ||
+                        previousSettings.wotdNotificationPriority !=
+                            newSettings.wotdNotificationPriority
                 ) {
                     setWotdEnabledUseCase()
                 }
@@ -159,25 +162,24 @@ class SettingsScreenViewModel @Inject constructor(
     }
 
     /**
-     * Stops any current speech. Called by the screen when it is left,
-     * so a voice preview does not keep speaking over another screen.
+     * Stops any current speech. Called by the screen when it is left, so a voice preview does not
+     * keep speaking over another screen.
      */
     fun stopTts() {
         stopTtsUseCase()
     }
 
     /**
-     * Restarts the TTS engine, to pick up a changed default engine and
-     * its voices after the user visited the system TTS settings.
+     * Restarts the TTS engine, to pick up a changed default engine and its voices after the user
+     * visited the system TTS settings.
      */
     fun restartTts() {
         restartTtsUseCase()
     }
 
     /**
-     * Preview toggle: if the engine is speaking, the tap stops it;
-     * otherwise it speaks the preview. The derived isSpeaking flag
-     * becomes true only when the engine fires onStart, so a fast
+     * Preview toggle: if the engine is speaking, the tap stops it; otherwise it speaks the preview.
+     * The derived isSpeaking flag becomes true only when the engine fires onStart, so a fast
      * double-tap can start the preview twice instead of stopping it.
      */
     fun onPreviewClicked() {
@@ -250,11 +252,10 @@ class SettingsScreenViewModel @Inject constructor(
     }
 
     /**
-     * Sets the word-of-the-day setting. On API 33+ the screen gates the
-     * POST_NOTIFICATIONS permission before enabling: with the
-     * permission not granted, this is not called with true, the switch
-     * reverts by itself, and the permission is requested instead. The
-     * settings-flow collector applies the schedule on the write.
+     * Sets the word-of-the-day setting. On API 33+ the screen gates the POST_NOTIFICATIONS
+     * permission before enabling: with the permission not granted, this is not called with true,
+     * the switch reverts by itself, and the permission is requested instead. The settings-flow
+     * collector applies the schedule on the write.
      */
     fun onWotdEnabledChanged(enabled: Boolean) {
         viewModelScope.launch {
@@ -275,9 +276,13 @@ class SettingsScreenViewModel @Inject constructor(
             val fileDisplayName = getFileDisplayNameUseCase(uri)
             try {
                 favoritesRepository.exportFavorites(uri)
-                snackbars.tryEmit(SettingsSnackbar(R.string.export_favorites_success, listOf(fileDisplayName)))
+                snackbars.tryEmit(
+                    SettingsSnackbar(R.string.export_favorites_success, listOf(fileDisplayName)),
+                )
             } catch (_: Exception) {
-                snackbars.tryEmit(SettingsSnackbar(R.string.export_favorites_error, listOf(fileDisplayName)))
+                snackbars.tryEmit(
+                    SettingsSnackbar(R.string.export_favorites_error, listOf(fileDisplayName)),
+                )
             }
         }
     }
@@ -287,9 +292,13 @@ class SettingsScreenViewModel @Inject constructor(
             val fileDisplayName = getFileDisplayNameUseCase(uri)
             try {
                 favoritesRepository.importFavorites(uri)
-                snackbars.tryEmit(SettingsSnackbar(R.string.import_favorites_success, listOf(fileDisplayName)))
+                snackbars.tryEmit(
+                    SettingsSnackbar(R.string.import_favorites_success, listOf(fileDisplayName)),
+                )
             } catch (_: Exception) {
-                snackbars.tryEmit(SettingsSnackbar(R.string.import_favorites_error, listOf(fileDisplayName)))
+                snackbars.tryEmit(
+                    SettingsSnackbar(R.string.import_favorites_error, listOf(fileDisplayName)),
+                )
             }
         }
     }

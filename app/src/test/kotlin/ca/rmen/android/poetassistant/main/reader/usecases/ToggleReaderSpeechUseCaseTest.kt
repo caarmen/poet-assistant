@@ -23,9 +23,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Tests the text extraction rules of ToggleReaderSpeechUseCase.
- * Compose selections are never negative; the tests cover the
- * "negative selection" cases with a collapsed selection at 0.
+ * Tests the text extraction rules of ToggleReaderSpeechUseCase. Compose selections are never
+ * negative; the tests cover the "negative selection" cases with a collapsed selection at 0.
  */
 class ToggleReaderSpeechUseCaseTest {
 
@@ -94,8 +93,17 @@ class ToggleReaderSpeechUseCaseTest {
         testGetTextToSpeak("Hello there", 3, 3, "lo there")
     }
 
-    private fun testGetTextToSpeak(text: String, selectionStart: Int, selectionEnd: Int, expectedTextToSpeak: String) {
-        val textToSpeak = ToggleReaderSpeechUseCase.extractTextToSpeak(text, TextRange(selectionStart, selectionEnd))
+    private fun testGetTextToSpeak(
+        text: String,
+        selectionStart: Int,
+        selectionEnd: Int,
+        expectedTextToSpeak: String,
+    ) {
+        val textToSpeak =
+            ToggleReaderSpeechUseCase.extractTextToSpeak(
+                text,
+                TextRange(selectionStart, selectionEnd),
+            )
         assertEquals(expectedTextToSpeak, textToSpeak)
     }
 }

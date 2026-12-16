@@ -72,37 +72,36 @@ fun PatternItem(
     val coroutineScope = rememberCoroutineScope()
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .padding(horizontal = 16.dp)
-            .clickable(onClick = {
-                coroutineScope.launch {
-                    externalAppMenuItems = externalAppMenuItemsProducer(word)
-                    showPopupMenu = true
-                }
-            })
-            .testTag("${PATTERN_ITEM_ROW_TAG}$word"),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .padding(horizontal = 16.dp)
+                .clickable(
+                    onClick = {
+                        coroutineScope.launch {
+                            externalAppMenuItems = externalAppMenuItemsProducer(word)
+                            showPopupMenu = true
+                        }
+                    },
+                )
+                .testTag("${PATTERN_ITEM_ROW_TAG}$word"),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         IconToggleButton(
             checked = isFavorite,
             onCheckedChange = { onToggleFavorite(it) },
-            modifier = Modifier
-                .size(40.dp)
-                .testTag("$PATTERN_ITEM_STAR_TAG$word")
+            modifier = Modifier.size(40.dp).testTag("$PATTERN_ITEM_STAR_TAG$word"),
         ) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
                 contentDescription = stringResource(R.string.content_description_toggle_favorite),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
 
         Box(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 8.dp)
+            modifier = Modifier.weight(1f).padding(start = 8.dp),
         ) {
             Text(
                 text = word,
@@ -122,7 +121,7 @@ fun PatternItem(
                     onSearchInTab(tab)
                     showPopupMenu = false
                 },
-                onExternalAppSelected = { onExternalAppSelected(word, it) }
+                onExternalAppSelected = { onExternalAppSelected(word, it) },
             )
         }
 

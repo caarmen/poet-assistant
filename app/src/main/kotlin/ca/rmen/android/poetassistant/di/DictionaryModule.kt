@@ -28,8 +28,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Hilt module for Dictionary tab bindings.
- * Binds the DictionaryRepository interface to its implementation.
+ * Hilt module for Dictionary tab bindings. Binds the DictionaryRepository interface to its
+ * implementation.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -38,6 +38,6 @@ abstract class DictionaryModule {
     @Binds
     @Singleton
     abstract fun bindDictionaryRepository(
-        impl: EmbeddedDbDictionaryRepository
+        impl: EmbeddedDbDictionaryRepository,
     ): DictionaryRepository
 }

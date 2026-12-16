@@ -41,40 +41,38 @@ import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.R
 
 const val FAVORITES_HEADER_DELETE_ALL_TAG = "FavoritesHeader_DeleteAll"
+
 @Composable
 fun FavoritesHeader(
     onDeleteAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .padding(horizontal = 16.dp),
+        modifier = modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         // Title on the left
         Text(
             text = stringResource(R.string.favorites_list_header),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
-        
+
         // Delete-all button (trash can icon) on the right
         IconButton(
             onClick = onDeleteAll,
-            colors = IconButtonDefaults.iconButtonColors(
-                contentColor = MaterialTheme.colorScheme.primary
-            ),
-            modifier = Modifier.testTag(FAVORITES_HEADER_DELETE_ALL_TAG)
+            colors =
+                IconButtonDefaults.iconButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
+            modifier = Modifier.testTag(FAVORITES_HEADER_DELETE_ALL_TAG),
         ) {
             Icon(
                 imageVector = Icons.Filled.Delete,
-                contentDescription = stringResource(R.string.action_clear_favorites)
+                contentDescription = stringResource(R.string.action_clear_favorites),
             )
         }
     }
 }
-

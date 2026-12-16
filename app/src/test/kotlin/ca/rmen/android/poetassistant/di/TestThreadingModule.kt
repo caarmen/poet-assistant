@@ -25,31 +25,32 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import javax.inject.Singleton
 
 @TestInstallIn(
     components = [SingletonComponent::class],
-    replaces = [ThreadingModule::class]
+    replaces = [ThreadingModule::class],
 )
 @Module
 class TestThreadingModule {
 
-    val instantTaskExecutor = object : TaskExecutor() {
-        override fun executeOnDiskIO(runnable: Runnable) {
-            runnable.run()
-        }
+    val instantTaskExecutor =
+        object : TaskExecutor() {
+            override fun executeOnDiskIO(runnable: Runnable) {
+                runnable.run()
+            }
 
-        override fun postToMainThread(runnable: Runnable) {
-            runnable.run()
-        }
+            override fun postToMainThread(runnable: Runnable) {
+                runnable.run()
+            }
 
-        override fun isMainThread(): Boolean {
-            return true
+            override fun isMainThread(): Boolean {
+                return true
+            }
         }
-    }
 
     init {
         ArchTaskExecutor.getInstance().setDelegate(instantTaskExecutor)

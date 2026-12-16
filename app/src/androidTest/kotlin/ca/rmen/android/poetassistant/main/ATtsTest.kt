@@ -19,7 +19,6 @@
 
 package ca.rmen.android.poetassistant.main
 
-
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onLast
@@ -51,6 +50,7 @@ import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_SPEE
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
@@ -66,7 +66,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
-import kotlin.time.Duration.Companion.seconds
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
@@ -74,15 +73,11 @@ import kotlin.time.Duration.Companion.seconds
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class ATtsTest {
 
-    @JvmField
-    @Rule(order = 0)
-    val hiltTestRule = HiltAndroidRule(this)
+    @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
-    @get:Rule(order = 1)
-    val cleanupTestRule = CleanupTestRule()
+    @get:Rule(order = 1) val cleanupTestRule = CleanupTestRule()
 
-    @get:Rule(order = 2)
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     val sliderEdgeMargin = 32f
 
@@ -98,29 +93,43 @@ class ATtsTest {
             .performScrollTo()
             .performClick()
         composeTestRule.waitForIdle()
-        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
+        clickPreference(
+            composeTestRule,
+            composeTestRule.activity,
+            R.string.pref_voice_preview_title,
+        )
         pressBack()
         swipeViewPagerLeft(composeTestRule, 3)
         typeAndSpeakPoem(composeTestRule, "Do I have an accent?")
     }
 
-
     @Test
     fun voicePitchTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
-        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
-        composeTestRule
-            .onNodeWithTag(SETTINGS_VOICE_PITCH_SLIDER_TAG)
-            .performTouchInput {
-                swipeRight(startX = centerX, endX = centerRight.x - sliderEdgeMargin)
-            }
-        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
-        composeTestRule
-            .onNodeWithTag(SETTINGS_VOICE_PITCH_SLIDER_TAG)
-            .performTouchInput {
-                swipeLeft(startX = centerRight.x - sliderEdgeMargin, endX = centerLeft.x + sliderEdgeMargin)
-            }
-        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
+        clickPreference(
+            composeTestRule,
+            composeTestRule.activity,
+            R.string.pref_voice_preview_title,
+        )
+        composeTestRule.onNodeWithTag(SETTINGS_VOICE_PITCH_SLIDER_TAG).performTouchInput {
+            swipeRight(startX = centerX, endX = centerRight.x - sliderEdgeMargin)
+        }
+        clickPreference(
+            composeTestRule,
+            composeTestRule.activity,
+            R.string.pref_voice_preview_title,
+        )
+        composeTestRule.onNodeWithTag(SETTINGS_VOICE_PITCH_SLIDER_TAG).performTouchInput {
+            swipeLeft(
+                startX = centerRight.x - sliderEdgeMargin,
+                endX = centerLeft.x + sliderEdgeMargin,
+            )
+        }
+        clickPreference(
+            composeTestRule,
+            composeTestRule.activity,
+            R.string.pref_voice_preview_title,
+        )
         composeTestRule.waitForIdle()
     }
 
@@ -132,26 +141,28 @@ class ATtsTest {
 
         val defaultSpeechTime = timeTtsPreview(scope)
 
-        composeTestRule
-            .onNodeWithTag(SETTINGS_VOICE_SPEED_SLIDER_TAG)
-            .performTouchInput {
-                swipeRight(startX = centerX, endX = centerRight.x - sliderEdgeMargin)
-            }
+        composeTestRule.onNodeWithTag(SETTINGS_VOICE_SPEED_SLIDER_TAG).performTouchInput {
+            swipeRight(startX = centerX, endX = centerRight.x - sliderEdgeMargin)
+        }
         val fastSpeechTime = timeTtsPreview(scope)
-        assertThat("expected speech time to be faster after scrolling seekbar to the right",
-                fastSpeechTime,
-                lessThan(defaultSpeechTime))
+        assertThat(
+            "expected speech time to be faster after scrolling seekbar to the right",
+            fastSpeechTime,
+            lessThan(defaultSpeechTime),
+        )
 
-
-        composeTestRule
-            .onNodeWithTag(SETTINGS_VOICE_SPEED_SLIDER_TAG)
-            .performTouchInput {
-                swipeLeft(startX = centerRight.x - sliderEdgeMargin, endX = centerLeft.x + sliderEdgeMargin)
-            }
+        composeTestRule.onNodeWithTag(SETTINGS_VOICE_SPEED_SLIDER_TAG).performTouchInput {
+            swipeLeft(
+                startX = centerRight.x - sliderEdgeMargin,
+                endX = centerLeft.x + sliderEdgeMargin,
+            )
+        }
         val slowSpeechTime = timeTtsPreview(scope)
-        assertThat("expected speech time to be slower after scrolling seekbar to the left",
-                slowSpeechTime,
-                greaterThan(defaultSpeechTime))
+        assertThat(
+            "expected speech time to be slower after scrolling seekbar to the left",
+            slowSpeechTime,
+            greaterThan(defaultSpeechTime),
+        )
     }
 
     @Test
@@ -162,15 +173,22 @@ class ATtsTest {
         pressBack()
         clearPoem(composeTestRule)
         val timeWithPause = timePoem("Hello....... Bonjour", scope)
-        assertThat("expected paused poem ($timeWithPause) to be longer than non-paused poem ($timeWithoutPause)",
-                timeWithPause - timeWithoutPause,
-                greaterThan(2000L))
+        assertThat(
+            "expected paused poem ($timeWithPause) to be longer than non-paused poem ($timeWithoutPause)",
+            timeWithPause - timeWithoutPause,
+            greaterThan(2000L),
+        )
     }
 
     private fun getTts(): Tts {
         lateinit var tts: Tts
         getInstrumentation().runOnMainSync {
-            tts = EntryPointAccessors.fromApplication(composeTestRule.activity, NonAndroidEntryPoint::class.java).tts()
+            tts =
+                EntryPointAccessors.fromApplication(
+                        composeTestRule.activity,
+                        NonAndroidEntryPoint::class.java,
+                    )
+                    .tts()
         }
         return tts
     }
@@ -184,7 +202,7 @@ class ATtsTest {
         val tts = getTts()
         val job = scope.launch {
             tts.ttsFlow
-                .filter { it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE  }
+                .filter { it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
                 .timeout(30.seconds)
                 .first()
             timeUtteranceCompleted = System.currentTimeMillis()
@@ -202,16 +220,20 @@ class ATtsTest {
         var timeUtteranceCompleted: Long = 0
         val tts = getTts()
         val job = scope.launch {
-            tts.ttsFlow.filter { it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE  }
+            tts.ttsFlow
+                .filter { it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
                 .timeout(30.seconds)
                 .first()
             timeUtteranceCompleted = System.currentTimeMillis()
         }
-        clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
+        clickPreference(
+            composeTestRule,
+            composeTestRule.activity,
+            R.string.pref_voice_preview_title,
+        )
         composeTestRule.waitForIdle()
         job.cancel()
         val defaultSpeechTime = timeUtteranceCompleted - before
         return defaultSpeechTime
     }
-
 }

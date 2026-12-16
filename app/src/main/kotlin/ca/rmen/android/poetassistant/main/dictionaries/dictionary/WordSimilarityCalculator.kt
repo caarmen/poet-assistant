@@ -22,9 +22,8 @@ package ca.rmen.android.poetassistant.main.dictionaries.dictionary
 import ca.rmen.porterstemmer.PorterStemmer
 
 /**
- * Pure domain service for fuzzy matching.
- * Provides methods for stemming words and calculating similarity scores.
- * This is a pure utility class with no dependencies to mock.
+ * Pure domain service for fuzzy matching. Provides methods for stemming words and calculating
+ * similarity scores. This is a pure utility class with no dependencies to mock.
  */
 class WordSimilarityCalculator {
 
@@ -37,9 +36,8 @@ class WordSimilarityCalculator {
     fun stem(word: String): String = PorterStemmer().stemWord(word)
 
     /**
-     * Calculates a similarity score between two strings.
-     * The score is based on the number of matching characters from the start,
-     * normalized to a value between 0.0 and 1.0.
+     * Calculates a similarity score between two strings. The score is based on the number of
+     * matching characters from the start, normalized to a value between 0.0 and 1.0.
      *
      * @param a The first string.
      * @param b The second string.
@@ -51,13 +49,14 @@ class WordSimilarityCalculator {
     }
 
     /**
-     * Finds the best matching word from a list of candidates for a target word.
-     * Uses similarity scores to determine the best match.
+     * Finds the best matching word from a list of candidates for a target word. Uses similarity
+     * scores to determine the best match.
      *
      * @param target The target word to match against.
      * @param candidates The list of candidate words to search through.
      * @return The best matching word, or null if no candidates are provided.
      */
-    fun findBestMatch(target: String, candidates: List<String>): String? =
-        candidates.maxByOrNull { similarityScore(target, it) }
+    fun findBestMatch(target: String, candidates: List<String>): String? = candidates.maxByOrNull {
+        similarityScore(target, it)
+    }
 }

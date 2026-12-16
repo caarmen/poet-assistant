@@ -39,13 +39,16 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
-import ca.rmen.android.poetassistant.main.favorites.FavoritesScreenViewModel
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
+import ca.rmen.android.poetassistant.main.favorites.FavoritesScreenViewModel
 import kotlinx.coroutines.launch
 
-const val CONFIRM_DELETE_DIALOG_CONFIRM_BUTTON_TAG = "FavoritesScreen_ConfirmDeleteDialog_ConfirmButton"
-const val CONFIRM_DELETE_DIALOG_CANCEL_BUTTON_TAG = "FavoritesScreen_ConfirmDeleteDialog_CancelButton"
+const val CONFIRM_DELETE_DIALOG_CONFIRM_BUTTON_TAG =
+    "FavoritesScreen_ConfirmDeleteDialog_ConfirmButton"
+const val CONFIRM_DELETE_DIALOG_CANCEL_BUTTON_TAG =
+    "FavoritesScreen_ConfirmDeleteDialog_CancelButton"
+
 @Composable
 fun FavoritesScreen(
     viewModel: FavoritesScreenViewModel = hiltViewModel(),
@@ -70,7 +73,7 @@ fun FavoritesScreen(
     val openConfirmDeleteDialog = remember { mutableStateOf(false) }
     LaunchedEffect(shareState) {
         shareState?.let {
-            shareUseCase( it, context)
+            shareUseCase(it, context)
             viewModel.onShareSent()
         }
     }
@@ -89,7 +92,6 @@ fun FavoritesScreen(
         }
     }
 
-
     FavoritesScreenContent(
         favorites = favorites,
         layout = layout,
@@ -98,7 +100,8 @@ fun FavoritesScreen(
         onCopy = { word ->
             coroutineScope.launch {
                 clipboard.setClipEntry(
-                    ClipEntry(ClipData.newPlainText(word, word)))
+                    ClipEntry(ClipData.newPlainText(word, word)),
+                )
                 viewModel.onCopiedText()
             }
         },
@@ -109,7 +112,7 @@ fun FavoritesScreen(
         onExternalAppSelected = { word, menuItem ->
             openExternalAppUseCase(word, menuItem, context)
         },
-        modifier = modifier
+        modifier = modifier,
     )
 
     if (openConfirmDeleteDialog.value) {
@@ -118,23 +121,29 @@ fun FavoritesScreen(
                 Text(stringResource(R.string.action_clear_favorites))
             },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.onDeleteAll()
-                    openConfirmDeleteDialog.value = false
-                }, modifier=Modifier.testTag(CONFIRM_DELETE_DIALOG_CONFIRM_BUTTON_TAG)) {
+                TextButton(
+                    onClick = {
+                        viewModel.onDeleteAll()
+                        openConfirmDeleteDialog.value = false
+                    },
+                    modifier = Modifier.testTag(CONFIRM_DELETE_DIALOG_CONFIRM_BUTTON_TAG),
+                ) {
                     Text(stringResource(R.string.action_clear))
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
-                    openConfirmDeleteDialog.value = false
-                }, modifier=Modifier.testTag(CONFIRM_DELETE_DIALOG_CANCEL_BUTTON_TAG)) {
+                TextButton(
+                    onClick = {
+                        openConfirmDeleteDialog.value = false
+                    },
+                    modifier = Modifier.testTag(CONFIRM_DELETE_DIALOG_CANCEL_BUTTON_TAG),
+                ) {
                     Text(stringResource(R.string.action_cancel))
                 }
             },
             onDismissRequest = {
                 openConfirmDeleteDialog.value = false
-            }
+            },
         )
     }
 }

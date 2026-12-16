@@ -45,8 +45,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.R
@@ -63,18 +63,16 @@ const val SETTINGS_SYSTEM_TTS_SETTINGS_ROW_TAG = "PREF_SYSTEM_TTS_SETTINGS"
 const val SETTINGS_VOICE_SELECTION_LIST_TAG = "PREF_VOICE_SELECTION_LIST"
 
 /**
- * The voice section: voice picker, speed and pitch sliders, preview
- * toggle, and the system TTS settings row.
+ * The voice section: voice picker, speed and pitch sliders, preview toggle, and the system TTS
+ * settings row.
  *
  * - The picker row is hidden when fewer than 2 voices are available.
- * - The sliders hold their value locally and commit through the
- *   repository setter only when the drag finishes: no write on every
- *   drag tick.
- * - The preview row toggles: stop-then-speak is handled by the
- *   ViewModel from the derived isSpeaking flag.
- * - The system TTS settings row is shown only when a system activity
- *   resolves the intent; the tap calls back to the host, which stores
- *   the restart-on-resume flag and launches the intent.
+ * - The sliders hold their value locally and commit through the repository setter only when the
+ *   drag finishes: no write on every drag tick.
+ * - The preview row toggles: stop-then-speak is handled by the ViewModel from the derived
+ *   isSpeaking flag.
+ * - The system TTS settings row is shown only when a system activity resolves the intent; the tap
+ *   calls back to the host, which stores the restart-on-resume flag and launches the intent.
  */
 @Composable
 fun SettingsVoiceSection(
@@ -119,23 +117,25 @@ fun SettingsVoiceSection(
                     contentDescription = null,
                 )
             },
-            modifier = Modifier
-                .testTag(SETTINGS_VOICE_PREVIEW_ROW_TAG)
-                .clickable { onPreviewClicked() },
+            modifier =
+                Modifier.testTag(SETTINGS_VOICE_PREVIEW_ROW_TAG).clickable { onPreviewClicked() },
         )
         if (showSystemTtsSettingsRow) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.pref_system_tts_settings_title)) },
-                supportingContent = { Text(stringResource(R.string.pref_system_tts_settings_description)) },
+                supportingContent = {
+                    Text(stringResource(R.string.pref_system_tts_settings_description))
+                },
                 leadingContent = {
                     Icon(
                         painter = painterResource(R.drawable.ic_settings_system_settings),
                         contentDescription = null,
                     )
                 },
-                modifier = Modifier
-                    .testTag(SETTINGS_SYSTEM_TTS_SETTINGS_ROW_TAG)
-                    .clickable { onOpenSystemTtsSettings() },
+                modifier =
+                    Modifier.testTag(SETTINGS_SYSTEM_TTS_SETTINGS_ROW_TAG).clickable {
+                        onOpenSystemTtsSettings()
+                    },
             )
         }
     }
@@ -159,9 +159,7 @@ private fun VoicePickerRow(
                 contentDescription = null,
             )
         },
-        modifier = Modifier
-            .testTag(SETTINGS_VOICE_ROW_TAG)
-            .clickable { openDialog = true },
+        modifier = Modifier.testTag(SETTINGS_VOICE_ROW_TAG).clickable { openDialog = true },
     )
     if (openDialog) {
         AlertDialog(
@@ -169,21 +167,23 @@ private fun VoicePickerRow(
             title = { Text(stringResource(R.string.pref_voice_title)) },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()).testTag(SETTINGS_VOICE_SELECTION_LIST_TAG)
+                    modifier =
+                        Modifier.verticalScroll(rememberScrollState())
+                            .testTag(SETTINGS_VOICE_SELECTION_LIST_TAG),
                 ) {
                     voices.forEach { voice ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .selectable(
-                                    selected = voice.id == selectedVoiceId,
-                                    role = Role.RadioButton,
-                                    onClick = {
-                                        onVoiceSelected(voice.id)
-                                        openDialog = false
-                                    },
-                                ),
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .selectable(
+                                        selected = voice.id == selectedVoiceId,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            onVoiceSelected(voice.id)
+                                            openDialog = false
+                                        },
+                                    ),
                         ) {
                             RadioButton(
                                 selected = voice.id == selectedVoiceId,
@@ -202,10 +202,7 @@ private fun VoicePickerRow(
     }
 }
 
-/**
- * Renders the voice label: the formatted name carries a main line and
- * a small secondary line.
- */
+/** Renders the voice label: the formatted name carries a main line and a small secondary line. */
 @Composable
 private fun VoiceLabel(voice: TtsVoice, modifier: Modifier = Modifier) {
     val nameLines = voice.name.toString().split('\n')
@@ -235,9 +232,7 @@ private fun VoiceSliderRow(
     // The title on top, the slider full-width below - not in the
     // ListItem trailing slot, which squeezes the title.
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
             text = title,
@@ -256,10 +251,8 @@ private fun VoiceSliderRow(
                 onValueChanged(roundedValue)
             },
             valueRange = 0f..200f,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = title }
-                .testTag(testTag),
+            modifier =
+                Modifier.fillMaxWidth().semantics { contentDescription = title }.testTag(testTag),
         )
     }
 }

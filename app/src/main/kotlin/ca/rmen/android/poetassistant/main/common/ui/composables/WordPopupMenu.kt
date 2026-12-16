@@ -56,7 +56,7 @@ fun WordPopupMenu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
-        modifier = modifier.width(200.dp)
+        modifier = modifier.width(200.dp),
     ) {
         // For CLEAN layout, show R/T/D in popup before Copy
         if (layout == Layout.CLEAN) {
@@ -66,62 +66,62 @@ fun WordPopupMenu(
                         painter = painterResource(R.drawable.ic_rhymer),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(24.dp),
                     )
                 },
                 text = { Text(stringResource(R.string.tab_rhymer)) },
                 onClick = {
                     onSearchInTab(Tab.RHYMER)
                     onDismiss()
-                }
+                },
             )
-            
+
             DropdownMenuItem(
                 leadingIcon = {
                     Image(
                         painter = painterResource(R.drawable.ic_thesaurus),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(24.dp),
                     )
                 },
                 text = { Text(stringResource(R.string.tab_thesaurus)) },
                 onClick = {
                     onSearchInTab(Tab.THESAURUS)
                     onDismiss()
-                }
+                },
             )
-            
+
             DropdownMenuItem(
                 leadingIcon = {
                     Image(
                         painter = painterResource(R.drawable.ic_dictionary),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(24.dp),
                     )
                 },
                 text = { Text(stringResource(R.string.tab_dictionary)) },
                 onClick = {
                     onSearchInTab(Tab.DICTIONARY)
                     onDismiss()
-                }
+                },
             )
         }
-        
+
         DropdownMenuItem(
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Filled.ContentCopy,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             },
             text = { Text(stringResource(R.string.menu_copy)) },
             onClick = {
                 onCopy()
                 onDismiss()
-            }
+            },
         )
         if (externalAppMenuItems.isNotEmpty()) {
             HorizontalDivider()
@@ -132,17 +132,15 @@ fun WordPopupMenu(
                     Image(
                         painter = DrawablePainter(it.icon),
                         contentDescription = null,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(24.dp),
                     )
                 },
                 text = { Text(it.label) },
                 onClick = {
                     onExternalAppSelected(it)
                     onDismiss()
-                }
+                },
             )
         }
     }
 }
-
-

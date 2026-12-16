@@ -14,17 +14,17 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
 import ca.rmen.android.poetassistant.Constants
-import ca.rmen.android.poetassistant.theme.AppTheme
 import ca.rmen.android.poetassistant.navigation.AppNavHost
 import ca.rmen.android.poetassistant.navigation.AppNavKey
 import ca.rmen.android.poetassistant.navigation.Main
 import ca.rmen.android.poetassistant.settings.Theme
+import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
 
-@AndroidEntryPoint
-class MainActivity : MainActivityImpl()
+@AndroidEntryPoint class MainActivity : MainActivityImpl()
+
 open class MainActivityImpl : ComponentActivity() {
 
     private val mainScreenViewModel: MainScreenViewModel by viewModels()
@@ -37,10 +37,11 @@ open class MainActivityImpl : ComponentActivity() {
 
     fun processIntent(intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_VIEW -> intent.data?.let { uri ->
-                backStackFlow.value = NavBackStack(Main)
-                mainScreenViewModel.onDeepLinkReceived(uri)
-            }
+            Intent.ACTION_VIEW ->
+                intent.data?.let { uri ->
+                    backStackFlow.value = NavBackStack(Main)
+                    mainScreenViewModel.onDeepLinkReceived(uri)
+                }
 
             Intent.ACTION_PROCESS_TEXT -> {
                 val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
@@ -50,7 +51,7 @@ open class MainActivityImpl : ComponentActivity() {
                         backStackFlow.value = NavBackStack(Main)
                         mainScreenViewModel.onProcessText(
                             tab,
-                            text.toString().trim().lowercase(Locale.US)
+                            text.toString().trim().lowercase(Locale.US),
                         )
                     }
                 }
@@ -58,12 +59,13 @@ open class MainActivityImpl : ComponentActivity() {
         }
     }
 
-    private fun tabForAlias(className: String?): Tab? = when (className) {
-        Constants.PROCESS_TEXT_ALIAS_RHYMER -> Tab.RHYMER
-        Constants.PROCESS_TEXT_ALIAS_THESAURUS -> Tab.THESAURUS
-        Constants.PROCESS_TEXT_ALIAS_DICTIONARY -> Tab.DICTIONARY
-        else -> null
-    }
+    private fun tabForAlias(className: String?): Tab? =
+        when (className) {
+            Constants.PROCESS_TEXT_ALIAS_RHYMER -> Tab.RHYMER
+            Constants.PROCESS_TEXT_ALIAS_THESAURUS -> Tab.THESAURUS
+            Constants.PROCESS_TEXT_ALIAS_DICTIONARY -> Tab.DICTIONARY
+            else -> null
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,23 +76,30 @@ open class MainActivityImpl : ComponentActivity() {
         setContent {
             val backStack = backStackFlow.collectAsStateWithLifecycle()
             val theme by mainScreenViewModel.theme.collectAsStateWithLifecycle()
-            val darkTheme = when (theme) {
-                Theme.DARK -> true
-                Theme.LIGHT -> false
-                Theme.AUTO -> isSystemInDarkTheme()
-            }
+            val darkTheme =
+                when (theme) {
+                    Theme.DARK -> true
+                    Theme.LIGHT -> false
+                    Theme.AUTO -> isSystemInDarkTheme()
+                }
             DisposableEffect(darkTheme) {
                 enableEdgeToEdge(
-                    statusBarStyle = if (darkTheme) SystemBarStyle.light(
-                        android.graphics.Color.TRANSPARENT,
-                        android.graphics.Color.TRANSPARENT,
-                    ) else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-                    navigationBarStyle = SystemBarStyle.auto(
-                        android.graphics.Color.argb(0xe6, 0xff, 0xff, 0xff),
-                        android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
-                    ) { darkTheme }
+                    statusBarStyle =
+                        if (darkTheme)
+                            SystemBarStyle.light(
+                                android.graphics.Color.TRANSPARENT,
+                                android.graphics.Color.TRANSPARENT,
+                            )
+                        else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+                    navigationBarStyle =
+                        SystemBarStyle.auto(
+                            android.graphics.Color.argb(0xe6, 0xff, 0xff, 0xff),
+                            android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b),
+                        ) {
+                            darkTheme
+                        },
                 )
-                onDispose{}
+                onDispose {}
             }
             AppTheme(darkTheme = darkTheme) {
                 AppNavHost(
@@ -101,4 +110,3 @@ open class MainActivityImpl : ComponentActivity() {
         }
     }
 }
-

@@ -29,18 +29,17 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
 
 /**
- * Use case for printing the poem via the system print framework.
- * Wraps the offscreen-WebView render (platform capability, like
- * SpeakTextUseCase wraps Tts).
+ * Use case for printing the poem via the system print framework. Wraps the offscreen-WebView render
+ * (platform capability, like SpeakTextUseCase wraps Tts).
  *
- * The print name: the file-backed poem's file name when one exists,
- * else the generated save-as name. A file-backed poem without a file
- * name prints under the default print title — no generated fallback.
+ * The print name: the file-backed poem's file name when one exists, else the generated save-as
+ * name. A file-backed poem without a file name prints under the default print title — no generated
+ * fallback.
  */
 class PrintPoemUseCase {
 
@@ -51,23 +50,19 @@ class PrintPoemUseCase {
     /**
      * Prints the poem.
      *
-     * The poem renders inside an offscreen WebView with the
-     * print_preview_html template. The print dialog title: the print
-     * name with a .txt suffix replaced by .pdf, or the default print
-     * title when the name is null or empty.
+     * The poem renders inside an offscreen WebView with the print_preview_html template. The print
+     * dialog title: the print name with a .txt suffix replaced by .pdf, or the default print title
+     * when the name is null or empty.
      *
-     * The WebView stays alive after printing starts: the print
-     * document adapter renders from its content while the system
-     * print UI is up.
+     * The WebView stays alive after printing starts: the print document adapter renders from its
+     * content while the system print UI is up.
      *
-     * @param activity The activity to print from: PrintManager accepts
-     * only an activity context. Used for the print call only, never
-     * stored.
+     * @param activity The activity to print from: PrintManager accepts only an activity context.
+     *   Used for the print call only, never stored.
      * @param poemName The title of the poem
      * @param poemText The poem text.
-     * @return the created print job, or null when no print service is
-     * available. A cancelled call throws CancellationException — the
-     * WebView is destroyed in that case.
+     * @return the created print job, or null when no print service is available. A cancelled call
+     *   throws CancellationException — the WebView is destroyed in that case.
      */
     suspend operator fun invoke(
         activity: Activity,
@@ -78,31 +73,37 @@ class PrintPoemUseCase {
         val webView = WebView(applicationContext)
         return try {
             suspendCancellableCoroutine { continuation ->
-                webView.webViewClient = object : WebViewClient() {
-                    override fun onPageFinished(view: WebView?, url: String?) {
-                        super.onPageFinished(view, url)
-                        // Some WebView builds report a finished page more
-                        // than once; the coroutine is resumed (or
-                        // cancelled) only by the first report.
-                        if (!continuation.isActive) return
-                        val title = when {
-                            poemName.isNullOrEmpty() -> applicationContext.getString(R.string.print_default_title)
-                            else -> poemName.replace(Regex(".txt$"), ".pdf")
-                        }
-                        val printDocumentAdapter = webView.createPrintDocumentAdapter(title)
-                        val printAttributes = PrintAttributes.Builder().build()
-                        val printManager = activity.getSystemService(Context.PRINT_SERVICE) as PrintManager?
-                        if (printManager != null) {
-                            val printJob = printManager.print(title, printDocumentAdapter, printAttributes)
-                            Log.d(TAG, "Print job id = ${printJob.id}, info = ${printJob.info}")
-                            continuation.resume(printJob)
-                        } else {
-                            Log.d(TAG, "No print service available")
-                            continuation.resume(null)
+                webView.webViewClient =
+                    object : WebViewClient() {
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            super.onPageFinished(view, url)
+                            // Some WebView builds report a finished page more
+                            // than once; the coroutine is resumed (or
+                            // cancelled) only by the first report.
+                            if (!continuation.isActive) return
+                            val title =
+                                when {
+                                    poemName.isNullOrEmpty() ->
+                                        applicationContext.getString(R.string.print_default_title)
+                                    else -> poemName.replace(Regex(".txt$"), ".pdf")
+                                }
+                            val printDocumentAdapter = webView.createPrintDocumentAdapter(title)
+                            val printAttributes = PrintAttributes.Builder().build()
+                            val printManager =
+                                activity.getSystemService(Context.PRINT_SERVICE) as PrintManager?
+                            if (printManager != null) {
+                                val printJob =
+                                    printManager.print(title, printDocumentAdapter, printAttributes)
+                                Log.d(TAG, "Print job id = ${printJob.id}, info = ${printJob.info}")
+                                continuation.resume(printJob)
+                            } else {
+                                Log.d(TAG, "No print service available")
+                                continuation.resume(null)
+                            }
                         }
                     }
-                }
-                val formattedText = applicationContext.getString(R.string.print_preview_html, poemText)
+                val formattedText =
+                    applicationContext.getString(R.string.print_preview_html, poemText)
                 webView.loadDataWithBaseURL(null, formattedText, "text/html", "UTF-8", null)
             }
         } catch (e: CancellationException) {

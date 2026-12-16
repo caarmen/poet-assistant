@@ -32,16 +32,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternScreenViewModel
-import ca.rmen.android.poetassistant.main.Tab
 import kotlinx.coroutines.launch
 
 /**
- * Top-level composable for the Pattern screen.
- * Observes the ViewModel state and displays the appropriate UI.
- * Collects share flow and triggers share actions.
+ * Top-level composable for the Pattern screen. Observes the ViewModel state and displays the
+ * appropriate UI. Collects share flow and triggers share actions.
  *
  * @param viewModel The PatternScreenViewModel.
  * @param query The pattern to search, or null if no search was requested.
@@ -110,14 +109,15 @@ fun PatternScreen(
         onCopy = { word ->
             coroutineScope.launch {
                 clipboard.setClipEntry(
-                    ClipEntry(ClipData.newPlainText(word, word)))
+                    ClipEntry(ClipData.newPlainText(word, word)),
+                )
                 viewModel.onCopiedText()
             }
-         },
+        },
         onSearchInTab = onSearchInTab,
         onExternalAppSelected = { word, menuItem ->
             openExternalAppUseCase(word, menuItem, context)
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }

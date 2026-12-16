@@ -28,8 +28,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Hilt module for settings screen bindings.
- * Binds the VoiceRepository interface to its implementation.
+ * Hilt module for settings screen bindings. Binds the VoiceRepository interface to its
+ * implementation.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -38,6 +38,6 @@ abstract class SettingsModule {
     @Binds
     @Singleton
     abstract fun bindVoiceRepository(
-        impl: TtsVoiceRepository
+        impl: TtsVoiceRepository,
     ): VoiceRepository
 }

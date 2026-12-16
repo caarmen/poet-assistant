@@ -30,9 +30,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Hilt module for reader bindings.
- * Binds the PoemRepository and PoemFileRepository interfaces to their
- * implementations.
+ * Hilt module for reader bindings. Binds the PoemRepository and PoemFileRepository interfaces to
+ * their implementations.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -41,12 +40,12 @@ abstract class ReaderModule {
     @Binds
     @Singleton
     abstract fun bindPoemRepository(
-        impl: DataStorePoemRepository
+        impl: DataStorePoemRepository,
     ): PoemRepository
 
     @Binds
     @Singleton
     abstract fun bindPoemFileRepository(
-        impl: ContentResolverPoemFileRepository
+        impl: ContentResolverPoemFileRepository,
     ): PoemFileRepository
 }

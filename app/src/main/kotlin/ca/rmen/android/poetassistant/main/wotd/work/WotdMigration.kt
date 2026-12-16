@@ -29,50 +29,45 @@ import ca.rmen.android.poetassistant.settings.SettingsRepository
 import javax.inject.Inject
 
 /**
- * Moves the WOTD notification pipeline forward for devices which upgrade
- * from a previous app version, or which restore their data on a new
- * device.
+ * Moves the WOTD notification pipeline forward for devices which upgrade from a previous app
+ * version, or which restore their data on a new device.
  *
- * Previous app versions scheduled the notification with a persisted
- * JobScheduler job. This migration:
+ * Previous app versions scheduled the notification with a persisted JobScheduler job. This
+ * migration:
  *
  * - Cancels the old JobScheduler job, in every case.
- * - If the WOTD setting is enabled, enqueues the periodic work with KEEP:
- *   KEEP leaves the schedule untouched for devices already on the new
- *   pipeline, and enqueues it for devices arriving from a previous
- *   version. Without this step, an upgraded device with the setting
- *   enabled would get no notifications.
+ * - If the WOTD setting is enabled, enqueues the periodic work with KEEP: KEEP leaves the schedule
+ *   untouched for devices already on the new pipeline, and enqueues it for devices arriving from a
+ *   previous version. Without this step, an upgraded device with the setting enabled would get no
+ *   notifications.
  *
- * The migration runs at app start, once per app update: it compares the
- * app's last update time with the value it last migrated for, and skips
- * when they are equal. The update time is the gate, not the version code:
- * the stored gate is itself backed up and restored (see backup_scheme.xml),
- * and an update time differs between devices, so a restore on a new
- * device always triggers the migration. A restored device needs it: the
- * WOTD pref is backed up but the WorkManager database is not, so the
- * setting can say enabled while no work is scheduled.
+ * The migration runs at app start, once per app update: it compares the app's last update time with
+ * the value it last migrated for, and skips when they are equal. The update time is the gate, not
+ * the version code: the stored gate is itself backed up and restored (see backup_scheme.xml), and
+ * an update time differs between devices, so a restore on a new device always triggers the
+ * migration. A restored device needs it: the WOTD pref is backed up but the WorkManager database is
+ * not, so the setting can say enabled while no work is scheduled.
  *
  * @param application The application context.
- * @param settingsRepository The settings repository, for reading the
- * enable state.
+ * @param settingsRepository The settings repository, for reading the enable state.
  */
-class WotdMigration @Inject constructor(
+class WotdMigration
+@Inject
+constructor(
     private val application: Application,
     private val settingsRepository: SettingsRepository,
 ) {
     companion object {
-        /**
-         * Job id used by the previous pipeline
-         * ("PoetAssistant/" + "WotdJob").
-         */
+        /** Job id used by the previous pipeline ("PoetAssistant/" + "WotdJob"). */
         private val OLD_JOB_SCHEDULER_JOB_ID = "PoetAssistant/WotdJob".hashCode()
     }
 
     suspend fun migrate() {
         val lastUpdateTime = getLastUpdateTime()
         if (settingsRepository.getWotdMigrationLastUpdateTime() == lastUpdateTime) return
-        (application.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler?)
-            ?.cancel(OLD_JOB_SCHEDULER_JOB_ID)
+        (application.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler?)?.cancel(
+            OLD_JOB_SCHEDULER_JOB_ID,
+        )
         if (settingsRepository.settingsFlow.value.isWotdEnabled) {
             WotdPeriodicWork.enqueue(application, ExistingPeriodicWorkPolicy.KEEP)
         }

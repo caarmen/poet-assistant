@@ -33,6 +33,7 @@ import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,13 +44,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 internal const val ARG_INITIAL_QUERY = "initialQuery"
 
 /**
- * ViewModel for the Pattern screen.
- * Manages UI state and handles actions for pattern search.
+ * ViewModel for the Pattern screen. Manages UI state and handles actions for pattern search.
  *
  * @param settingsRepository Repository for accessing settings.
  * @param lookupPatternUseCase Use case for looking up pattern matches.
@@ -58,7 +57,9 @@ internal const val ARG_INITIAL_QUERY = "initialQuery"
  * @param getProcessTextMenuItemsUseCase Use case for getting external app menu items.
  */
 @HiltViewModel
-class PatternScreenViewModel @Inject constructor(
+class PatternScreenViewModel
+@Inject
+constructor(
     savedStateHandle: SavedStateHandle,
     settingsRepository: SettingsRepository,
     private val lookupPatternUseCase: LookupPatternUseCase,
@@ -69,34 +70,33 @@ class PatternScreenViewModel @Inject constructor(
 
     private val query = MutableStateFlow(savedStateHandle.get<String>(ARG_INITIAL_QUERY).orEmpty())
 
+    /** Share data to be shared. Null means no share action is pending. */
+    val share: StateFlow<Share?>
+        field = MutableStateFlow(null)
 
     /**
-     * Share data to be shared. Null means no share action is pending.
+     * Current layout setting from DataStore, observed dynamically. Used for UI display only
+     * (efficient vs clean mode), not for sorting.
      */
-    val share: StateFlow<Share?> field = MutableStateFlow(null)
+    val layout: StateFlow<Layout> =
+        settingsRepository.settingsFlow
+            .map {
+                it.layout
+            }
+            .distinctUntilChanged()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = settingsRepository.settingsFlow.value.layout,
+            )
 
-    /**
-     * Current layout setting from DataStore, observed dynamically.
-     * Used for UI display only (efficient vs clean mode), not for sorting.
-     */
-    val layout: StateFlow<Layout> = settingsRepository.settingsFlow.map {
-        it.layout
-    }.distinctUntilChanged()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = settingsRepository.settingsFlow.value.layout
-        )
-
-    /**
-     * Snackbar message resource ID to display. Null means no snackbar should be shown.
-     */
+    /** Snackbar message resource ID to display. Null means no snackbar should be shown. */
     @StringRes
-    val snackbarTextResId: StateFlow<Int?> field = MutableStateFlow(null)
+    val snackbarTextResId: StateFlow<Int?>
+        field = MutableStateFlow(null)
 
     /**
-     * Performs a pattern search.
-     * Sets the query and triggers lookup via LookupPatternUseCase.
+     * Performs a pattern search. Sets the query and triggers lookup via LookupPatternUseCase.
      *
      * @param pattern The pattern to search for.
      */
@@ -104,32 +104,33 @@ class PatternScreenViewModel @Inject constructor(
         query.value = pattern
     }
 
-    /**
-     * Current UI state for the pattern screen.
-     */
+    /** Current UI state for the pattern screen. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<PatternScreenState> = query.flatMapLatest { pattern ->
-        if (pattern.isBlank()) {
-            flowOf(PatternScreenState.Idle)
-        } else {
-            val result = lookupPatternUseCase(pattern)
-            result.entries.map { entries ->
-                if (entries.isEmpty()) {
-                    PatternScreenState.NotFound(pattern)
+    val state: StateFlow<PatternScreenState> =
+        query
+            .flatMapLatest { pattern ->
+                if (pattern.isBlank()) {
+                    flowOf(PatternScreenState.Idle)
                 } else {
-                    PatternScreenState.Success(
-                        query = pattern,
-                        entries = entries,
-                        isCapped = result.isCapped
-                    )
+                    val result = lookupPatternUseCase(pattern)
+                    result.entries.map { entries ->
+                        if (entries.isEmpty()) {
+                            PatternScreenState.NotFound(pattern)
+                        } else {
+                            PatternScreenState.Success(
+                                query = pattern,
+                                entries = entries,
+                                isCapped = result.isCapped,
+                            )
+                        }
+                    }
                 }
             }
-        }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = PatternScreenState.Idle
-    )
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = PatternScreenState.Idle,
+            )
 
     /**
      * Sets the favorite status for a word.
@@ -149,8 +150,8 @@ class PatternScreenViewModel @Inject constructor(
     }
 
     /**
-     * Initiates sharing of the pattern search results.
-     * Creates share content and exposes it through the share StateFlow.
+     * Initiates sharing of the pattern search results. Creates share content and exposes it through
+     * the share StateFlow.
      */
     fun onShare() {
         viewModelScope.launch {
@@ -161,26 +162,17 @@ class PatternScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * The share content was shared.
-     * Reset the share to null.
-     */
+    /** The share content was shared. Reset the share to null. */
     fun onShareSent() {
         share.value = null
     }
 
-    /**
-     * Called when text is copied to clipboard.
-     * Sets snackbar message for copy confirmation.
-     */
+    /** Called when text is copied to clipboard. Sets snackbar message for copy confirmation. */
     fun onCopiedText() {
         snackbarTextResId.value = R.string.snackbar_copied_text
     }
 
-    /**
-     * Called when snackbar has been shown.
-     * Resets the snackbar message.
-     */
+    /** Called when snackbar has been shown. Resets the snackbar message. */
     fun onSnackbarShown() {
         snackbarTextResId.value = null
     }
@@ -191,6 +183,6 @@ class PatternScreenViewModel @Inject constructor(
      * @param word The word to process with external apps.
      * @return List of external app menu items that can process the text.
      */
-    suspend fun getExternalAppMenuItems(word: String): List<ExternalAppMenuItem> = 
+    suspend fun getExternalAppMenuItems(word: String): List<ExternalAppMenuItem> =
         getProcessTextMenuItemsUseCase(word)
 }

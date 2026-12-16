@@ -33,8 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
 /**
- * The overflow menu content. A submenu replaces the current menu content
- * in place, with a back header to return to the parent level.
+ * The overflow menu content. A submenu replaces the current menu content in place, with a back
+ * header to return to the parent level.
  */
 @Composable
 fun MenuContent(
@@ -63,22 +63,28 @@ fun MenuContent(
                 },
             )
         }
-    } ?: run {
-        items.forEach { item ->
-            DropdownMenuItem(
-                text = { Text(item.title) },
-                enabled = item.enabled,
-                trailingIcon = if (item.children.isNotEmpty()) {
-                    { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null) }
-                } else null,
-                onClick = {
-                    if (item.children.isEmpty()) {
-                        onItemSelected()
-                        item.onSelected()
-                    }
-                    else parent = item
-                },
-            )
-        }
     }
+        ?: run {
+            items.forEach { item ->
+                DropdownMenuItem(
+                    text = { Text(item.title) },
+                    enabled = item.enabled,
+                    trailingIcon =
+                        if (item.children.isNotEmpty()) {
+                            {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                )
+                            }
+                        } else null,
+                    onClick = {
+                        if (item.children.isEmpty()) {
+                            onItemSelected()
+                            item.onSelected()
+                        } else parent = item
+                    },
+                )
+            }
+        }
 }

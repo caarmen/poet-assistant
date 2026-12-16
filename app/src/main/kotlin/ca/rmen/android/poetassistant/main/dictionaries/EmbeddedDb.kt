@@ -44,11 +44,13 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         private const val DB_NAME = "poet_assistant"
         private const val DB_VERSION = 1
         private const val MAX_DB_RESTORE_ATTEMPTS = 3
+
         /**
-         * SQLite doesn't support unlimited number of query arguments.  If we have to do a mega huge
-         * query, for example with a clause like `WHERE word in (?, ?, ?, ?, ?, ... ?)', with thousands
-         * of `?' args, we will need to perform multiple queries each with a clause of a subset of the args,
-         * and aggregate the results.
+         * SQLite doesn't support unlimited number of query arguments. If we have to do a mega huge
+         * query, for example with a clause like `WHERE word in (?, ?, ?, ?, ?, ... ?)', with
+         * thousands of `?' args, we will need to perform multiple queries each with a clause of a
+         * subset of the args, and aggregate the results.
+         *
          * @param totalArgCount the total number of arguments we have in our mega query.
          * @return the number of smaller queries which must be done.
          */
@@ -66,10 +68,11 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         }
 
         /**
-         * SQLite doesn't support unlimited number of query arguments.  If we have to do a mega huge
-         * query, for example with a clause like `WHERE word in (?, ?, ?, ?, ?, ... ?)', with thousands
-         * of `?' args, we will need to perform multiple queries each with a clause of a subset of the args,
-         * and aggregate the results.
+         * SQLite doesn't support unlimited number of query arguments. If we have to do a mega huge
+         * query, for example with a clause like `WHERE word in (?, ?, ?, ?, ?, ... ?)', with
+         * thousands of `?' args, we will need to perform multiple queries each with a clause of a
+         * subset of the args, and aggregate the results.
+         *
          * @param totalArgCount the total number of arguments we have in our mega query.
          * @param maxArgCountPerQuery the total number of arguments a single query can allow.
          * @return the number of smaller queries which must be done.
@@ -84,10 +87,15 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
          * @see #getQueryCount(int, int)
          */
         @VisibleForTesting
-        fun getArgCountInQuery(totalArgCount: Int, maxArgCountPerQuery: Int, queryNumber: Int): Int {
+        fun getArgCountInQuery(
+            totalArgCount: Int,
+            maxArgCountPerQuery: Int,
+            queryNumber: Int,
+        ): Int {
             var argCountThisQuery = maxArgCountPerQuery
             val queryCount = getQueryCount(totalArgCount, maxArgCountPerQuery)
-            if (queryNumber == queryCount - 1) argCountThisQuery = totalArgCount % maxArgCountPerQuery
+            if (queryNumber == queryCount - 1)
+                argCountThisQuery = totalArgCount % maxArgCountPerQuery
             return argCountThisQuery
         }
 
@@ -97,7 +105,11 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
          * @see #getQueryCount(int, int)
          */
         @VisibleForTesting
-        fun getArgsInQuery(allArgs: Array<String>, queryNumber: Int, maxArgCount: Int): Array<String> {
+        fun getArgsInQuery(
+            allArgs: Array<String>,
+            queryNumber: Int,
+            maxArgCount: Int,
+        ): Array<String> {
             val argCountThisQuery = getArgCountInQuery(allArgs.size, maxArgCount, queryNumber)
             return Array(argCountThisQuery) { i ->
                 allArgs[queryNumber * maxArgCount + i]
@@ -128,11 +140,23 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     @SuppressLint("Recycle") // The caller must close the Cursor
-    fun query(table: String, projection: Array<String>, selection: String, selectionArgs: Array<String>): Cursor? {
+    fun query(
+        table: String,
+        projection: Array<String>,
+        selection: String,
+        selectionArgs: Array<String>,
+    ): Cursor? {
         val db = getDb() ?: return null
         return try {
-            db.query(table, projection, selection, selectionArgs,
-                    null, null, null)
+            db.query(
+                table,
+                projection,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                null,
+            )
         } catch (e: SQLiteDatabaseCorruptException) {
             handleDbCorruptException(e)
             null
@@ -140,14 +164,28 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     @SuppressLint("Recycle") // The caller must close the Cursor
-    fun query(distinct: Boolean, table: String, projection: Array<String>, selection: String, selectionArgs: Array<String>,
-              orderBy: String?,
-              limit: String?): Cursor? {
+    fun query(
+        distinct: Boolean,
+        table: String,
+        projection: Array<String>,
+        selection: String,
+        selectionArgs: Array<String>,
+        orderBy: String?,
+        limit: String?,
+    ): Cursor? {
         val db = getDb() ?: return null
         return try {
-            db.query(distinct, table, projection, selection, selectionArgs,
-                    null, null,
-                    orderBy, limit)
+            db.query(
+                distinct,
+                table,
+                projection,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                orderBy,
+                limit,
+            )
         } catch (e: SQLiteDatabaseCorruptException) {
             handleDbCorruptException(e)
             null
@@ -162,15 +200,19 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     /**
-     * Issue #44 (https://github.com/caarmen/poet-assistant/issues/44):
-     * Some users reported an {@link SQLiteDatabaseCorruptException}.  If this happens, we try to
-     * recopy the db, up to a limited number of times, before giving up.
+     * Issue #44 (https://github.com/caarmen/poet-assistant/issues/44): Some users reported an
+     * {@link SQLiteDatabaseCorruptException}. If this happens, we try to recopy the db, up to a
+     * limited number of times, before giving up.
      */
     private fun handleDbCorruptException(e: SQLiteDatabaseCorruptException) {
         Log.v(TAG, "Error querying db ${e.message}", e)
         if (mDbRestoreAttemptCount >= MAX_DB_RESTORE_ATTEMPTS) {
-            // Make the app crash.  We'll hopefully see if this is actually happening, by receiving crash reports.
-            throw RuntimeException("Tried to recover the db $mDbRestoreAttemptCount times. Giving up :(", e)
+            // Make the app crash.  We'll hopefully see if this is actually happening, by receiving
+            // crash reports.
+            throw RuntimeException(
+                "Tried to recover the db $mDbRestoreAttemptCount times. Giving up :(",
+                e,
+            )
         }
         synchronized(mLock) {
             deleteDb(DB_VERSION)
@@ -239,14 +281,12 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         // (rhymes, thesaurus, dictionary) was 2.
         val maxVersion = 2
         for (i in 0..maxVersion) {
-            val dbFileName: String = if (i == 1) "$name.db"
-            else "$name$i.db"
+            val dbFileName: String = if (i == 1) "$name.db" else "$name$i.db"
             val dbPath = getDbFile(dbFileName)
             if (dbPath.exists()) {
                 val deleted = dbPath.delete()
                 Log.v(TAG, "deletion of ${dbPath.absolutePath}: $deleted")
             }
-
         }
     }
 

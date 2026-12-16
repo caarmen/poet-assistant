@@ -30,26 +30,27 @@ import javax.inject.Inject
  *
  * @param dictionaryRepository The dictionary repository for candidate words.
  */
-class GetRandomWordUseCase @Inject constructor(
+class GetRandomWordUseCase
+@Inject
+constructor(
     private val dictionaryRepository: DictionaryRepository,
 ) {
 
     /**
      * Picks a random word from the interesting-words pool.
      *
-     * The pick is uniform over the pool and fresh on each call: no seed.
-     * Do not use the word-of-the-day pick here: seeding is the
-     * word-of-the-day-specific concept, and this feature must stay
-     * unseeded.
+     * The pick is uniform over the pool and fresh on each call: no seed. Do not use the
+     * word-of-the-day pick here: seeding is the word-of-the-day-specific concept, and this feature
+     * must stay unseeded.
      *
-     * @return A random word, or null if the dictionary DB is not loaded
-     * yet.
+     * @return A random word, or null if the dictionary DB is not loaded yet.
      */
     suspend operator fun invoke(): String? {
-        val candidates = dictionaryRepository.getWordsInFrequencyRange(
-            InterestingWords.MIN_INTERESTING_FREQUENCY,
-            InterestingWords.MAX_INTERESTING_FREQUENCY
-        )
+        val candidates =
+            dictionaryRepository.getWordsInFrequencyRange(
+                InterestingWords.MIN_INTERESTING_FREQUENCY,
+                InterestingWords.MAX_INTERESTING_FREQUENCY,
+            )
         if (candidates.isEmpty()) return null
         return candidates.random()
     }

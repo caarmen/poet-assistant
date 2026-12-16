@@ -20,10 +20,16 @@
 package ca.rmen.android.poetassistant.main
 
 enum class Tab {
-    RHYMER, THESAURUS, DICTIONARY, READER, FAVORITES, PATTERN, WOTD;
+    RHYMER,
+    THESAURUS,
+    DICTIONARY,
+    READER,
+    FAVORITES,
+    PATTERN,
+    WOTD;
 
     companion object {
-        fun parse(value: String) : Tab? {
+        fun parse(value: String): Tab? {
 
             if (FAVORITES.name.equals(value, true)) return FAVORITES
             if (WOTD.name.equals(value, true)) return WOTD

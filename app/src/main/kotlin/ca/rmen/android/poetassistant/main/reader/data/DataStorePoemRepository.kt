@@ -7,9 +7,11 @@ import androidx.datastore.core.IOException
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import ca.rmen.android.poetassistant.di.PoemDataStore
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.di.DataStoreRepositoryScope
+import ca.rmen.android.poetassistant.di.PoemDataStore
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,16 +20,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.runBlocking
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
- * [PoemRepository] backed by Preferences DataStore.
- * The DataStore file and keys are stable across app versions, so a
- * user's poem survives app updates.
+ * [PoemRepository] backed by Preferences DataStore. The DataStore file and keys are stable across
+ * app versions, so a user's poem survives app updates.
  */
 @Singleton
-class DataStorePoemRepository @Inject constructor(
+class DataStorePoemRepository
+@Inject
+constructor(
     @PoemDataStore private val dataStore: DataStore<Preferences>,
     @DataStoreRepositoryScope private val scope: CoroutineScope,
 ) : PoemRepository {
@@ -39,10 +40,10 @@ class DataStorePoemRepository @Inject constructor(
     // Blocks once: Read the initial settings from disk
     private val initialPrefs = runBlocking { dataStore.data.first() }
 
-
-    override val poem: StateFlow<Poem?> = dataStore.data
-        .map { prefs -> prefs.toPoem() }
-        .stateIn(scope, SharingStarted.Eagerly, initialPrefs.toPoem())
+    override val poem: StateFlow<Poem?> =
+        dataStore.data
+            .map { prefs -> prefs.toPoem() }
+            .stateIn(scope, SharingStarted.Eagerly, initialPrefs.toPoem())
 
     override suspend fun setPoem(poem: Poem) {
         update { prefs ->
@@ -77,26 +78,29 @@ class DataStorePoemRepository @Inject constructor(
     }
 
     private suspend fun update(transform: (MutablePreferences) -> Unit) {
-        scope.async {
-            try {
-                dataStore.edit(transform)
-            } catch (e: IOException) {
-                Log.e(TAG, "Couldn't save poem", e)
+        scope
+            .async {
+                try {
+                    dataStore.edit(transform)
+                } catch (e: IOException) {
+                    Log.e(TAG, "Couldn't save poem", e)
+                }
             }
-        }.await()
+            .await()
     }
 
     private fun Preferences.toPoem(): Poem? {
         val uri = this[PoemKeys.POEM_URI]
         val text = this[PoemKeys.POEM_TEXT]
         return when {
-            uri != null -> Poem.PersistedPoem(
-                uri.toUri(),
-                this[PoemKeys.POEM_NAME],
-                // A uri without a stored text reads as a persisted
-                // poem with an empty text.
-                text ?: "",
-            )
+            uri != null ->
+                Poem.PersistedPoem(
+                    uri.toUri(),
+                    this[PoemKeys.POEM_NAME],
+                    // A uri without a stored text reads as a persisted
+                    // poem with an empty text.
+                    text ?: "",
+                )
             text != null -> Poem.TempPoem(text)
             else -> null
         }

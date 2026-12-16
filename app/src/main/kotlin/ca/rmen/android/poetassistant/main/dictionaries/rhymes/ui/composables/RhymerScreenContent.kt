@@ -51,8 +51,8 @@ const val RHYMER_SCREEN_CONTENT_LIST_TAG = "RhymerScreen_List"
  *
  * @param state The current rhymer screen state.
  * @param layout The current layout setting.
- * @param isLargeScreen Whether the screen is large (e.g. tablet): large
- * screens show alternating row colors in the result list.
+ * @param isLargeScreen Whether the screen is large (e.g. tablet): large screens show alternating
+ *   row colors in the result list.
  * @param externalAppMenuItemsProducer Produces external app menu items for a word.
  * @param onSetFavorite Callback to request a change of the favorite status.
  * @param onSpeakWord Callback to request speaking a word.
@@ -81,81 +81,85 @@ fun RhymerScreenContent(
     modifier: Modifier = Modifier,
 ) {
     when (state) {
-        RhymerScreenState.Idle -> EmptyListWithoutQuery(
-            modifier = modifier.testTag(RHYMER_SCREEN_CONTENT_EMPTY_TAG),
-        )
-
-        is RhymerScreenState.NotFound -> Column(modifier = modifier.fillMaxWidth()) {
-            RhymerHeader(
-                word = state.word,
-                isFavorite = state.isFavorite,
-                synonymFilter = state.synonymFilter,
-                onToggleFavorite = { onSetFavorite(state.word, it) },
-                onSpeakWord = { onSpeakWord(state.word) },
-                onSearchWeb = { onSearchWeb(state.word) },
-                onSynonymFilter = onSynonymFilter,
-                onClearSynonymFilter = onClearSynonymFilter,
-                modifier = Modifier.background(MaterialTheme.colorScheme.background),
+        RhymerScreenState.Idle ->
+            EmptyListWithoutQuery(
+                modifier = modifier.testTag(RHYMER_SCREEN_CONTENT_EMPTY_TAG),
             )
-            HorizontalDivider()
-            Box(
-                modifier = Modifier.fillMaxSize().padding(bottom = 56.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.empty_rhymer_list_with_query, state.word),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
 
-        is RhymerScreenState.Success -> LazyColumn(
-            modifier = modifier.fillMaxWidth().testTag(RHYMER_SCREEN_CONTENT_LIST_TAG),
-        ) {
-            stickyHeader {
-                Column {
-                    RhymerHeader(
-                        word = state.word,
-                        isFavorite = state.isFavorite,
-                        synonymFilter = state.synonymFilter,
-                        onToggleFavorite = { onSetFavorite(state.word, it) },
-                        onSpeakWord = { onSpeakWord(state.word) },
-                        onSearchWeb = { onSearchWeb(state.word) },
-                        onSynonymFilter = onSynonymFilter,
-                        onClearSynonymFilter = onClearSynonymFilter,
-                        modifier = Modifier.background(MaterialTheme.colorScheme.background),
-                    )
-                    HorizontalDivider()
-                }
-            }
-            // The rows key on the stable item ids, so the placement
-            // animation and the scroll anchoring track rows across the
-            // reorderings caused by the favorites section.
-            itemsIndexed(state.entries, key = { _, item -> item.id }) { index, item ->
-                // The alternating row background uses the position in the
-                // full item list: headings, section titles and the
-                // max-results notice count toward it.
-                // Even rows keep the theme background; odd rows use the
-                // theme surface.
-                val rowBackgroundColor = if (isLargeScreen) {
-                    if (index % 2 == 0) MaterialTheme.colorScheme.background
-                    else MaterialTheme.colorScheme.surface
-                } else {
-                    null
-                }
-                RhymerItem(
-                    item = item,
-                    layout = layout,
-                    externalAppMenuItemsProducer = externalAppMenuItemsProducer,
-                    onSetFavorite = onSetFavorite,
-                    onCopy = onCopy,
-                    onSearchInTab = onSearchInTab,
-                    onExternalAppSelected = onExternalAppSelected,
-                    rowBackgroundColor = rowBackgroundColor,
-                    modifier = Modifier.fillMaxWidth().animateItem()
+        is RhymerScreenState.NotFound ->
+            Column(modifier = modifier.fillMaxWidth()) {
+                RhymerHeader(
+                    word = state.word,
+                    isFavorite = state.isFavorite,
+                    synonymFilter = state.synonymFilter,
+                    onToggleFavorite = { onSetFavorite(state.word, it) },
+                    onSpeakWord = { onSpeakWord(state.word) },
+                    onSearchWeb = { onSearchWeb(state.word) },
+                    onSynonymFilter = onSynonymFilter,
+                    onClearSynonymFilter = onClearSynonymFilter,
+                    modifier = Modifier.background(MaterialTheme.colorScheme.background),
                 )
+                HorizontalDivider()
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(bottom = 56.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.empty_rhymer_list_with_query, state.word),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
-        }
+
+        is RhymerScreenState.Success ->
+            LazyColumn(
+                modifier = modifier.fillMaxWidth().testTag(RHYMER_SCREEN_CONTENT_LIST_TAG),
+            ) {
+                stickyHeader {
+                    Column {
+                        RhymerHeader(
+                            word = state.word,
+                            isFavorite = state.isFavorite,
+                            synonymFilter = state.synonymFilter,
+                            onToggleFavorite = { onSetFavorite(state.word, it) },
+                            onSpeakWord = { onSpeakWord(state.word) },
+                            onSearchWeb = { onSearchWeb(state.word) },
+                            onSynonymFilter = onSynonymFilter,
+                            onClearSynonymFilter = onClearSynonymFilter,
+                            modifier = Modifier.background(MaterialTheme.colorScheme.background),
+                        )
+                        HorizontalDivider()
+                    }
+                }
+                // The rows key on the stable item ids, so the placement
+                // animation and the scroll anchoring track rows across the
+                // reorderings caused by the favorites section.
+                itemsIndexed(state.entries, key = { _, item -> item.id }) { index, item ->
+                    // The alternating row background uses the position in the
+                    // full item list: headings, section titles and the
+                    // max-results notice count toward it.
+                    // Even rows keep the theme background; odd rows use the
+                    // theme surface.
+                    val rowBackgroundColor =
+                        if (isLargeScreen) {
+                            if (index % 2 == 0) MaterialTheme.colorScheme.background
+                            else MaterialTheme.colorScheme.surface
+                        } else {
+                            null
+                        }
+                    RhymerItem(
+                        item = item,
+                        layout = layout,
+                        externalAppMenuItemsProducer = externalAppMenuItemsProducer,
+                        onSetFavorite = onSetFavorite,
+                        onCopy = onCopy,
+                        onSearchInTab = onSearchInTab,
+                        onExternalAppSelected = onExternalAppSelected,
+                        rowBackgroundColor = rowBackgroundColor,
+                        modifier = Modifier.fillMaxWidth().animateItem(),
+                    )
+                }
+            }
     }
 }

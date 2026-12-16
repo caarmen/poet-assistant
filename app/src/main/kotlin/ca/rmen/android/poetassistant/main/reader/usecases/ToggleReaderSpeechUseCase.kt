@@ -26,29 +26,31 @@ import ca.rmen.android.poetassistant.main.common.usecases.SpeakTextUseCase
 import javax.inject.Inject
 
 /**
- * Use case for toggling the text-to-speech playback of the poem:
- * stop when speaking, speak the selected poem text otherwise.
+ * Use case for toggling the text-to-speech playback of the poem: stop when speaking, speak the
+ * selected poem text otherwise.
  *
  * The text extraction rules:
- * - No or collapsed selection: speak from the cursor to the end
- *   (the whole text when the cursor is at 0 or at the end).
+ * - No or collapsed selection: speak from the cursor to the end (the whole text when the cursor is
+ *   at 0 or at the end).
  * - Blank selection: speak from the selection start to the end.
  * - Non-blank selection: speak the selection.
  *
  * @param tts The text-to-speech service (stop and isSpeaking checks).
  * @param speakTextUseCase Use case for speaking the extracted text.
  */
-class ToggleReaderSpeechUseCase @Inject constructor(
+class ToggleReaderSpeechUseCase
+@Inject
+constructor(
     private val tts: Tts,
     private val speakTextUseCase: SpeakTextUseCase,
 ) {
 
-    /**
-     * The outcome of toggling the speech playback.
-     */
+    /** The outcome of toggling the speech playback. */
     sealed class Result {
         object Stopped : Result()
+
         object Spoken : Result()
+
         object TtsError : Result()
     }
 
@@ -77,9 +79,8 @@ class ToggleReaderSpeechUseCase @Inject constructor(
     companion object {
 
         /**
-         * Extracts the portion of the poem text to speak, based on the
-         * selection. Compose selections are never -1; a collapsed
-         * selection is the default (start == end).
+         * Extracts the portion of the poem text to speak, based on the selection. Compose
+         * selections are never -1; a collapsed selection is the default (start == end).
          *
          * @param text The poem text.
          * @param selection The selection within the poem text.

@@ -24,26 +24,25 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.main.common.models.Share
 import ca.rmen.android.poetassistant.main.common.usecases.SpeakTextUseCase
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.CreateDictionaryShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.LookupDictionaryEntryUseCase
+import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 internal const val ARG_INITIAL_QUERY = "initialQuery"
 
 /**
- * ViewModel for the Dictionary screen.
- * Manages UI state and handles user actions.
+ * ViewModel for the Dictionary screen. Manages UI state and handles user actions.
  *
  * @param lookupDictionaryEntryUseCase Use case for looking up dictionary entries.
  * @param createDictionaryShareUseCase Use case for creating shareable content.
@@ -51,7 +50,9 @@ internal const val ARG_INITIAL_QUERY = "initialQuery"
  * @param favoritesRepository Repository for managing favorites.
  */
 @HiltViewModel
-class DictionaryScreenViewModel @Inject constructor(
+class DictionaryScreenViewModel
+@Inject
+constructor(
     savedStateHandle: SavedStateHandle,
     private val lookupDictionaryEntryUseCase: LookupDictionaryEntryUseCase,
     private val createDictionaryShareUseCase: CreateDictionaryShareUseCase,
@@ -62,32 +63,35 @@ class DictionaryScreenViewModel @Inject constructor(
     private val query = MutableStateFlow(savedStateHandle.get<String>(ARG_INITIAL_QUERY).orEmpty())
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<DictionaryScreenState> = query.flatMapLatest { query ->
-        if (query.isBlank()) {
-            flowOf(DictionaryScreenState.Idle)
-        } else {
-            try {
-                val entry = lookupDictionaryEntryUseCase(query)
-                favoritesRepository.getIsFavoriteFlow(entry.word).map { isFav ->
-                    DictionaryScreenState.Success(
-                        entry = entry,
-                        isFavorite = isFav,
-                    )
-                }
-            } catch (_: WordNotFoundException) {
-                favoritesRepository.getIsFavoriteFlow(query).map { isFav ->
-                    DictionaryScreenState.NotFound(
-                        query = query,
-                        isFavorite = isFav,
-                    )
+    val state: StateFlow<DictionaryScreenState> =
+        query
+            .flatMapLatest { query ->
+                if (query.isBlank()) {
+                    flowOf(DictionaryScreenState.Idle)
+                } else {
+                    try {
+                        val entry = lookupDictionaryEntryUseCase(query)
+                        favoritesRepository.getIsFavoriteFlow(entry.word).map { isFav ->
+                            DictionaryScreenState.Success(
+                                entry = entry,
+                                isFavorite = isFav,
+                            )
+                        }
+                    } catch (_: WordNotFoundException) {
+                        favoritesRepository.getIsFavoriteFlow(query).map { isFav ->
+                            DictionaryScreenState.NotFound(
+                                query = query,
+                                isFavorite = isFav,
+                            )
+                        }
+                    }
                 }
             }
-        }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = DictionaryScreenState.Idle
-    )
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = DictionaryScreenState.Idle,
+            )
 
     val share: StateFlow<Share?>
         field = MutableStateFlow<Share?>(null)
@@ -125,9 +129,7 @@ class DictionaryScreenViewModel @Inject constructor(
         speakTextUseCase(word)
     }
 
-    /**
-     * Creates and emits a share object for the current dictionary entry.
-     */
+    /** Creates and emits a share object for the current dictionary entry. */
     fun onShare() {
         viewModelScope.launch {
             val currentState = state.value
@@ -146,5 +148,4 @@ class DictionaryScreenViewModel @Inject constructor(
     fun onShareSent() {
         share.value = null
     }
-
 }

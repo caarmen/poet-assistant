@@ -47,7 +47,7 @@ fun LicenseScreen(
     title: String,
     licenseFile: String,
     modifier: Modifier = Modifier,
-    onNavigateUp: () -> Unit = {}
+    onNavigateUp: () -> Unit = {},
 ) {
     val viewModel: LicenseViewModel = hiltViewModel()
     LaunchedEffect(licenseFile) { viewModel.readLicenseText(licenseFile) }
@@ -65,12 +65,13 @@ fun LicenseScreenContent(
     title: String,
     licenseText: String,
     modifier: Modifier = Modifier,
-    onNavigateUp: () -> Unit = {}
+    onNavigateUp: () -> Unit = {},
 ) {
     val horizontalScrollState = rememberScrollState()
     val verticalScrollState = rememberScrollState()
     Scaffold(
-        modifier = modifier, topBar = {
+        modifier = modifier,
+        topBar = {
             TopAppBar(
                 title = {
                     Text(stringResource(R.string.license_title))
@@ -79,18 +80,20 @@ fun LicenseScreenContent(
                     IconButton(onClick = onNavigateUp) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.abc_action_bar_up_description),
+                            contentDescription =
+                                stringResource(R.string.abc_action_bar_up_description),
                         )
                     }
-                }
+                },
             )
-        }) { innerPadding ->
+        },
+    ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .padding(16.dp)
-                .horizontalScroll(enabled = true, state = horizontalScrollState)
-                .verticalScroll(enabled = true, state = verticalScrollState)
+            modifier =
+                Modifier.padding(innerPadding)
+                    .padding(16.dp)
+                    .horizontalScroll(enabled = true, state = horizontalScrollState)
+                    .verticalScroll(enabled = true, state = verticalScrollState),
         ) {
             Text(
                 text = title,
@@ -110,33 +113,35 @@ fun LicenseScreenContent(
 @Preview(showBackground = true, heightDp = 300)
 fun LicenseScreenContentPreview() {
     LicenseScreenContent(
-        title = stringResource(R.string.about_license_thesaurus), licenseText = """
-             The app uses the WordNet thesaurus.
+        title = stringResource(R.string.about_license_thesaurus),
+        licenseText =
+            """
+            The app uses the WordNet thesaurus.
 
-             The WordNet thesaurus is used in LibreOffice and OpenOffice,
-             in conjunction with other English-language dictionaries and thesauruses.
+            The WordNet thesaurus is used in LibreOffice and OpenOffice,
+            in conjunction with other English-language dictionaries and thesauruses.
 
-             The version of the WordNet thesaurus used in this thesaurus library is
-             found in the LibreOffice repository: https://github.com/LibreOffice/dictionaries/tree/master/en
-             The thesaurus file is th_en_US_v2.dat.
+            The version of the WordNet thesaurus used in this thesaurus library is
+            found in the LibreOffice repository: https://github.com/LibreOffice/dictionaries/tree/master/en
+            The thesaurus file is th_en_US_v2.dat.
 
-             Multiple license files exist in this folder of the LibreOffice repository:
-             * README.txt contains a BSD license for the Hunspell en_US dictionary
-             * license.txt contains a GPL v2 license
-             * WordNet_license.txt contains a specific license from Princeton University.
+            Multiple license files exist in this folder of the LibreOffice repository:
+            * README.txt contains a BSD license for the Hunspell en_US dictionary
+            * license.txt contains a GPL v2 license
+            * WordNet_license.txt contains a specific license from Princeton University.
 
-             To the best of my knowledge, the WordNet_license.txt file is the relevant license
-             for the thesaurus data used in the thesaurus library. The contents of that license are:
+            To the best of my knowledge, the WordNet_license.txt file is the relevant license
+            for the thesaurus data used in the thesaurus library. The contents of that license are:
 
-             ======================================================================
-             WordNet Release 2.1
+            ======================================================================
+            WordNet Release 2.1
 
-             This software and database is being provided to you, the LICENSEE, by
-             Princeton University under the following license.  By obtaining, using
-             and/or copying this software and database, you agree that you have
-             read, understood, and will comply with these terms and conditions.:  
+            This software and database is being provided to you, the LICENSEE, by
+            Princeton University under the following license.  By obtaining, using
+            and/or copying this software and database, you agree that you have
+            read, understood, and will comply with these terms and conditions.:  
 
-        """.trimIndent()
+            """
+                .trimIndent(),
     )
-
 }

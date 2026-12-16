@@ -28,38 +28,37 @@ import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusEntry
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusListItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.data.ThesaurusRepository
 import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
-
 import java.util.Locale
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 /**
  * Use case for looking up a word in the thesaurus.
  *
  * The lookup pipeline:
- * 1. Forward lookup. When the word has no thesaurus row, run the
- *    closest-word fallback on the stem candidates and re-run the forward
- *    lookup on the best match.
- * 2. Reverse lookup (when enabled): entries of words listing the lookup
- *    word among their synonyms or antonyms, excluding the forward results.
- * 3. When the final entries list is empty, the result word is the original
- *    query — the UI shows the query for the header and the not-found
- *    message.
- * 4. When a rhyme filter is set, keep only the synonyms and antonyms which rhyme
- *    with the filter word.
- * 5. The list items: per word type a heading, then a synonyms section and
- *    an antonyms section, each with its result words.
+ * 1. Forward lookup. When the word has no thesaurus row, run the closest-word fallback on the stem
+ *    candidates and re-run the forward lookup on the best match.
+ * 2. Reverse lookup (when enabled): entries of words listing the lookup word among their synonyms
+ *    or antonyms, excluding the forward results.
+ * 3. When the final entries list is empty, the result word is the original query — the UI shows the
+ *    query for the header and the not-found message.
+ * 4. When a rhyme filter is set, keep only the synonyms and antonyms which rhyme with the filter
+ *    word.
+ * 5. The list items: per word type a heading, then a synonyms section and an antonyms section, each
+ *    with its result words.
  *
- * The lookup runs once; the result flow re-emits when the favorites change,
- * re-decorating the favorite flags without a new lookup.
+ * The lookup runs once; the result flow re-emits when the favorites change, re-decorating the
+ * favorite flags without a new lookup.
  *
  * @param thesaurusRepository The thesaurus repository.
  * @param rhymesRepository The rhymes repository, for the filter.
  * @param favoritesRepository The favorites repository, for the favorite flags.
  * @param application The application for accessing string resources.
  */
-class LookupThesaurusEntryUseCase @Inject constructor(
+class LookupThesaurusEntryUseCase
+@Inject
+constructor(
     private val thesaurusRepository: ThesaurusRepository,
     private val rhymesRepository: RhymesRepository,
     private val favoritesRepository: FavoritesRepository,
@@ -69,14 +68,14 @@ class LookupThesaurusEntryUseCase @Inject constructor(
     /**
      * The settings which affect the thesaurus lookup.
      *
-     * @param isThesaurusReverseLookupEnabled Whether to include entries of
-     * words listing the lookup word among their synonyms or antonyms.
-     * @param isAllRhymesEnabled Whether to include words without definitions
-     * in the filter rhyme set.
-     * @param isAOAAMatchEnabled Whether to apply the AO->AA phonetic
-     * substitution in the filter rhyme set.
-     * @param isAORAOMatchEnabled Whether to apply the AOR->AO phonetic
-     * substitution in the filter rhyme set.
+     * @param isThesaurusReverseLookupEnabled Whether to include entries of words listing the lookup
+     *   word among their synonyms or antonyms.
+     * @param isAllRhymesEnabled Whether to include words without definitions in the filter rhyme
+     *   set.
+     * @param isAOAAMatchEnabled Whether to apply the AO->AA phonetic substitution in the filter
+     *   rhyme set.
+     * @param isAORAOMatchEnabled Whether to apply the AOR->AO phonetic substitution in the filter
+     *   rhyme set.
      */
     data class ThesaurusLookupSettings(
         val isThesaurusReverseLookupEnabled: Boolean,
@@ -132,17 +131,19 @@ class LookupThesaurusEntryUseCase @Inject constructor(
         }
 
         // 3. Nothing found: the result word is the original query.
-        val lookupEntry = if (entries.isEmpty()) ThesaurusEntry(word, emptyList())
-        // 4. Filter: keep only words rhyming with the filter word.
-        else if (!rhymeFilter.isNullOrBlank()) {
-            val rhymes = rhymesRepository.getFlatRhymes(
-                rhymeFilter,
-                lookupSettings.isAllRhymesEnabled,
-                lookupSettings.isAOAAMatchEnabled,
-                lookupSettings.isAORAOMatchEnabled,
-            )
-            ThesaurusEntry(lookupWord, filterEntries(entries, rhymes))
-        } else ThesaurusEntry(lookupWord, entries)
+        val lookupEntry =
+            if (entries.isEmpty()) ThesaurusEntry(word, emptyList())
+            // 4. Filter: keep only words rhyming with the filter word.
+            else if (!rhymeFilter.isNullOrBlank()) {
+                val rhymes =
+                    rhymesRepository.getFlatRhymes(
+                        rhymeFilter,
+                        lookupSettings.isAllRhymesEnabled,
+                        lookupSettings.isAOAAMatchEnabled,
+                        lookupSettings.isAORAOMatchEnabled,
+                    )
+                ThesaurusEntry(lookupWord, filterEntries(entries, rhymes))
+            } else ThesaurusEntry(lookupWord, entries)
 
         // 5. Build the list items, decorated with the favorite flags.
         // Re-emits when the favorites change, without a new lookup.
@@ -157,33 +158,46 @@ class LookupThesaurusEntryUseCase @Inject constructor(
     }
 
     /**
-     * Keeps only the synonyms and antonyms present in the rhyme set,
-     * dropping entries which become empty.
+     * Keeps only the synonyms and antonyms present in the rhyme set, dropping entries which become
+     * empty.
      */
     private fun filterEntries(
         entries: List<ThesaurusEntry.ThesaurusEntryDetails>,
         rhymes: Set<String>,
     ): List<ThesaurusEntry.ThesaurusEntryDetails> = entries.mapNotNull { entry ->
-        val filteredEntry = ThesaurusEntry.ThesaurusEntryDetails(
-            entry.wordType,
-            entry.synonyms.filter(rhymes::contains),
-            entry.antonyms.filter(rhymes::contains),
-        )
+        val filteredEntry =
+            ThesaurusEntry.ThesaurusEntryDetails(
+                entry.wordType,
+                entry.synonyms.filter(rhymes::contains),
+                entry.antonyms.filter(rhymes::contains),
+            )
         if (filteredEntry.synonyms.isEmpty() && filteredEntry.antonyms.isEmpty()) null
         else filteredEntry
     }
 
     /**
-     * Builds the list items from the thesaurus entry: per word type a
-     * heading, then a synonyms section and an antonyms section, each with
-     * its result words.
+     * Builds the list items from the thesaurus entry: per word type a heading, then a synonyms
+     * section and an antonyms section, each with its result words.
      */
-    private fun buildItems(entry: ThesaurusEntry, favoriteWords: Set<String>): List<ThesaurusListItem> {
+    private fun buildItems(
+        entry: ThesaurusEntry,
+        favoriteWords: Set<String>,
+    ): List<ThesaurusListItem> {
         val items = mutableListOf<ThesaurusListItem>()
         entry.entries.forEach { details ->
             items.add(ThesaurusListItem.WordTypeHeading(details.wordType.name.lowercase(Locale.US)))
-            addResultSection(items, R.string.thesaurus_section_synonyms, details.synonyms, favoriteWords)
-            addResultSection(items, R.string.thesaurus_section_antonyms, details.antonyms, favoriteWords)
+            addResultSection(
+                items,
+                R.string.thesaurus_section_synonyms,
+                details.synonyms,
+                favoriteWords,
+            )
+            addResultSection(
+                items,
+                R.string.thesaurus_section_antonyms,
+                details.antonyms,
+                favoriteWords,
+            )
         }
         return items
     }
@@ -195,7 +209,11 @@ class LookupThesaurusEntryUseCase @Inject constructor(
         favoriteWords: Set<String>,
     ) {
         if (words.isNotEmpty()) {
-            items.add(ThesaurusListItem.RelationTypeHeading(application.getString(relationTypeHeadingResId)))
+            items.add(
+                ThesaurusListItem.RelationTypeHeading(
+                    application.getString(relationTypeHeadingResId),
+                ),
+            )
             words.forEach { word ->
                 items.add(ThesaurusListItem.Word(word, favoriteWords.contains(word)))
             }

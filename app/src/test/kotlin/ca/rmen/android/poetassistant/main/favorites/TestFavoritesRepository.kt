@@ -24,20 +24,20 @@ import androidx.room.Room
 import ca.rmen.android.poetassistant.Environment
 import ca.rmen.android.poetassistant.UserDb
 import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.shadows.ShadowEnvironment
-import org.robolectric.Shadows.shadowOf
 import java.io.BufferedWriter
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStreamWriter
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class TestFavoritesRepository {
@@ -45,17 +45,26 @@ class TestFavoritesRepository {
     @Test
     @Throws(Exception::class)
     fun importTest() = runTest {
-        val db = Room.databaseBuilder(Environment.getApplication(),
-                UserDb::class.java, "userdata.db")
+        val db =
+            Room.databaseBuilder(
+                    Environment.getApplication(),
+                    UserDb::class.java,
+                    "userdata.db",
+                )
                 .allowMainThreadQueries()
                 .addMigrations(UserDb.MIGRATION_1_2)
                 .build()
         val favoritesRepository =
-            FavoritesRepository(Environment.getApplication(), StandardTestDispatcher(testScheduler), db.favoriteDao())
+            FavoritesRepository(
+                Environment.getApplication(),
+                StandardTestDispatcher(testScheduler),
+                db.favoriteDao(),
+            )
         var favoriteWords = favoritesRepository.getFavorites()
         assertEquals(0, favoriteWords.size)
         val uri = createFavoritesFile()
-        shadowOf(Environment.getApplication().contentResolver).registerInputStream(uri, openInputStream(uri))
+        shadowOf(Environment.getApplication().contentResolver)
+            .registerInputStream(uri, openInputStream(uri))
         favoritesRepository.importFavorites(uri)
         favoriteWords = favoritesRepository.getFavorites()
         assertEquals(2, favoriteWords.size)
@@ -65,7 +74,8 @@ class TestFavoritesRepository {
     @Throws(Exception::class)
     private fun createFavoritesFile(): Uri {
         ShadowEnvironment.setExternalStorageState(android.os.Environment.MEDIA_MOUNTED)
-        val file = File(Environment.getApplication().getExternalFilesDir(null), "my-favorite-words.txt")
+        val file =
+            File(Environment.getApplication().getExternalFilesDir(null), "my-favorite-words.txt")
         val writer = BufferedWriter(OutputStreamWriter(FileOutputStream(file)))
         writer.write("hello")
         writer.newLine()

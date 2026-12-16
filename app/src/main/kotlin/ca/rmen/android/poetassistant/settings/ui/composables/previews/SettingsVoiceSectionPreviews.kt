@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import ca.rmen.android.poetassistant.settings.ui.composables.SettingsVoiceSection
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.TtsVoice
+import ca.rmen.android.poetassistant.settings.ui.composables.SettingsVoiceSection
 import ca.rmen.android.poetassistant.theme.AppTheme
 
 @Composable
@@ -14,10 +14,11 @@ import ca.rmen.android.poetassistant.theme.AppTheme
 fun SettingsVoiceSectionPreview() {
     AppTheme {
         SettingsVoiceSection(
-            voices = listOf(
-                TtsVoice(Settings.VOICE_SYSTEM, "System voice"),
-                TtsVoice("en-us-x-1", "English (United States) Female 1"),
-            ),
+            voices =
+                listOf(
+                    TtsVoice(Settings.VOICE_SYSTEM, "System voice"),
+                    TtsVoice("en-us-x-1", "English (United States) Female 1"),
+                ),
             selectedVoiceId = Settings.VOICE_SYSTEM,
             voiceSpeed = 100,
             voicePitch = 100,

@@ -14,19 +14,21 @@ fun MainTabBarContentTabsPreview() {
             selectedTabIndex = 0,
             showTabText = false,
             showTabIcons = true,
-            pages = listOf(
-                Tab.RHYMER,
-                Tab.THESAURUS,
-                Tab.DICTIONARY,
-                Tab.READER,
-                Tab.FAVORITES,
-                Tab.PATTERN,
-                Tab.WOTD,
-            ),
+            pages =
+                listOf(
+                    Tab.RHYMER,
+                    Tab.THESAURUS,
+                    Tab.DICTIONARY,
+                    Tab.READER,
+                    Tab.FAVORITES,
+                    Tab.PATTERN,
+                    Tab.WOTD,
+                ),
             onTabClicked = {},
         )
     }
 }
+
 @PreviewLightDark
 @Composable
 fun MainTabBarContentTextPreview() {
@@ -35,17 +37,19 @@ fun MainTabBarContentTextPreview() {
             selectedTabIndex = 0,
             showTabText = true,
             showTabIcons = false,
-            pages = listOf(
-                Tab.RHYMER,
-                Tab.THESAURUS,
-                Tab.DICTIONARY,
-                Tab.READER,
-                Tab.FAVORITES,
-            ),
+            pages =
+                listOf(
+                    Tab.RHYMER,
+                    Tab.THESAURUS,
+                    Tab.DICTIONARY,
+                    Tab.READER,
+                    Tab.FAVORITES,
+                ),
             onTabClicked = {},
         )
     }
 }
+
 @PreviewLightDark
 @Composable
 fun MainTabBarContentTextAndIconsPreview() {
@@ -54,13 +58,14 @@ fun MainTabBarContentTextAndIconsPreview() {
             selectedTabIndex = 0,
             showTabText = true,
             showTabIcons = true,
-            pages = listOf(
-                Tab.RHYMER,
-                Tab.THESAURUS,
-                Tab.DICTIONARY,
-                Tab.READER,
-                Tab.FAVORITES,
-            ),
+            pages =
+                listOf(
+                    Tab.RHYMER,
+                    Tab.THESAURUS,
+                    Tab.DICTIONARY,
+                    Tab.READER,
+                    Tab.FAVORITES,
+                ),
             onTabClicked = {},
         )
     }

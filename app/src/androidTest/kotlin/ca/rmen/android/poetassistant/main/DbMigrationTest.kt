@@ -26,10 +26,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import ca.rmen.android.poetassistant.UserDb
+import java.io.IOException
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.IOException
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
@@ -37,11 +37,12 @@ class DbMigrationTest {
 
     @JvmField
     @Rule
-    val helper: MigrationTestHelper = MigrationTestHelper(
-        InstrumentationRegistry.getInstrumentation(),
-        UserDb::class.java.name,
-        FrameworkSQLiteOpenHelperFactory()
-    )
+    val helper: MigrationTestHelper =
+        MigrationTestHelper(
+            InstrumentationRegistry.getInstrumentation(),
+            UserDb::class.java.name,
+            FrameworkSQLiteOpenHelperFactory(),
+        )
 
     @Test
     @Throws(IOException::class)
@@ -66,7 +67,8 @@ class DbMigrationTest {
 
         // Re-open the database with version 2 and provide
         // MIGRATION_1_2 as the migration process.
-        val migratedDb = helper.runMigrationsAndValidate("userdata.db", 2, true, UserDb.MIGRATION_1_2)
+        val migratedDb =
+            helper.runMigrationsAndValidate("userdata.db", 2, true, UserDb.MIGRATION_1_2)
 
         // MigrationTestHelper automatically verifies the schema changes,
         // but you need to validate that the data was migrated properly.

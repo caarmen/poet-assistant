@@ -24,19 +24,21 @@ import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryEntry
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryRepository
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.WordNotFoundException
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 /**
- * Implementation of DictionaryRepository using the existing EmbeddedDb class.
- * This is the only place in the new architecture where EmbeddedDb is used.
- * Do not modify EmbeddedDb's package or imports (per spec).
+ * Implementation of DictionaryRepository using the existing EmbeddedDb class. This is the only
+ * place in the new architecture where EmbeddedDb is used. Do not modify EmbeddedDb's package or
+ * imports (per spec).
  *
  * @param embeddedDb The legacy embedded database access class.
  * @param ioDispatcher The coroutine dispatcher for IO operations.
  */
-class EmbeddedDbDictionaryRepository @Inject constructor(
+class EmbeddedDbDictionaryRepository
+@Inject
+constructor(
     private val embeddedDb: EmbeddedDb,
     @IODispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : DictionaryRepository {
@@ -48,20 +50,29 @@ class EmbeddedDbDictionaryRepository @Inject constructor(
      * @return The DictionaryEntry containing the word and its definitions.
      * @throws WordNotFoundException if the word is not found in the dictionary.
      */
-    override suspend fun lookup(word: String): DictionaryEntry = withContext(ioDispatcher) {
-        embeddedDb.query("dictionary", arrayOf("part_of_speech", "definition"), "word=?", arrayOf(word))
-            ?.use { cursor ->
-                if (cursor.count == 0) throw WordNotFoundException(word)
-                val result = mutableListOf<DictionaryEntry.DictionaryEntryDetails>()
-                while (cursor.moveToNext()) {
-                    result.add(DictionaryEntry.DictionaryEntryDetails(
-                        partOfSpeech = cursor.getString(0),
-                        definition = cursor.getString(1)
-                    ))
-                }
-                DictionaryEntry(word, result)
-            } ?: throw WordNotFoundException(word)
-    }
+    override suspend fun lookup(word: String): DictionaryEntry =
+        withContext(ioDispatcher) {
+            embeddedDb
+                .query(
+                    "dictionary",
+                    arrayOf("part_of_speech", "definition"),
+                    "word=?",
+                    arrayOf(word),
+                )
+                ?.use { cursor ->
+                    if (cursor.count == 0) throw WordNotFoundException(word)
+                    val result = mutableListOf<DictionaryEntry.DictionaryEntryDetails>()
+                    while (cursor.moveToNext()) {
+                        result.add(
+                            DictionaryEntry.DictionaryEntryDetails(
+                                partOfSpeech = cursor.getString(0),
+                                definition = cursor.getString(1),
+                            ),
+                        )
+                    }
+                    DictionaryEntry(word, result)
+                } ?: throw WordNotFoundException(word)
+        }
 
     /**
      * Gets words that share the same stem as the given word.
@@ -69,60 +80,76 @@ class EmbeddedDbDictionaryRepository @Inject constructor(
      * @param stem The stem to search for.
      * @return List of words that share this stem, or an empty list if none found.
      */
-    override suspend fun getWordsByStem(stem: String): List<String> = withContext(ioDispatcher) {
-        embeddedDb.query(true, "stems", arrayOf("word"), "stem=?", arrayOf(stem), null, null)
-            ?.use { cursor ->
-                buildList {
-                    while (cursor.moveToNext()) {
-                        add(cursor.getString(0))
+    override suspend fun getWordsByStem(stem: String): List<String> =
+        withContext(ioDispatcher) {
+            embeddedDb
+                .query(true, "stems", arrayOf("word"), "stem=?", arrayOf(stem), null, null)
+                ?.use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            add(cursor.getString(0))
+                        }
                     }
-                }
-            } ?: emptyList()
-    }
+                } ?: emptyList()
+        }
 
     /**
-     * Finds words matching the given SQLite pattern.
-     * Returns all matching words without applying any limit.
-     * This replaces the legacy Dictionary.findWordsByPattern logic.
+     * Finds words matching the given SQLite pattern. Returns all matching words without applying
+     * any limit. This replaces the legacy Dictionary.findWordsByPattern logic.
      *
      * @param pattern The SQLite pattern to match (using _ and % wildcards).
      * @return List of all words matching the pattern, sorted alphabetically.
      */
-    override suspend fun findByPattern(pattern: String): List<String> = withContext(ioDispatcher) {
-        embeddedDb.query(true, "dictionary", arrayOf("word"), "word LIKE ?", arrayOf(pattern), "word", null)
-            ?.use { cursor ->
-                buildList {
-                    while (cursor.moveToNext()) {
-                        add(cursor.getString(0))
+    override suspend fun findByPattern(pattern: String): List<String> =
+        withContext(ioDispatcher) {
+            embeddedDb
+                .query(
+                    true,
+                    "dictionary",
+                    arrayOf("word"),
+                    "word LIKE ?",
+                    arrayOf(pattern),
+                    "word",
+                    null,
+                )
+                ?.use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            add(cursor.getString(0))
+                        }
                     }
-                }
-            } ?: emptyList()
-    }
+                } ?: emptyList()
+        }
 
     /**
-     * Gets words with a google_ngram_frequency in the given range (exclusive bounds),
-     * sorted by word ascending.
+     * Gets words with a google_ngram_frequency in the given range (exclusive bounds), sorted by
+     * word ascending.
      *
      * @param minFrequency The minimum frequency (exclusive).
      * @param maxFrequency The maximum frequency (exclusive).
      * @return matching words, or an empty list if the dictionary DB is not loaded.
      */
-    override suspend fun getWordsInFrequencyRange(minFrequency: Int, maxFrequency: Int): List<String> = withContext(ioDispatcher) {
-        embeddedDb.query(
-            false,
-            "stems",
-            arrayOf("word"),
-            "google_ngram_frequency > ? AND google_ngram_frequency < ?",
-            arrayOf(minFrequency.toString(), maxFrequency.toString()),
-            "word ASC",
-            null
-        )
-            ?.use { cursor ->
-                buildList {
-                    while (cursor.moveToNext()) {
-                        add(cursor.getString(0))
+    override suspend fun getWordsInFrequencyRange(
+        minFrequency: Int,
+        maxFrequency: Int,
+    ): List<String> =
+        withContext(ioDispatcher) {
+            embeddedDb
+                .query(
+                    false,
+                    "stems",
+                    arrayOf("word"),
+                    "google_ngram_frequency > ? AND google_ngram_frequency < ?",
+                    arrayOf(minFrequency.toString(), maxFrequency.toString()),
+                    "word ASC",
+                    null,
+                )
+                ?.use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            add(cursor.getString(0))
+                        }
                     }
-                }
-            } ?: emptyList()
-    }
+                } ?: emptyList()
+        }
 }

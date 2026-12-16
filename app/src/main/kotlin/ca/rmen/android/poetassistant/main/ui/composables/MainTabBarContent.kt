@@ -50,17 +50,19 @@ fun MainTabBarContent(
         pages.forEachIndexed { index, tab ->
             val tabLabel = tabName(tab)
             Tab(
-                text = if (showTabText) {
-                    { Text(tabLabel) }
-                } else null,
-                icon = if (showTabIcons) {
-                    {
-                        Icon(
-                            painterResource(tabIcon(tab)),
-                            contentDescription = tabLabel,
-                        )
-                    }
-                } else null,
+                text =
+                    if (showTabText) {
+                        { Text(tabLabel) }
+                    } else null,
+                icon =
+                    if (showTabIcons) {
+                        {
+                            Icon(
+                                painterResource(tabIcon(tab)),
+                                contentDescription = tabLabel,
+                            )
+                        }
+                    } else null,
                 selected = selectedTabIndex == index,
                 unselectedContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                 onClick = { onTabClicked(index) },
@@ -73,16 +75,14 @@ fun MainTabBarContent(
     // bottom divider.
     if (!showTabText) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primary),
+            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = tabName(pages[selectedTabIndex]).toUpperCase(LocalLocale.current),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.testTag(TABS_TITLE_STRIP_LABEL_TAG)
+                modifier = Modifier.testTag(TABS_TITLE_STRIP_LABEL_TAG),
             )
         }
         HorizontalDivider()
@@ -90,26 +90,28 @@ fun MainTabBarContent(
 }
 
 @Composable
-private fun tabName(tab: Tab): String = when (tab) {
-    Tab.PATTERN -> stringResource(R.string.tab_pattern)
-    Tab.FAVORITES -> stringResource(R.string.tab_favorites)
-    Tab.WOTD -> stringResource(R.string.tab_wotd)
-    Tab.RHYMER -> stringResource(R.string.tab_rhymer)
-    Tab.THESAURUS -> stringResource(R.string.tab_thesaurus)
-    Tab.DICTIONARY -> stringResource(R.string.tab_dictionary)
-    Tab.READER -> stringResource(R.string.tab_reader)
-}
+private fun tabName(tab: Tab): String =
+    when (tab) {
+        Tab.PATTERN -> stringResource(R.string.tab_pattern)
+        Tab.FAVORITES -> stringResource(R.string.tab_favorites)
+        Tab.WOTD -> stringResource(R.string.tab_wotd)
+        Tab.RHYMER -> stringResource(R.string.tab_rhymer)
+        Tab.THESAURUS -> stringResource(R.string.tab_thesaurus)
+        Tab.DICTIONARY -> stringResource(R.string.tab_dictionary)
+        Tab.READER -> stringResource(R.string.tab_reader)
+    }
 
 @DrawableRes
-private fun tabIcon(tab: Tab): Int = when (tab) {
-    // Use the vector _default variants: the ic_tab_* top-level drawables are
-    // state-list selectors, which painterResource cannot load in tests. Tab
-    // already tints the icon based on the selected state.
-    Tab.PATTERN -> R.drawable.ic_tab_pattern_default
-    Tab.FAVORITES -> R.drawable.ic_tab_star_default
-    Tab.WOTD -> R.drawable.ic_tab_wotd_default
-    Tab.RHYMER -> R.drawable.ic_tab_rhymer_default
-    Tab.THESAURUS -> R.drawable.ic_tab_thesaurus_default
-    Tab.DICTIONARY -> R.drawable.ic_tab_dictionary_default
-    Tab.READER -> R.drawable.ic_tab_reader_default
-}
+private fun tabIcon(tab: Tab): Int =
+    when (tab) {
+        // Use the vector _default variants: the ic_tab_* top-level drawables are
+        // state-list selectors, which painterResource cannot load in tests. Tab
+        // already tints the icon based on the selected state.
+        Tab.PATTERN -> R.drawable.ic_tab_pattern_default
+        Tab.FAVORITES -> R.drawable.ic_tab_star_default
+        Tab.WOTD -> R.drawable.ic_tab_wotd_default
+        Tab.RHYMER -> R.drawable.ic_tab_rhymer_default
+        Tab.THESAURUS -> R.drawable.ic_tab_thesaurus_default
+        Tab.DICTIONARY -> R.drawable.ic_tab_dictionary_default
+        Tab.READER -> R.drawable.ic_tab_reader_default
+    }

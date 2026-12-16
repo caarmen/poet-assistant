@@ -14,15 +14,17 @@ import ca.rmen.android.poetassistant.theme.AppTheme
 fun PatternScreenContentSuccessPreview() {
     AppTheme {
         PatternScreenContent(
-            state = PatternScreenState.Success(
-                query = "example*",
-                entries = listOf(
-                    PatternEntry("example", true),
-                    PatternEntry("examples", false),
-                    PatternEntry("exampler", false)
+            state =
+                PatternScreenState.Success(
+                    query = "example*",
+                    entries =
+                        listOf(
+                            PatternEntry("example", true),
+                            PatternEntry("examples", false),
+                            PatternEntry("exampler", false),
+                        ),
+                    isCapped = false,
                 ),
-                isCapped = false
-            ),
             layout = Layout.EFFICIENT,
             externalAppMenuItemsProducer = { _ -> emptyList() },
             onSetFavorite = { _, _ -> },
@@ -38,13 +40,15 @@ fun PatternScreenContentSuccessPreview() {
 fun PatternScreenContentSuccessCappedPreview() {
     AppTheme {
         PatternScreenContent(
-            state = PatternScreenState.Success(
-                query = "test*",
-                entries = List(Constants.MAX_RESULTS) { index ->
-                    PatternEntry("word$index", index % 2 == 0)
-                },
-                isCapped = true
-            ),
+            state =
+                PatternScreenState.Success(
+                    query = "test*",
+                    entries =
+                        List(Constants.MAX_RESULTS) { index ->
+                            PatternEntry("word$index", index % 2 == 0)
+                        },
+                    isCapped = true,
+                ),
             layout = Layout.CLEAN,
             externalAppMenuItemsProducer = { _ -> emptyList() },
             onSetFavorite = { _, _ -> },

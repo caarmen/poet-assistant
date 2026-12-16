@@ -51,8 +51,8 @@ const val THESAURUS_SCREEN_CONTENT_LIST_TAG = "ThesaurusScreen_List"
  *
  * @param state The current thesaurus screen state.
  * @param layout The current layout setting.
- * @param isLargeScreen Whether the screen is large (e.g. tablet): large
- * screens show alternating row colors in the result list.
+ * @param isLargeScreen Whether the screen is large (e.g. tablet): large screens show alternating
+ *   row colors in the result list.
  * @param externalAppMenuItemsProducer Produces external app menu items for a word.
  * @param onSetFavorite Callback to request a change of the favorite status.
  * @param onSpeakWord Callback to request speaking a word.
@@ -81,76 +81,80 @@ fun ThesaurusScreenContent(
     modifier: Modifier = Modifier,
 ) {
     when (state) {
-        ThesaurusScreenState.Idle -> EmptyListWithoutQuery(
-            modifier = modifier.testTag(THESAURUS_SCREEN_CONTENT_EMPTY_TAG),
-        )
-
-        is ThesaurusScreenState.NotFound -> Column(modifier = modifier.fillMaxWidth()) {
-            ThesaurusHeader(
-                word = state.word,
-                isFavorite = state.isFavorite,
-                rhymeFilter = state.rhymeFilter,
-                onToggleFavorite = { onSetFavorite(state.word, it) },
-                onSpeakWord = { onSpeakWord(state.word) },
-                onSearchWeb = { onSearchWeb(state.word) },
-                onRhymeFilter = onRhymeFilter,
-                onClearRhymeFilter = onClearRhymeFilter,
-                modifier = Modifier.background(MaterialTheme.colorScheme.background),
+        ThesaurusScreenState.Idle ->
+            EmptyListWithoutQuery(
+                modifier = modifier.testTag(THESAURUS_SCREEN_CONTENT_EMPTY_TAG),
             )
-            HorizontalDivider()
-            Box(
-                modifier = Modifier.fillMaxSize().padding(bottom = 56.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.empty_thesaurus_list_with_query, state.word),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
 
-        is ThesaurusScreenState.Success -> LazyColumn(
-            modifier = modifier.fillMaxWidth().testTag(THESAURUS_SCREEN_CONTENT_LIST_TAG),
-        ) {
-            stickyHeader {
-                Column {
-                    ThesaurusHeader(
-                        word = state.word,
-                        isFavorite = state.isFavorite,
-                        rhymeFilter = state.rhymeFilter,
-                        onToggleFavorite = { onSetFavorite(state.word, it) },
-                        onSpeakWord = { onSpeakWord(state.word) },
-                        onSearchWeb = { onSearchWeb(state.word) },
-                        onRhymeFilter = onRhymeFilter,
-                        onClearRhymeFilter = onClearRhymeFilter,
-                        modifier = Modifier.background(MaterialTheme.colorScheme.background),
-                    )
-                    HorizontalDivider()
-                }
-            }
-            itemsIndexed(state.entries) { index, item ->
-                // The alternating row background uses the position in the
-                // full item list: headings and subheadings count toward it.
-                // Even rows keep the theme background; odd rows use the
-                // theme surface.
-                val rowBackgroundColor = if (isLargeScreen) {
-                    if (index % 2 == 0) MaterialTheme.colorScheme.background
-                    else MaterialTheme.colorScheme.surface
-                } else {
-                    null
-                }
-                ThesaurusItem(
-                    item = item,
-                    layout = layout,
-                    externalAppMenuItemsProducer = externalAppMenuItemsProducer,
-                    onSetFavorite = onSetFavorite,
-                    onCopy = onCopy,
-                    onSearchInTab = onSearchInTab,
-                    onExternalAppSelected = onExternalAppSelected,
-                    rowBackgroundColor = rowBackgroundColor,
+        is ThesaurusScreenState.NotFound ->
+            Column(modifier = modifier.fillMaxWidth()) {
+                ThesaurusHeader(
+                    word = state.word,
+                    isFavorite = state.isFavorite,
+                    rhymeFilter = state.rhymeFilter,
+                    onToggleFavorite = { onSetFavorite(state.word, it) },
+                    onSpeakWord = { onSpeakWord(state.word) },
+                    onSearchWeb = { onSearchWeb(state.word) },
+                    onRhymeFilter = onRhymeFilter,
+                    onClearRhymeFilter = onClearRhymeFilter,
+                    modifier = Modifier.background(MaterialTheme.colorScheme.background),
                 )
+                HorizontalDivider()
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(bottom = 56.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.empty_thesaurus_list_with_query, state.word),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
-        }
+
+        is ThesaurusScreenState.Success ->
+            LazyColumn(
+                modifier = modifier.fillMaxWidth().testTag(THESAURUS_SCREEN_CONTENT_LIST_TAG),
+            ) {
+                stickyHeader {
+                    Column {
+                        ThesaurusHeader(
+                            word = state.word,
+                            isFavorite = state.isFavorite,
+                            rhymeFilter = state.rhymeFilter,
+                            onToggleFavorite = { onSetFavorite(state.word, it) },
+                            onSpeakWord = { onSpeakWord(state.word) },
+                            onSearchWeb = { onSearchWeb(state.word) },
+                            onRhymeFilter = onRhymeFilter,
+                            onClearRhymeFilter = onClearRhymeFilter,
+                            modifier = Modifier.background(MaterialTheme.colorScheme.background),
+                        )
+                        HorizontalDivider()
+                    }
+                }
+                itemsIndexed(state.entries) { index, item ->
+                    // The alternating row background uses the position in the
+                    // full item list: headings and subheadings count toward it.
+                    // Even rows keep the theme background; odd rows use the
+                    // theme surface.
+                    val rowBackgroundColor =
+                        if (isLargeScreen) {
+                            if (index % 2 == 0) MaterialTheme.colorScheme.background
+                            else MaterialTheme.colorScheme.surface
+                        } else {
+                            null
+                        }
+                    ThesaurusItem(
+                        item = item,
+                        layout = layout,
+                        externalAppMenuItemsProducer = externalAppMenuItemsProducer,
+                        onSetFavorite = onSetFavorite,
+                        onCopy = onCopy,
+                        onSearchInTab = onSearchInTab,
+                        onExternalAppSelected = onExternalAppSelected,
+                        rowBackgroundColor = rowBackgroundColor,
+                    )
+                }
+            }
     }
 }

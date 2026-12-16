@@ -29,25 +29,24 @@ import java.util.TimeZone
 import javax.inject.Inject
 
 /**
- * Generates the words-of-the-day history: for each of the last
- * [HISTORY_SIZE] days, [WotdSelection] picks one word from the candidate
- * words in the interesting-frequency range.
+ * Generates the words-of-the-day history: for each of the last [HISTORY_SIZE] days, [WotdSelection]
+ * picks one word from the candidate words in the interesting-frequency range.
  *
- * The word selection uses UTC days, while the date is formatted for display
- * in the default timezone.
+ * The word selection uses UTC days, while the date is formatted for display in the default
+ * timezone.
  *
- * @param dictionaryRepository The dictionary repository for candidate words.
- * The repository performs its queries on the IO dispatcher.
+ * @param dictionaryRepository The dictionary repository for candidate words. The repository
+ *   performs its queries on the IO dispatcher.
  * @param application The application for formatting dates.
  */
-class GetDailySeedWotdHistoryUseCase @Inject constructor(
+class GetDailySeedWotdHistoryUseCase
+@Inject
+constructor(
     private val dictionaryRepository: DictionaryRepository,
     private val application: Application,
 ) : GetWotdHistoryUseCase {
     companion object {
-        /**
-         * Number of days of history to show.
-         */
+        /** Number of days of history to show. */
         private const val HISTORY_SIZE = 100
     }
 
@@ -55,20 +54,20 @@ class GetDailySeedWotdHistoryUseCase @Inject constructor(
         invoke(favoriteWords, WotdSelection.todayUtc())
 
     /**
-     * Generates the history of words of the day for the days ending at the
-     * given date. The given calendar is read-only for this use case: it is
-     * not modified.
+     * Generates the history of words of the day for the days ending at the given date. The given
+     * calendar is read-only for this use case: it is not modified.
      *
      * @param favoriteWords The current set of favorite words.
      * @param asOf The last day of the history.
-     * @return one history entry per day, starting with the given day; an
-     *         empty list if the dictionary DB is not loaded.
+     * @return one history entry per day, starting with the given day; an empty list if the
+     *   dictionary DB is not loaded.
      */
     suspend operator fun invoke(favoriteWords: Set<String>, asOf: Calendar): List<WotdHistoryItem> {
-        val candidates = dictionaryRepository.getWordsInFrequencyRange(
-            InterestingWords.MIN_INTERESTING_FREQUENCY,
-            InterestingWords.MAX_INTERESTING_FREQUENCY
-        )
+        val candidates =
+            dictionaryRepository.getWordsInFrequencyRange(
+                InterestingWords.MIN_INTERESTING_FREQUENCY,
+                InterestingWords.MAX_INTERESTING_FREQUENCY,
+            )
         if (candidates.isEmpty()) return emptyList()
 
         // The word for each day is derived from the start of the UTC day.
@@ -78,11 +77,12 @@ class GetDailySeedWotdHistoryUseCase @Inject constructor(
         calendarDisplay.timeZone = TimeZone.getDefault()
         return buildList {
             repeat(HISTORY_SIZE) {
-                val date = DateUtils.formatDateTime(
-                    application,
-                    calendarDisplay.timeInMillis,
-                    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL
-                )
+                val date =
+                    DateUtils.formatDateTime(
+                        application,
+                        calendarDisplay.timeInMillis,
+                        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL,
+                    )
                 val word = WotdSelection.pick(candidates, calendar)
                 add(WotdHistoryItem(word, date, favoriteWords.contains(word)))
                 calendar.add(Calendar.DAY_OF_YEAR, -1)

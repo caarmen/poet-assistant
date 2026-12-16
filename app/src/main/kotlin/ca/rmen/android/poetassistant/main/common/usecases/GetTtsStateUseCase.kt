@@ -21,26 +21,25 @@ package ca.rmen.android.poetassistant.main.common.usecases
 
 import ca.rmen.android.poetassistant.Tts
 import ca.rmen.android.poetassistant.TtsState
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
 /**
- * Use case for observing the text-to-speech state.
- * Wraps the existing Tts class; the ViewModels never touch it directly.
+ * Use case for observing the text-to-speech state. Wraps the existing Tts class; the ViewModels
+ * never touch it directly.
  *
  * @param tts The text-to-speech service.
  */
-class GetTtsStateUseCase @Inject constructor(
+class GetTtsStateUseCase
+@Inject
+constructor(
     private val tts: Tts,
 ) {
 
-    /**
-     * The flow of TTS state changes.
-     */
+    /** The flow of TTS state changes. */
     operator fun invoke(): Flow<TtsState?> = tts.ttsFlow
 
-    /**
-     * The current TTS state, for initial UI state.
-     */
-    val current: TtsState? get() = tts.getTtsState()
+    /** The current TTS state, for initial UI state. */
+    val current: TtsState?
+        get() = tts.getTtsState()
 }

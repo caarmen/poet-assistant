@@ -31,8 +31,10 @@ import javax.inject.Inject
  *
  * @param context The application context for accessing string resources.
  */
-class CreateThesaurusShareUseCase @Inject constructor(
-    @param:ApplicationContext private val context: Context
+class CreateThesaurusShareUseCase
+@Inject
+constructor(
+    @param:ApplicationContext private val context: Context,
 ) {
 
     /**
@@ -43,20 +45,31 @@ class CreateThesaurusShareUseCase @Inject constructor(
      * @param entries The result list items.
      * @return Share object with title and formatted content ready for sharing.
      */
-    operator fun invoke(word: String, filter: String?, entries: List<ThesaurusListItem>): Share = Share(
-        title = context.getString(R.string.share),
-        content = buildString {
-            append(
-                if (filter.isNullOrEmpty()) context.getString(R.string.share_thesaurus_title, word)
-                else context.getString(R.string.share_thesaurus_title_with_filter, word, filter)
-            )
-            entries.forEach { item ->
-                when (item) {
-                    is ThesaurusListItem.WordTypeHeading -> append(context.getString(R.string.share_rt_heading, item.text))
-                    is ThesaurusListItem.RelationTypeHeading -> append(context.getString(R.string.share_rt_subheading, item.text))
-                    is ThesaurusListItem.Word -> append(context.getString(R.string.share_rt_entry, item.word))
-                }
-            }
-        }
-    )
+    operator fun invoke(word: String, filter: String?, entries: List<ThesaurusListItem>): Share =
+        Share(
+            title = context.getString(R.string.share),
+            content =
+                buildString {
+                    append(
+                        if (filter.isNullOrEmpty())
+                            context.getString(R.string.share_thesaurus_title, word)
+                        else
+                            context.getString(
+                                R.string.share_thesaurus_title_with_filter,
+                                word,
+                                filter,
+                            ),
+                    )
+                    entries.forEach { item ->
+                        when (item) {
+                            is ThesaurusListItem.WordTypeHeading ->
+                                append(context.getString(R.string.share_rt_heading, item.text))
+                            is ThesaurusListItem.RelationTypeHeading ->
+                                append(context.getString(R.string.share_rt_subheading, item.text))
+                            is ThesaurusListItem.Word ->
+                                append(context.getString(R.string.share_rt_entry, item.word))
+                        }
+                    }
+                },
+        )
 }

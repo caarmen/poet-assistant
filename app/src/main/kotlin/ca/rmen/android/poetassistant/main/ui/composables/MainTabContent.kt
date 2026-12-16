@@ -51,7 +51,7 @@ fun MainTabContent(
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         when (tab) {
             Tab.RHYMER -> {
@@ -63,9 +63,9 @@ fun MainTabContent(
                     onSearchInTab = onSearchInTab,
                     onSnackbarText = onSnackbarText,
                     isLargeScreen = isLargeScreen,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(rememberNestedScrollInteropConnection())
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .nestedScroll(rememberNestedScrollInteropConnection()),
                 )
             }
 
@@ -78,9 +78,9 @@ fun MainTabContent(
                     isLargeScreen = isLargeScreen,
                     onSearchInTab = onSearchInTab,
                     onSnackbarText = onSnackbarText,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(rememberNestedScrollInteropConnection())
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .nestedScroll(rememberNestedScrollInteropConnection()),
                 )
             }
 
@@ -90,9 +90,9 @@ fun MainTabContent(
                     onQueryConsumed = onQueryDictionaryConsumed,
                     shareRequested = shareRequestedDictionary,
                     onShareConsumed = onShareDictionaryConsumed,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(rememberNestedScrollInteropConnection())
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .nestedScroll(rememberNestedScrollInteropConnection()),
                 )
             }
 
@@ -102,11 +102,10 @@ fun MainTabContent(
                     onSnackbarText = onSnackbarText,
                     onTtsError = {},
                     onImeClosed = onImeClosed,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(rememberNestedScrollInteropConnection()),
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .nestedScroll(rememberNestedScrollInteropConnection()),
                 )
-
             }
 
             Tab.FAVORITES -> {
@@ -115,9 +114,9 @@ fun MainTabContent(
                     onShareConsumed = onShareFavoritesConsumed,
                     onSearchInTab = onSearchInTab,
                     onSnackbarText = onSnackbarText,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(rememberNestedScrollInteropConnection())
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .nestedScroll(rememberNestedScrollInteropConnection()),
                 )
             }
 
@@ -129,9 +128,9 @@ fun MainTabContent(
                     onShareConsumed = onSharePatternConsumed,
                     onSearchInTab = onSearchInTab,
                     onSnackbarText = onSnackbarText,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(rememberNestedScrollInteropConnection())
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .nestedScroll(rememberNestedScrollInteropConnection()),
                 )
             }
 
@@ -141,9 +140,9 @@ fun MainTabContent(
                     onShareConsumed = onShareWotdConsumed,
                     onSearchInTab = onSearchInTab,
                     onSnackbarText = onSnackbarText,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(rememberNestedScrollInteropConnection())
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .nestedScroll(rememberNestedScrollInteropConnection()),
                 )
         }
     }

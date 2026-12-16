@@ -26,17 +26,16 @@ import android.util.Log
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.di.IODispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 
-/**
- * [PoemFileRepository] reading and writing poem files through the
- * [Context.contentResolver].
- */
+/** [PoemFileRepository] reading and writing poem files through the [Context.contentResolver]. */
 @Singleton
-class ContentResolverPoemFileRepository @Inject constructor(
+class ContentResolverPoemFileRepository
+@Inject
+constructor(
     @ApplicationContext private val context: Context,
     @IODispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : PoemFileRepository {
