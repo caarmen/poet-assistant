@@ -24,7 +24,6 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.text.TextUtils
 import android.util.Log
-import androidx.annotation.MainThread
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import ca.rmen.android.poetassistant.di.MainDispatcher
@@ -108,7 +107,6 @@ class Tts(
      * Force a reinitialization of the TextToSpeech.
      * One use case: if the user changed the default engine, a restart is required to get the new list of voices.
      */
-    @MainThread
     fun restart() {
         Log.v(TAG, "restart")
         shutdown()
@@ -143,7 +141,6 @@ class Tts(
         mTextToSpeech?.stop()
     }
 
-    @MainThread
     fun shutdown() {
         collectorJobs.forEach { it.cancel() }
         collectorJobs.clear()
