@@ -2,6 +2,7 @@ package ca.rmen.android.poetassistant.main.ui.composables
 
 import android.content.res.Resources
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -14,6 +15,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
@@ -27,13 +29,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.Search
 import ca.rmen.android.poetassistant.main.MainScreenViewModel
+import ca.rmen.android.poetassistant.main.Search
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
@@ -43,6 +48,7 @@ import ca.rmen.android.poetassistant.navigation.About
 import ca.rmen.android.poetassistant.navigation.AppNavKey
 import ca.rmen.android.poetassistant.navigation.Settings
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun MainScreen(
@@ -62,7 +68,7 @@ fun MainScreen(
     val isLargeScreen: Boolean =
         LocalActivity.current?.let {
             calculateWindowSizeClass(it).widthSizeClass != WindowWidthSizeClass.Compact
-        }?: false
+        } ?: false
 
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -218,37 +224,59 @@ fun MainScreen(
     }
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class) val tabBarDisplay = tabBarDisplay(calculateWindowSizeClass(LocalActivity.current!!))
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    // Show the search bar again when switching tabs
+    LaunchedEffect(pagerState.currentPage) {
+        scrollBehavior.state.heightOffset = 0f
+    }
+
     Scaffold(
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
         },
         topBar = {
-            Column(
+            Box(
                 modifier = Modifier.windowInsetsPadding(
                     WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
                 )
             ) {
-                MainSearchBar(
-                    isLargeScreen = isLargeScreen,
-                    menuItems = { menuItems },
-                    onSearch = ::search,
-                    onExpandedChange = {},
-                )
-                MainTabBarContent(
-                    selectedTabIndex = pagerState.currentPage,
-                    showTabText = tabBarDisplay.showText,
-                    showTabIcons = tabBarDisplay.showIcons,
-                    pages = pages,
-                    onTabClicked = { index ->
-                        coroutineScope.launch {
-                            // Call scroll to on pagerState
-                            pagerState.scrollToPage(index)
+                Column(
+                    modifier = Modifier
+                        .clipToBounds() // don't draw behind the status bar
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            // How far it's allowed to collapse
+                            scrollBehavior.state.heightOffsetLimit = -placeable.height.toFloat()
+                            val offset = scrollBehavior.state.heightOffset.roundToInt()
+                            val height = (placeable.height + offset).coerceAtLeast(0)
+                            layout(placeable.width, height) {
+                                placeable.placeRelative(0, offset)
+                            }
                         }
-                    },
-                )
+                ) {
+                    MainSearchBar(
+                        isLargeScreen = isLargeScreen,
+                        menuItems = { menuItems },
+                        onSearch = ::search,
+                        onExpandedChange = {},
+                    )
+                    MainTabBarContent(
+                        selectedTabIndex = pagerState.currentPage,
+                        showTabText = tabBarDisplay.showText,
+                        showTabIcons = tabBarDisplay.showIcons,
+                        pages = pages,
+                        onTabClicked = { index ->
+                            coroutineScope.launch {
+                                // Call scroll to on pagerState
+                                pagerState.scrollToPage(index)
+                            }
+                        },
+                    )
+                }
             }
         },
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { contentPadding ->
         HorizontalPager(
             state = pagerState,
