@@ -81,10 +81,10 @@ open class MainActivityImpl : ComponentActivity() {
             }
             DisposableEffect(darkTheme) {
                 enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(
+                    statusBarStyle = if (darkTheme) SystemBarStyle.light(
                         android.graphics.Color.TRANSPARENT,
-                        android.graphics.Color.TRANSPARENT
-                    ) { darkTheme },
+                        android.graphics.Color.TRANSPARENT,
+                    ) else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
                     navigationBarStyle = SystemBarStyle.auto(
                         android.graphics.Color.argb(0xe6, 0xff, 0xff, 0xff),
                         android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
