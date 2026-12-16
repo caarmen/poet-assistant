@@ -52,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -68,10 +69,13 @@ import ca.rmen.android.poetassistant.settings.SettingsSnackbar
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.Theme
 
+const val SETTINGS_TOP_BAR_TITLE_TAG = "SETTINGS_TOP_BAR_TITLE"
+
 // Test tags for the interface-section rows, which are defined here.
 const val SETTINGS_THEME_ROW_TAG = "PREF_THEME"
 const val SETTINGS_LAYOUT_ROW_TAG = "PREF_LAYOUT"
 const val SETTINGS_SELECTION_LOOKUP_ROW_TAG = "PREF_SELECTION_LOOKUP"
+
 
 // A compile-time inlined string constant: safe to reference on any API
 // level. Every use is guarded by an SDK_INT check.
@@ -200,7 +204,7 @@ fun SettingsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.title_activity_settings)) },
+                title = { Text(stringResource(R.string.title_activity_settings), modifier=Modifier.testTag(SETTINGS_TOP_BAR_TITLE_TAG)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
                         Icon(
