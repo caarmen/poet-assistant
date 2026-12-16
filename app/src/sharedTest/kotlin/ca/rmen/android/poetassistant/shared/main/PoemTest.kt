@@ -198,7 +198,6 @@ class PoemTest {
     }
 
     private fun getPopupView(label: String): ViewInteraction {
-        SystemClock.sleep(220)
         composeTestRule.waitForIdle()
         try {
             val result = onView(withText(equalToIgnoringCase(label))).inRoot(isPlatformPopup())

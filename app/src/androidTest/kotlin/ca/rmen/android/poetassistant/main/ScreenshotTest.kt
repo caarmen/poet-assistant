@@ -20,10 +20,8 @@ package ca.rmen.android.poetassistant.main
 
 import android.app.Application
 import android.graphics.Bitmap
-import android.os.SystemClock
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.Espresso
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.screenshot.ScreenCapture
@@ -121,7 +119,6 @@ class ScreenshotTest {
         takeScreenshot("dictionary")
         TestUiUtils.swipeViewPagerLeft(composeTestRule, 1)
         TestAppUtils.typePoem(composeTestRule, "Roses are red.\nViolets are blue.\nIf you are a poet,\nthis app is for you.")
-        SystemClock.sleep(1000)
         takeScreenshot("composer")
         TestUiUtils.swipeViewPagerLeft(composeTestRule, 1)
         takeScreenshot("favorites")
@@ -132,7 +129,6 @@ class ScreenshotTest {
     private fun starWords(vararg words: String) {
         for (word in words) {
             TestAppUtils.search(composeTestRule, word)
-            Espresso.onIdle()
             TestAppUtils.starQueryWord(composeTestRule, testTag = RHYMER_HEADER_STAR_TAG)
         }
     }
@@ -155,8 +151,6 @@ class ScreenshotTest {
 
     // https://stackoverflow.com/questions/38519568/how-to-take-screenshot-at-the-point-where-test-fail-in-espresso
     private fun takeScreenshot(filename: String) {
-        SystemClock.sleep(500) // :(
-        Espresso.onIdle()
         val capture = Screenshot.capture()
         capture.setName(filename)
         capture.setFormat(Bitmap.CompressFormat.PNG)

@@ -19,9 +19,10 @@
 
 package ca.rmen.android.poetassistant.shared.main
 
+import android.app.Application
 import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusEntry
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.data.ThesaurusRepository
 import ca.rmen.android.poetassistant.main.rules.ActivityTestRules
@@ -55,7 +56,7 @@ class EmbeddedDbThesaurusRepositoryTest {
 
     @Before
     fun setUp() {
-        context = InstrumentationRegistry.getInstrumentation().targetContext
+        context = ApplicationProvider.getApplicationContext<Application>()
         ActivityTestRules.beforeActivityLaunched(context)
         hiltTestRule.inject()
     }

@@ -21,8 +21,8 @@ package ca.rmen.android.poetassistant.shared.main
 
 import android.app.Application
 import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymeResult
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymesRepository
@@ -70,7 +70,7 @@ class LookupThesaurusEntryUseCaseTest {
 
     @Before
     fun setUp() {
-        context = InstrumentationRegistry.getInstrumentation().targetContext
+        context = ApplicationProvider.getApplicationContext<Application>()
         ActivityTestRules.beforeActivityLaunched(context)
         hiltTestRule.inject()
         useCase = LookupThesaurusEntryUseCase(

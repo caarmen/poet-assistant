@@ -20,6 +20,7 @@
 package ca.rmen.android.poetassistant.shared.main
 
 import android.Manifest
+import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
@@ -39,13 +40,13 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.BuildConfig
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.hasNonEmptyText
@@ -216,7 +217,7 @@ class RandomWordTest {
         }
         clickPreference(composeTestRule, composeTestRule.activity, R.string.wotd_setting_title)
         composeTestRule.waitForIdle()
-        val notificationManager = getInstrumentation().targetContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notificationManager = ApplicationProvider.getApplicationContext<Application>().getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         assertNotNull(notificationManager)
         val activeNotifications = notificationManager.activeNotifications
         var foundNotification = false

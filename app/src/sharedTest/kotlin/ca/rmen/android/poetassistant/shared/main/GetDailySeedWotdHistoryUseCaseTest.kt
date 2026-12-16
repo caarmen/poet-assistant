@@ -22,8 +22,8 @@ package ca.rmen.android.poetassistant.shared.main
 import android.app.Application
 import android.content.Context
 import android.text.format.DateUtils
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryRepository
 import ca.rmen.android.poetassistant.main.rules.ActivityTestRules
 import ca.rmen.android.poetassistant.main.wotd.usecases.GetDailySeedWotdHistoryUseCase
@@ -60,7 +60,7 @@ class GetDailySeedWotdHistoryUseCaseTest {
 
     @Before
     fun setUp() {
-        context = InstrumentationRegistry.getInstrumentation().targetContext
+        context = ApplicationProvider.getApplicationContext<Application>()
         ActivityTestRules.beforeActivityLaunched(context)
         hiltTestRule.inject()
         useCase = GetDailySeedWotdHistoryUseCase(

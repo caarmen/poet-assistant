@@ -53,13 +53,11 @@ class FavoritesScreenViewModel @Inject constructor(
 
     /**
      * Snackbar message resource ID to display. Null means no snackbar should be shown.
-     * Observed by the Fragment to show/hide snackbar in the legacy View system.
      */
     @StringRes val snackbarTextResId: StateFlow<Int?> field = MutableStateFlow(null)
 
     /**
      * Share data to be shared. Null means no share action is pending.
-     * Observed by the Fragment to trigger the share intent.
      */
     val share: StateFlow<Share?> field = MutableStateFlow(null)
 

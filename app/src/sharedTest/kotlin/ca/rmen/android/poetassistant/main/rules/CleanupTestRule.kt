@@ -1,6 +1,7 @@
 package ca.rmen.android.poetassistant.main.rules
 
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import android.app.Application
+import androidx.test.core.app.ApplicationProvider
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
@@ -14,10 +15,10 @@ class CleanupTestRule : TestRule {
         return object : Statement() {
             override fun evaluate() {
                 try {
-                    ActivityTestRules.beforeActivityLaunched(getInstrumentation().targetContext)
+                    ActivityTestRules.beforeActivityLaunched(ApplicationProvider.getApplicationContext<Application>())
                     base?.evaluate()
                 } finally {
-                    ActivityTestRules.afterActivityFinished(getInstrumentation().targetContext)
+                    ActivityTestRules.afterActivityFinished(ApplicationProvider.getApplicationContext<Application>())
                 }
             }
         }

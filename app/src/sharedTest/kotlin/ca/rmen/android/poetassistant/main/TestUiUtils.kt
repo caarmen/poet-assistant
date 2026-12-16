@@ -19,6 +19,7 @@
 
 package ca.rmen.android.poetassistant.main
 
+import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
@@ -40,8 +41,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
-import androidx.compose.ui.text.intl.Locale
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import androidx.test.core.app.ApplicationProvider
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MENU_OVERFLOW_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
@@ -56,7 +56,7 @@ object TestUiUtils {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag(MENU_OVERFLOW_TAG).performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText(getInstrumentation().targetContext.getString(titleRes)).performClick()
+        composeTestRule.onNodeWithText(ApplicationProvider.getApplicationContext<Application>().getString(titleRes)).performClick()
         composeTestRule.waitForIdle()
     }
 
@@ -76,7 +76,7 @@ object TestUiUtils {
     }
 
     fun checkTitleStripOrTab(composeTestRule: ComposeTestRule, @StringRes titleRes: Int) {
-        val context = getInstrumentation().targetContext
+        val context = ApplicationProvider.getApplicationContext<Application>()
         val tabTitle = context.getString(titleRes)
         val tabTitleNodeExists = composeTestRule.onAllNodesWithTag("tab_$tabTitle", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         if (tabTitleNodeExists) {

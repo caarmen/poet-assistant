@@ -1,5 +1,6 @@
 package ca.rmen.android.poetassistant.shared.main
 
+import android.app.Application
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.annotation.StringRes
@@ -18,8 +19,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.lifecycle.SavedStateHandle
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.ui.composables.ITEM_DICTIONARY_TAG
@@ -96,7 +97,7 @@ class PatternScreenTest {
     @Before
     fun setUp() {
         hiltTestRule.inject()
-        context = InstrumentationRegistry.getInstrumentation().targetContext
+        context = ApplicationProvider.getApplicationContext<Application>()
         viewModel = PatternScreenViewModel(
             savedStateHandle = SavedStateHandle(),
             settingsRepository = settingsRepository,

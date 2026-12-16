@@ -20,11 +20,13 @@
 package ca.rmen.android.poetassistant.main
 
 
+import android.app.Application
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
@@ -81,7 +83,7 @@ class TaskStackTest {
 
     private fun deepLinkAfterThemeChangeTest(deepLinkUrl: String) {
         // Change the theme: launch MainActivity, navigate to Settings via UI
-        val context = getInstrumentation().targetContext
+        val context = ApplicationProvider.getApplicationContext<Application>()
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, context, R.string.pref_theme_title)
         composeTestRule.onNode(hasText(context.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()

@@ -20,7 +20,6 @@
 package ca.rmen.android.poetassistant.main
 
 
-import android.os.SystemClock
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextClearance
@@ -79,7 +78,6 @@ class PoemTest {
 
         UiDevice.getInstance(getInstrumentation()).pressBack()
         composeTestRule.onNodeWithTag(READER_POEM_TEXT_FIELD_TAG).performTextClearance()
-        SystemClock.sleep(250)
         typeAndSpeakPoem(composeTestRule, "Will export some text which is a bit longer")
         openMenuItem(composeTestRule, R.string.share_poem_audio)
         assertTrue(poemFile.exists())
