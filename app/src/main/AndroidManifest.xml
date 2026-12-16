@@ -75,18 +75,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data
-                    android:host="rhymer"
-                    android:scheme="poetassistant" />
-                <data
-                    android:host="thesaurus"
-                    android:scheme="poetassistant" />
-                <data
-                    android:host="dictionary"
-                    android:scheme="poetassistant" />
-                <data
-                    android:host="query"
-                    android:scheme="poetassistant" />
+                <data android:scheme="poetassistant" />
+                <data android:host="rhymer" />
+                <data android:host="thesaurus" />
+                <data android:host="dictionary" />
+                <data android:host="query" />
             </intent-filter>
         </activity>
 
