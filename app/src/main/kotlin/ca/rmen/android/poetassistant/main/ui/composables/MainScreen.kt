@@ -2,6 +2,7 @@ package ca.rmen.android.poetassistant.main.ui.composables
 
 import android.content.res.Resources
 import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -231,6 +232,17 @@ fun MainScreen(
         scrollBehavior.state.heightOffset = 0f
     }
 
+    val expandTopBar: () -> Unit = {
+        coroutineScope.launch {
+            animate(
+                initialValue = scrollBehavior.state.heightOffset,
+                targetValue = 0f,
+            ) { value, _ ->
+                scrollBehavior.state.heightOffset = value
+            }
+        }
+    }
+
     Scaffold(
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
@@ -289,6 +301,7 @@ fun MainScreen(
             MainTabContent(
                 isLargeScreen = isLargeScreen,
                 tab = tab,
+                onImeClosed = expandTopBar,
                 onQueryDictionaryConsumed = { queryDictionary = null },
                 onQueryPatternConsumed = { queryPattern = null },
                 onQueryRhymerConsumed = { queryRhymer = null },
