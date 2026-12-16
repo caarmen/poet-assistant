@@ -4,12 +4,18 @@ import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.theme.AppTheme
 import ca.rmen.android.poetassistant.navigation.AppNavHost
+import ca.rmen.android.poetassistant.settings.Theme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
@@ -54,12 +60,31 @@ open class MainActivityImpl : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge() // initial default; updated below on theme changes
         volumeControlStream = AudioManager.STREAM_MUSIC
         processIntent(intent)
 
         setContent {
-            AppTheme {
+            val theme by mainScreenViewModel.theme.collectAsStateWithLifecycle()
+            val darkTheme = when (theme) {
+                Theme.DARK -> true
+                Theme.LIGHT -> false
+                Theme.AUTO -> isSystemInDarkTheme()
+            }
+            DisposableEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT
+                    ) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        android.graphics.Color.argb(0xe6, 0xff, 0xff, 0xff),
+                        android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+                    ) { darkTheme }
+                )
+                onDispose{}
+            }
+            AppTheme(darkTheme = darkTheme) {
                 AppNavHost(
                     mainScreenViewModel = mainScreenViewModel,
                 )
