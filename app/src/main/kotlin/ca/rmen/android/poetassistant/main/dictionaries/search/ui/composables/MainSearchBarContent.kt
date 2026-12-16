@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 - current Carmen Alvarez
+ * Copyright (c) 2016-present Carmen Alvarez
  *
  * This file is part of Poet Assistant.
  *
