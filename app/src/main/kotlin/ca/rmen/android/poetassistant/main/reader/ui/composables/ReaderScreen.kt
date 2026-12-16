@@ -19,6 +19,7 @@
 
 package ca.rmen.android.poetassistant.main.reader.ui.composables
 
+import android.text.Html
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,7 +48,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.compat.HtmlCompat
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.reader.ReaderScreenViewModel
 import ca.rmen.android.poetassistant.main.reader.data.Poem
@@ -119,7 +119,7 @@ fun ReaderScreen(
     val eventSnackbarText = when (val currentEvent = event) {
         null -> null
         is ReaderScreenViewModel.ReaderEvent.TtsError ->
-            HtmlCompat.fromHtml(stringResource(R.string.tts_error)).toString()
+            Html.fromHtml(stringResource(R.string.tts_error)).toString()
         is ReaderScreenViewModel.ReaderEvent.PoemOpened ->
             stringResource(R.string.file_opened, currentEvent.fileName ?: "")
         is ReaderScreenViewModel.ReaderEvent.PoemSaved ->
