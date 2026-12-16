@@ -211,7 +211,7 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
         val file = getAudioFile()
         return if (file != null) {
             // Bring up the chooser to share the file.
-            val sendIntent = Intent()
+            val sendIntent = Intent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             sendIntent.action = Intent.ACTION_SEND
             val uri =
                 FileProvider.getUriForFile(
