@@ -24,6 +24,7 @@ fun MainTabContent(
     isLargeScreen: Boolean,
     tab: Tab,
     modifier: Modifier = Modifier,
+    onImeClosed: () -> Unit = {},
     onQueryDictionaryConsumed: () -> Unit = {},
     onQueryPatternConsumed: () -> Unit = {},
     onQueryRhymerConsumed: () -> Unit = {},
@@ -100,11 +101,7 @@ fun MainTabContent(
                     onMenuChanged = onReaderMenuChanged,
                     onSnackbarText = onSnackbarText,
                     onTtsError = {},
-                    onImeClosed = {
-                        // TODO(Step 3): replace with an onRequestAppBarExpand callback;
-                        // MainScreen will reset the TopAppBarScrollBehavior state to
-                        // force the app bar expanded.
-                    },
+                    onImeClosed = onImeClosed,
                     modifier = Modifier
                         .fillMaxSize()
                         .nestedScroll(rememberNestedScrollInteropConnection()),

@@ -9,13 +9,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.toUpperCase
+import androidx.compose.ui.unit.Dp
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
 
@@ -30,26 +34,36 @@ fun MainTabBarContent(
     onTabClicked: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
+    PrimaryTabRow(
+        selectedTabIndex = selectedTabIndex,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = MaterialTheme.colorScheme.primary,
+        indicator = {
+            TabRowDefaults.PrimaryIndicator(
+                modifier = Modifier.tabIndicatorOffset(selectedTabIndex, matchContentSize = true),
+                width = Dp.Unspecified,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+        },
+        modifier = modifier,
+    ) {
         pages.forEachIndexed { index, tab ->
             val tabLabel = tabName(tab)
-            val color =
-                if (selectedTabIndex == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             Tab(
                 text = if (showTabText) {
-                    { Text(tabLabel, color = color) }
+                    { Text(tabLabel) }
                 } else null,
                 icon = if (showTabIcons) {
                     {
                         Icon(
                             painterResource(tabIcon(tab)),
                             contentDescription = tabLabel,
-                            tint = color,
                         )
                     }
                 } else null,
                 selected = selectedTabIndex == index,
-                onClick = { onTabClicked(index) }
+                unselectedContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                onClick = { onTabClicked(index) },
             )
         }
     }
@@ -61,13 +75,13 @@ fun MainTabBarContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface),
+                .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = tabName(pages[selectedTabIndex]),
+                text = tabName(pages[selectedTabIndex]).toUpperCase(LocalLocale.current),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.testTag(TABS_TITLE_STRIP_LABEL_TAG)
             )
         }

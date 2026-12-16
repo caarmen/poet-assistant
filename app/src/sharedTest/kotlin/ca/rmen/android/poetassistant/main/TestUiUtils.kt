@@ -40,6 +40,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.text.intl.Locale
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MENU_OVERFLOW_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
@@ -82,7 +83,7 @@ object TestUiUtils {
             composeTestRule.onNodeWithTag("tab_$tabTitle").assertIsSelected()
         } else {
             composeTestRule.onNodeWithTag(TABS_TITLE_STRIP_LABEL_TAG).assertIsDisplayed()
-                .assertTextEquals(tabTitle)
+                .assertTextEquals(tabTitle.uppercase())
         }
     }
 
