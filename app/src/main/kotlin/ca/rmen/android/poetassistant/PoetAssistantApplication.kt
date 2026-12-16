@@ -22,7 +22,6 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import ca.rmen.android.poetassistant.main.wotd.work.WotdMigration
-import ca.rmen.android.poetassistant.settings.usecases.ApplyThemeUseCase
 import dagger.hilt.android.HiltAndroidApp
 import ca.rmen.android.poetassistant.di.IODispatcher
 import kotlinx.coroutines.CoroutineDispatcher
@@ -38,9 +37,6 @@ class PoetAssistantApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var wotdMigration: WotdMigration
-
-    @Inject
-    lateinit var applyThemeUseCase: ApplyThemeUseCase
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -58,6 +54,5 @@ class PoetAssistantApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         scope.launch { wotdMigration.migrate() }
-        applyThemeUseCase()
     }
 }

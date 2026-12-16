@@ -32,20 +32,21 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.about.AboutActivity
 import ca.rmen.android.poetassistant.main.Search
 import ca.rmen.android.poetassistant.main.MainScreenViewModel
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem
-import ca.rmen.android.poetassistant.settings.SettingsActivity
+import ca.rmen.android.poetassistant.navigation.About
+import ca.rmen.android.poetassistant.navigation.AppNavKey
+import ca.rmen.android.poetassistant.navigation.Settings
 import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
     mainScreenViewModel: MainScreenViewModel,
-    onStartActivity: (Class<*>) -> Unit,
+    onNavigate: (AppNavKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val defaultPages = listOf(
@@ -147,7 +148,7 @@ fun MainScreen(
         SearchBarMenuItem(
             title = stringResource(R.string.action_settings),
             onSelected = {
-                onStartActivity(SettingsActivity::class.java)
+                onNavigate(Settings)
             }
         ),
         SearchBarMenuItem(
@@ -166,7 +167,7 @@ fun MainScreen(
         SearchBarMenuItem(
             title = stringResource(R.string.action_about),
             onSelected = {
-                onStartActivity(AboutActivity::class.java)
+                onNavigate(About)
             }
         )
     )

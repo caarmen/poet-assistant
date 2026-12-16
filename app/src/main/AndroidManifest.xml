@@ -139,40 +139,6 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity-alias>
-        <activity
-            android:name=".about.AboutActivity"
-            android:label="@string/app_name"
-            android:parentActivityName=".main.MainActivity"
-            android:theme="@style/Theme.Material3.DayNight.NoActionBar">
-            tools:ignore="UnusedAttribute">
-            <!-- Parent activity meta-data to support 4.0 -->
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="ca.rmen.android.poetassistant.main.MainActivity" />
-        </activity>
-        <activity
-            android:name=".about.LicenseActivity"
-            android:label="@string/license_title"
-            android:parentActivityName=".about.AboutActivity"
-            android:theme="@style/Theme.Material3.DayNight.NoActionBar">
-            tools:ignore="UnusedAttribute">
-            <!-- Parent activity meta-data to support 4.0 -->
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="ca.rmen.android.poetassistant.about.AboutActivity" />
-        </activity>
-        <activity
-            android:name=".settings.SettingsActivity"
-            android:label="@string/title_activity_settings"
-            android:parentActivityName=".main.MainActivity"
-            android:theme="@style/Theme.Material3.DayNight.NoActionBar"
-            tools:ignore="UnusedAttribute">
-            <!-- Parent activity meta-data to support 4.0 -->
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="ca.rmen.android.poetassistant.main.MainActivity" />
-        </activity>
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

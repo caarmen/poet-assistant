@@ -33,7 +33,6 @@ import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.S
 import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.main.wotd.usecases.SetWotdEnabledUseCase
 import ca.rmen.android.poetassistant.settings.data.VoiceRepository
-import ca.rmen.android.poetassistant.settings.usecases.ApplyThemeUseCase
 import ca.rmen.android.poetassistant.settings.usecases.SetSelectionLookupEnabledUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -59,7 +58,6 @@ class SettingsScreenViewModel @Inject constructor(
     private val suggestionsRepository: SuggestionsRepository,
     private val voiceRepository: VoiceRepository,
 
-    private val applyThemeUseCase: ApplyThemeUseCase,
     private val getFileDisplayNameUseCase: GetFileDisplayNameUseCase,
     private val getTtsStateUseCase: GetTtsStateUseCase,
     private val setSelectionLookupEnabledUseCase: SetSelectionLookupEnabledUseCase,
@@ -236,7 +234,6 @@ class SettingsScreenViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.setTheme(theme)
         }
-        applyThemeUseCase(theme)
     }
 
     fun onLayoutSelected(layout: Layout) {

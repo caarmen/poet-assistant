@@ -32,12 +32,13 @@ import androidx.test.runner.screenshot.Screenshot
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_STAR_TAG
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
+import ca.rmen.android.poetassistant.settings.SettingsRepository
 import ca.rmen.android.poetassistant.settings.Theme
-import ca.rmen.android.poetassistant.settings.usecases.ApplyThemeUseCase
 import com.google.testing.junit.testparameterinjector.TestParameter
 import com.google.testing.junit.testparameterinjector.TestParameterInjector
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.FixMethodOrder
 import org.junit.Rule
@@ -76,14 +77,16 @@ class ScreenshotTest {
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Inject
-    lateinit var applyThemeUseCase: ApplyThemeUseCase
+    lateinit var settingsRepository: SettingsRepository
 
     @Before
     fun setup() {
         hiltTestRule.inject()
         // Set the theme
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            applyThemeUseCase(themePreference.value)
+            runBlocking {
+                settingsRepository.setTheme(themePreference.value)
+            }
         }
 
         // Create a fresh folder to store the screenshots

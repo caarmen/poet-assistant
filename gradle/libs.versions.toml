@@ -24,8 +24,11 @@ hilt-compose = "1.4.0"
 hilt-work = "1.4.0"
 junit4 = "4.13.2"
 kotlin = "2.5.0"
+kotlinSerialization = "2.5.0"
 kotlinxCoroutines = "1.11.0"
+kotlinxSerializationCore = "1.13.0"
 ksp = "2.3.15"
+nav3Core = "1.2.2"
 porterStemmer = "1.0.0"
 rhymer = "1.2.0"
 robolectric = "4.18.1"
@@ -45,6 +48,8 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "androidxDataStore" }
 androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "androidxLifecycle" }
 androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "androidxLifecycle" }
+androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "nav3Core" }
+androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "nav3Core" }
 androidx-preference= { group = "androidx.preference", name = "preference", version.ref = "androidxPreference" }
 androidx-room-compiler = { group = "androidx.room", name="room-compiler", version.ref = "androidxRoom" }
 androidx-room-runtime = { group = "androidx.room", name="room-runtime", version.ref = "androidxRoom" }
@@ -76,6 +81,7 @@ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", v
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerializationCore" }
 porter-stemmer = { group = "ca.rmen", name = "porter-stemmer", version.ref = "porterStemmer" }
 rhymer = { group = "ca.rmen", name = "rhymer", version.ref = "rhymer" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
@@ -88,5 +94,6 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 benmanes = { id = "com.github.ben-manes.versions", version.ref = "benmanes" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+jetbrains-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinSerialization"}
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room", version.ref = "androidxRoom" }

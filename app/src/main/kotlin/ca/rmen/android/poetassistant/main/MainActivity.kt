@@ -3,21 +3,32 @@ package ca.rmen.android.poetassistant.main
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavBackStack
 import ca.rmen.android.poetassistant.Constants
-import ca.rmen.android.poetassistant.main.ui.composables.MainScreen
 import ca.rmen.android.poetassistant.theme.AppTheme
+import ca.rmen.android.poetassistant.navigation.AppNavHost
+import ca.rmen.android.poetassistant.navigation.AppNavKey
+import ca.rmen.android.poetassistant.navigation.Main
+import ca.rmen.android.poetassistant.settings.Theme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Locale
 
 @AndroidEntryPoint
 class MainActivity : MainActivityImpl()
-open class MainActivityImpl : AppCompatActivity() {
+open class MainActivityImpl : ComponentActivity() {
 
     private val mainScreenViewModel: MainScreenViewModel by viewModels()
+    private val backStackFlow = MutableStateFlow(NavBackStack<AppNavKey>(Main))
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -27,6 +38,7 @@ open class MainActivityImpl : AppCompatActivity() {
     fun processIntent(intent: Intent) {
         when (intent.action) {
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
+                backStackFlow.value = NavBackStack(Main)
                 mainScreenViewModel.onDeepLinkReceived(uri)
             }
 
@@ -35,6 +47,7 @@ open class MainActivityImpl : AppCompatActivity() {
                 if (!text.isNullOrBlank()) {
                     val tab = tabForAlias(intent.component?.className)
                     if (tab != null) {
+                        backStackFlow.value = NavBackStack(Main)
                         mainScreenViewModel.onProcessText(
                             tab,
                             text.toString().trim().lowercase(Locale.US)
@@ -54,17 +67,35 @@ open class MainActivityImpl : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge() // initial default; updated below on theme changes
         volumeControlStream = AudioManager.STREAM_MUSIC
         processIntent(intent)
 
         setContent {
-            AppTheme {
-                MainScreen(
+            val backStack = backStackFlow.collectAsStateWithLifecycle()
+            val theme by mainScreenViewModel.theme.collectAsStateWithLifecycle()
+            val darkTheme = when (theme) {
+                Theme.DARK -> true
+                Theme.LIGHT -> false
+                Theme.AUTO -> isSystemInDarkTheme()
+            }
+            DisposableEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT
+                    ) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        android.graphics.Color.argb(0xe6, 0xff, 0xff, 0xff),
+                        android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+                    ) { darkTheme }
+                )
+                onDispose{}
+            }
+            AppTheme(darkTheme = darkTheme) {
+                AppNavHost(
                     mainScreenViewModel = mainScreenViewModel,
-                    onStartActivity = { clazz ->
-                        startActivity(Intent(this, clazz))
-                    }
+                    backStack = backStack.value,
                 )
             }
         }

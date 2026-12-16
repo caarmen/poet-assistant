@@ -7,9 +7,13 @@ import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
 import ca.rmen.android.poetassistant.settings.SettingsRepository
+import ca.rmen.android.poetassistant.settings.Theme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -27,6 +31,12 @@ class MainScreenViewModel @Inject constructor(
     companion object {
         private val TAG = Constants.TAG + MainScreenViewModel::class.java.simpleName
     }
+
+    val theme: StateFlow<Theme> = settingsRepository.settingsFlow.map { it.theme }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = settingsRepository.getTheme(),
+    )
 
     val search: StateFlow<Search?> field = MutableStateFlow(null)
 

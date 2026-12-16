@@ -42,7 +42,6 @@ import ca.rmen.android.poetassistant.di.SettingsDataStore
 import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
 import ca.rmen.android.poetassistant.settings.usecases.SetSelectionLookupEnabledUseCase
 import ca.rmen.android.poetassistant.main.wotd.work.WotdPeriodicWork
-import ca.rmen.android.poetassistant.settings.usecases.ApplyThemeUseCase
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -67,8 +66,6 @@ object ActivityTestRules {
         fun testTeardownStrategy(): TestTeardownStrategy
 
         fun workerFactory(): HiltWorkerFactory
-
-        fun applyThemeUseCase(): ApplyThemeUseCase
 
         @PoemDataStore
         fun poemDataStore(): DataStore<Preferences>
@@ -132,9 +129,6 @@ object ActivityTestRules {
         val entryPoint = EntryPointAccessors.fromApplication(targetContext.applicationContext, ActivityTestRulesEntryPoint::class.java)
         val embeddedDb = entryPoint.embeddedDb()
         embeddedDb.close()
-        getInstrumentation().runOnMainSync {
-            entryPoint.applyThemeUseCase()()
-        }
         Espresso.onIdle()
         // https://github.com/robolectric/robolectric/issues/6251
         try {
