@@ -105,6 +105,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <data android:scheme="https" />
+                <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
         </activity-alias>
         <activity-alias
