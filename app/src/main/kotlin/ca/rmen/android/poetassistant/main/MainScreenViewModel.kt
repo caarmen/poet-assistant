@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-sealed class DeepLinkSearch {
-    data class TabSearch(val word: String, val tab: Tab) : DeepLinkSearch()
-    data class GlobalSearch(val word: String) : DeepLinkSearch()
+sealed class Search {
+    data class TabSearch(val word: String, val tab: Tab) : Search()
+    data class GlobalSearch(val word: String) : Search()
 }
 
 @HiltViewModel
@@ -26,7 +26,7 @@ class MainScreenViewModel @Inject constructor(
         private val TAG = Constants.TAG + MainScreenViewModel::class.java.simpleName
     }
 
-    val deepLinkSearch: StateFlow<DeepLinkSearch?> field = MutableStateFlow(null)
+    val search: StateFlow<Search?> field = MutableStateFlow(null)
 
     fun getSelectedTab() = settingsRepository.getTab()
 
@@ -46,19 +46,20 @@ class MainScreenViewModel @Inject constructor(
             return
         }
         if (Constants.DEEP_LINK_QUERY == host) {
-            deepLinkSearch.value = DeepLinkSearch.GlobalSearch(word)
+            search.value = Search.GlobalSearch(word)
         } else {
             Tab.parse(host)?.let { tab ->
-                deepLinkSearch.value = DeepLinkSearch.TabSearch(word, tab)
+                search.value = Search.TabSearch(word, tab)
             }
         }
     }
 
+
     fun onProcessText(tab: Tab, query: String) {
-        deepLinkSearch.value = DeepLinkSearch.TabSearch(query, tab)
+        search.value = Search.TabSearch(query, tab)
     }
 
     fun onDeepLinkProcessed() {
-        deepLinkSearch.value = null
+        search.value = null
     }
 }

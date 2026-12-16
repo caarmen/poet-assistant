@@ -29,7 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.AboutActivity
-import ca.rmen.android.poetassistant.main.DeepLinkSearch
+import ca.rmen.android.poetassistant.main.Search
 import ca.rmen.android.poetassistant.main.MainScreenViewModel
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
@@ -62,7 +62,7 @@ fun MainScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
 
-    val deepLinkSearch = mainScreenViewModel.deepLinkSearch.collectAsStateWithLifecycle()
+    val search = mainScreenViewModel.search.collectAsStateWithLifecycle()
     var pages by rememberSaveable { mutableStateOf(defaultPages) }
     val pagerState = rememberPagerState(pageCount = {
         pages.size
@@ -198,15 +198,15 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(deepLinkSearch) {
-        snapshotFlow { deepLinkSearch.value }.collect { dls ->
-            dls?.let {
+    LaunchedEffect(search) {
+        snapshotFlow { search.value }.collect { s ->
+            s?.let {
                 when (it) {
-                    is DeepLinkSearch.TabSearch -> {
+                    is Search.TabSearch -> {
                         onSearchInTab(it.word, it.tab)
                     }
 
-                    is DeepLinkSearch.GlobalSearch -> {
+                    is Search.GlobalSearch -> {
                         search(it.word)
                         pagerState.scrollToPage(Tab.DICTIONARY.ordinal)
                     }
