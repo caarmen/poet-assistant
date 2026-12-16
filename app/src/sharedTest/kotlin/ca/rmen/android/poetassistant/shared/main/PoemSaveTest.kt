@@ -20,6 +20,7 @@
 package ca.rmen.android.poetassistant.shared.main
 
 
+import android.app.Application
 import android.content.Context
 import android.net.Uri
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -28,9 +29,9 @@ import androidx.compose.ui.test.performClick
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.di.PoemDataStore
 import ca.rmen.android.poetassistant.main.reader.data.PoemKeys
@@ -106,7 +107,7 @@ class PoemSaveTest {
     }
 
     private fun getPoemFile(): File {
-        val context: Context = getInstrumentation().targetContext
+        val context: Context = ApplicationProvider.getApplicationContext<Application>()
         return File(context.filesDir, "testpoem.txt")
     }
 }

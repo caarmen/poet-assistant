@@ -19,6 +19,7 @@
 
 package ca.rmen.android.poetassistant.main
 
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
@@ -43,6 +44,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.AnnotatedString
+import androidx.test.core.app.ApplicationProvider
 import ca.rmen.android.poetassistant.main.common.ui.composables.ITEM_DICTIONARY_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_HEADER_FILTER_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_ITEM_ROW_TAG
@@ -272,7 +274,7 @@ object TestAppUtils {
 
     fun clearPoem(composeTestRule: ComposeTestRule) {
         TestUiUtils.openMenuItem(composeTestRule, R.string.file)
-        composeTestRule.onNodeWithText(getInstrumentation().targetContext.getString(R.string.file_new)).performClick()
+        composeTestRule.onNodeWithText(ApplicationProvider.getApplicationContext<Application>().getString(R.string.file_new)).performClick()
         composeTestRule.onNodeWithTag(READER_CLEAR_CONFIRM_BUTTON_TAG).performClick()
         composeTestRule.onNodeWithTag(READER_POEM_TEXT_FIELD_TAG).assertIsDisplayed()
             // Check that the text is empty.

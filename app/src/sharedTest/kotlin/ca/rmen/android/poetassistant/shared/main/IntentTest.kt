@@ -19,6 +19,7 @@
 
 package ca.rmen.android.poetassistant.shared.main
 
+import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
@@ -27,9 +28,9 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstDefinition
 import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstSynonym
@@ -119,7 +120,7 @@ class IntentTest {
     fun onCreateViewQueryTest() {
         val intent = Intent(Intent.ACTION_VIEW)
             .setData(Uri.parse("poetassistant://query/muffin"))
-            .setComponent(ComponentName(getInstrumentation().targetContext, MainActivity::class.java))
+            .setComponent(ComponentName(ApplicationProvider.getApplicationContext<Application>(), MainActivity::class.java))
         ActivityScenario.launch<MainActivity>(intent).use {
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
             checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
@@ -134,7 +135,7 @@ class IntentTest {
     fun onCreateViewRhymerTest() {
         val intent = Intent(Intent.ACTION_VIEW)
             .setData(Uri.parse("poetassistant://rhymer/muffin"))
-            .setComponent(ComponentName(getInstrumentation().targetContext, MainActivity::class.java))
+            .setComponent(ComponentName(ApplicationProvider.getApplicationContext<Application>(), MainActivity::class.java))
         ActivityScenario.launch<MainActivity>(intent).use {
             checkRhymerOnly(composeTestRule, "mcguffin", "toughen")
         }
@@ -145,7 +146,7 @@ class IntentTest {
     fun onCreateViewThesaurusTest() {
         val intent = Intent(Intent.ACTION_VIEW)
             .setData(Uri.parse("poetassistant://thesaurus/muffin"))
-            .setComponent(ComponentName(getInstrumentation().targetContext, MainActivity::class.java))
+            .setComponent(ComponentName(ApplicationProvider.getApplicationContext<Application>(), MainActivity::class.java))
         ActivityScenario.launch<MainActivity>(intent).use {
             checkThesaurusOnly(composeTestRule, "quick bread")
         }
@@ -155,7 +156,7 @@ class IntentTest {
     fun onCreateViewDictionaryTest() {
         val intent = Intent(Intent.ACTION_VIEW)
             .setData(Uri.parse("poetassistant://dictionary/muffin"))
-            .setComponent(ComponentName(getInstrumentation().targetContext, MainActivity::class.java))
+            .setComponent(ComponentName(ApplicationProvider.getApplicationContext<Application>(), MainActivity::class.java))
         ActivityScenario.launch<MainActivity>(intent).use {
             checkDictionaryOnly(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
         }

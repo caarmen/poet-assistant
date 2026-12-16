@@ -19,8 +19,9 @@
 package ca.rmen.android.poetassistant.rules;
 
 
+import android.app.Application
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.core.app.ApplicationProvider
 import ca.rmen.android.poetassistant.main.rules.ActivityTestRules
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
@@ -32,11 +33,11 @@ class PoetAssistantComposeTestRule(
     override fun starting(description: Description?) {
         super.starting(description)
         composeTestRule.waitForIdle()
-        ActivityTestRules.beforeActivityLaunched(InstrumentationRegistry.getInstrumentation().targetContext)
+        ActivityTestRules.beforeActivityLaunched(ApplicationProvider.getApplicationContext<Application>())
     }
 
     override fun finished(description: Description?) {
         super.finished(description)
-        ActivityTestRules.afterActivityFinished(InstrumentationRegistry.getInstrumentation().targetContext)
+        ActivityTestRules.afterActivityFinished(ApplicationProvider.getApplicationContext<Application>())
     }
 }

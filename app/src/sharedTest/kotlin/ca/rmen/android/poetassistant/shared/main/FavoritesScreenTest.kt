@@ -1,5 +1,6 @@
 package ca.rmen.android.poetassistant.shared.main
 
+import android.app.Application
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.annotation.StringRes
@@ -12,8 +13,8 @@ import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.ui.composables.ITEM_DICTIONARY_TAG
@@ -86,7 +87,7 @@ class FavoritesScreenTest {
     @Before
     fun setUp() {
         hiltTestRule.inject()
-        context = InstrumentationRegistry.getInstrumentation().targetContext
+        context = ApplicationProvider.getApplicationContext<Application>()
         viewModel = FavoritesScreenViewModel(
             settingsRepository = settingsRepository,
             favoritesRepository = favoritesRepository,

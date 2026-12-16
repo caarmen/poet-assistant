@@ -19,6 +19,7 @@
 
 package ca.rmen.android.poetassistant.shared.main
 
+import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
@@ -27,9 +28,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.MainActivity
@@ -65,7 +66,7 @@ class DictionaryRouterTest {
 
     @Test
     fun onTextRouted() {
-        val context = getInstrumentation().targetContext
+        val context = ApplicationProvider.getApplicationContext<Application>()
         val intent = Intent(Intent.ACTION_PROCESS_TEXT).apply {
             putExtra(Intent.EXTRA_PROCESS_TEXT, "polyvalenting")
             component = ComponentName(context, Constants.PROCESS_TEXT_ALIAS_DICTIONARY)
