@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.Constants
+import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +21,7 @@ sealed class Search {
 @HiltViewModel
 class MainScreenViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
+    private val getRandomWordUseCase: GetRandomWordUseCase,
 ) : ViewModel() {
 
     companion object {
@@ -54,6 +56,13 @@ class MainScreenViewModel @Inject constructor(
         }
     }
 
+    fun requestRandomWord() {
+        viewModelScope.launch {
+            getRandomWordUseCase()?.let { randomWord ->
+                search.value = Search.GlobalSearch(randomWord)
+            }
+        }
+    }
 
     fun onProcessText(tab: Tab, query: String) {
         search.value = Search.TabSearch(query, tab)

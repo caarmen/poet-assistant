@@ -32,7 +32,6 @@ import ca.rmen.android.poetassistant.about.AboutActivity
 import ca.rmen.android.poetassistant.main.Search
 import ca.rmen.android.poetassistant.main.MainScreenViewModel
 import ca.rmen.android.poetassistant.main.Tab
-import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.GetRandomWordUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem
@@ -46,7 +45,6 @@ fun MainScreen(
     mainScreenViewModel: MainScreenViewModel,
     isLargeScreen: Boolean,
     printPoemUseCase: PrintPoemUseCase,
-    getRandomWordUseCase: GetRandomWordUseCase,
     onStartActivity: (Class<*>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -137,12 +135,7 @@ fun MainScreen(
         SearchBarMenuItem(
             title = stringResource(R.string.action_random_word),
             onSelected = {
-                coroutineScope.launch {
-                    getRandomWordUseCase()?.let {
-                        search(it)
-                        pagerState.scrollToPage(Tab.DICTIONARY.ordinal)
-                    }
-                }
+                mainScreenViewModel.requestRandomWord()
             }
         ),
         SearchBarMenuItem(
