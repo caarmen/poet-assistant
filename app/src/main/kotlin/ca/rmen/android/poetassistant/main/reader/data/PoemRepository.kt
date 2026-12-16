@@ -22,30 +22,23 @@ package ca.rmen.android.poetassistant.main.reader.data
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Repository for poem persistence.
- * The DataStore keys are stable across app versions, so a
- * user's poem survives app updates.
+ * Repository for poem persistence. The DataStore keys are stable across app versions, so a user's
+ * poem survives app updates.
  */
 interface PoemRepository {
 
     /**
-     * The current poem, if any: a persisted poem when a file backs it,
-     * a temp poem when only the text is stored.
+     * The current poem, if any: a persisted poem when a file backs it, a temp poem when only the
+     * text is stored.
      */
     val poem: StateFlow<Poem?>
 
-    /**
-     * Persist the given poem as the current poem.
-     */
+    /** Persist the given poem as the current poem. */
     suspend fun setPoem(poem: Poem)
 
-    /**
-     * Persist the poem text, keeping the current file binding (if any).
-     */
+    /** Persist the poem text, keeping the current file binding (if any). */
     suspend fun updatePoemText(text: String)
 
-    /**
-     * Remove all stored poem data.
-     */
+    /** Remove all stored poem data. */
     suspend fun clear()
 }

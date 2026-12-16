@@ -11,7 +11,8 @@ fun DefinitionPreview() {
     AppTheme {
         Definition(
             partOfSpeech = "n",
-            definition = "a portable box-shaped free-reed instrument; the reeds are made to vibrate by air from the bellows controlled by the player"
+            definition =
+                "a portable box-shaped free-reed instrument; the reeds are made to vibrate by air from the bellows controlled by the player",
         )
     }
 }

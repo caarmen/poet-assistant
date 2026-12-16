@@ -19,21 +19,17 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.thesaurus
 
-/**
- * Sealed class representing the UI state of the thesaurus screen.
- */
+/** Sealed class representing the UI state of the thesaurus screen. */
 sealed class ThesaurusScreenState {
 
-    /**
-     * Idle state when no word has been searched.
-     */
+    /** Idle state when no word has been searched. */
     object Idle : ThesaurusScreenState()
 
     /**
      * Nothing found for the query.
      *
-     * @param word The query — shown in the header, also when the
-     * closest-word fallback resolved a word.
+     * @param word The query — shown in the header, also when the closest-word fallback resolved a
+     *   word.
      * @param isFavorite Whether the word is a favorite.
      * @param rhymeFilter The active filter, if any.
      */
@@ -46,8 +42,7 @@ sealed class ThesaurusScreenState {
     /**
      * Results found.
      *
-     * @param word The matched word (may differ from the query after the
-     * closest-word fallback).
+     * @param word The matched word (may differ from the query after the closest-word fallback).
      * @param isFavorite Whether the matched word is a favorite.
      * @param rhymeFilter The active filter, if any.
      * @param entries The result list items.

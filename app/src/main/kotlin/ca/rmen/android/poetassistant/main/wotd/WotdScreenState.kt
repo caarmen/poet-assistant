@@ -19,19 +19,14 @@
 
 package ca.rmen.android.poetassistant.main.wotd
 
-/**
- * Sealed class representing the UI state of the WOTD history screen.
- */
+/** Sealed class representing the UI state of the WOTD history screen. */
 sealed class WotdScreenState {
 
-    /**
-     * Initial state, before the first history load completes.
-     */
+    /** Initial state, before the first history load completes. */
     object Idle : WotdScreenState()
 
     /**
-     * History loaded. An empty entries list means the dictionary DB is not
-     * loaded yet.
+     * History loaded. An empty entries list means the dictionary DB is not loaded yet.
      *
      * @param entries The list of history entries, starting with today.
      */

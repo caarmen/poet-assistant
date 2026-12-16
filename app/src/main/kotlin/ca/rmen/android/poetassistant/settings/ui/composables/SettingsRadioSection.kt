@@ -45,16 +45,14 @@ import androidx.compose.ui.unit.dp
 /**
  * One selectable choice of a [SettingsRadioSection].
  *
- * @param value The choice value, written through the repository when
- * selected.
+ * @param value The choice value, written through the repository when selected.
  * @param label The choice label shown in the row and the dialog.
  */
 data class SettingsChoice<T>(val value: T, val label: String)
 
 /**
- * A settings row with radio-button choices: the row shows the title
- * and the selected entry; the tap opens a dialog with the radio
- * list. Used for the theme and layout choices.
+ * A settings row with radio-button choices: the row shows the title and the selected entry; the tap
+ * opens a dialog with the radio list. Used for the theme and layout choices.
  *
  * @param title The row title.
  * @param choices The available choices.
@@ -77,9 +75,7 @@ fun <T> SettingsRadioSection(
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(selectedLabel) },
-        modifier = modifier
-            .testTag(testTag)
-            .clickable { openDialog = true },
+        modifier = modifier.testTag(testTag).clickable { openDialog = true },
     )
     if (openDialog) {
         AlertDialog(
@@ -87,24 +83,24 @@ fun <T> SettingsRadioSection(
             title = { Text(title) },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState())
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
                 ) {
                     choices.forEach { choice ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .selectable(
-                                    selected = choice.value == selectedEntry,
-                                    role = Role.RadioButton,
-                                    onClick = {
-                                        onEntrySelected(choice.value)
-                                        openDialog = false
-                                    },
-                                )
-                                // A bit of breathing room between the
-                                // choices.
-                                .padding(vertical = 6.dp),
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .selectable(
+                                        selected = choice.value == selectedEntry,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            onEntrySelected(choice.value)
+                                            openDialog = false
+                                        },
+                                    )
+                                    // A bit of breathing room between the
+                                    // choices.
+                                    .padding(vertical = 6.dp),
                         ) {
                             RadioButton(
                                 selected = choice.value == selectedEntry,

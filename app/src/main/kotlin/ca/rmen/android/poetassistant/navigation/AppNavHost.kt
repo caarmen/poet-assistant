@@ -18,33 +18,34 @@ fun AppNavHost(
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
-        entryProvider = entryProvider {
-            entry<Main> {
-                MainScreen(
-                    mainScreenViewModel = mainScreenViewModel,
-                    onNavigate = { key -> backStack.add(key) },
-                )
-            }
-            entry<About> {
-                AboutScreen(
-                    onNavigateUp = { backStack.removeLastOrNull() },
-                    onOpenLicense = { title, assetFile ->
-                        backStack.add(License(title, assetFile))
-                    },
-                )
-            }
-            entry<Settings> {
-                SettingsScreen(
-                    onNavigateUp = { backStack.removeLastOrNull() },
-                )
-            }
-            entry<License> { key ->
-                LicenseScreen(
-                    title = key.title,
-                    licenseFile = key.assetFile,
-                    onNavigateUp = { backStack.removeLastOrNull() },
-                )
-            }
-        },
+        entryProvider =
+            entryProvider {
+                entry<Main> {
+                    MainScreen(
+                        mainScreenViewModel = mainScreenViewModel,
+                        onNavigate = { key -> backStack.add(key) },
+                    )
+                }
+                entry<About> {
+                    AboutScreen(
+                        onNavigateUp = { backStack.removeLastOrNull() },
+                        onOpenLicense = { title, assetFile ->
+                            backStack.add(License(title, assetFile))
+                        },
+                    )
+                }
+                entry<Settings> {
+                    SettingsScreen(
+                        onNavigateUp = { backStack.removeLastOrNull() },
+                    )
+                }
+                entry<License> { key ->
+                    LicenseScreen(
+                        title = key.title,
+                        licenseFile = key.assetFile,
+                        onNavigateUp = { backStack.removeLastOrNull() },
+                    )
+                }
+            },
     )
 }

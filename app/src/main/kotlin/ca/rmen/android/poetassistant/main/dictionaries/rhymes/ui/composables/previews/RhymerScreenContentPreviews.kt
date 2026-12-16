@@ -27,16 +27,32 @@ import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.Rhy
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.theme.AppTheme
 
-private val ENTRIES = listOf(
-    RhymerListItem.SectionHeading(id = "section:fav", text = "Favorites:"),
-    RhymerListItem.Word(id = "w:fav:love", word = "love", isFavorite = true, hasDefinition = true),
-    RhymerListItem.VariantHeading(id = "variant:1", text = "dove (2)"),
-    RhymerListItem.SectionHeading(id = "section:1:strict", text = "Strict rhyme matches:"),
-    RhymerListItem.Word(id = "w:1:strict:above", word = "above", isFavorite = false, hasDefinition = true),
-    RhymerListItem.SectionHeading(id = "section:1:one", text = "Last syllable:"),
-    RhymerListItem.Word(id = "w:1:one:glove", word = "glove", isFavorite = false, hasDefinition = false),
-    RhymerListItem.MaxResultsNotice(id = "max:1:one", text = "Limited to 500 matches"),
-)
+private val ENTRIES =
+    listOf(
+        RhymerListItem.SectionHeading(id = "section:fav", text = "Favorites:"),
+        RhymerListItem.Word(
+            id = "w:fav:love",
+            word = "love",
+            isFavorite = true,
+            hasDefinition = true,
+        ),
+        RhymerListItem.VariantHeading(id = "variant:1", text = "dove (2)"),
+        RhymerListItem.SectionHeading(id = "section:1:strict", text = "Strict rhyme matches:"),
+        RhymerListItem.Word(
+            id = "w:1:strict:above",
+            word = "above",
+            isFavorite = false,
+            hasDefinition = true,
+        ),
+        RhymerListItem.SectionHeading(id = "section:1:one", text = "Last syllable:"),
+        RhymerListItem.Word(
+            id = "w:1:one:glove",
+            word = "glove",
+            isFavorite = false,
+            hasDefinition = false,
+        ),
+        RhymerListItem.MaxResultsNotice(id = "max:1:one", text = "Limited to 500 matches"),
+    )
 
 @Composable
 private fun RhymerScreenContentPreviewContent(
@@ -66,12 +82,13 @@ private fun RhymerScreenContentPreviewContent(
 @Preview(showBackground = true)
 fun RhymerScreenContentSuccessPreview() {
     RhymerScreenContentPreviewContent(
-        state = RhymerScreenState.Success(
-            word = "dove",
-            isFavorite = true,
-            synonymFilter = null,
-            entries = ENTRIES,
-        ),
+        state =
+            RhymerScreenState.Success(
+                word = "dove",
+                isFavorite = true,
+                synonymFilter = null,
+                entries = ENTRIES,
+            ),
         layout = Layout.EFFICIENT,
         isLargeScreen = false,
     )
@@ -81,12 +98,13 @@ fun RhymerScreenContentSuccessPreview() {
 @Preview(showBackground = true)
 fun RhymerScreenContentSuccessLargeScreenPreview() {
     RhymerScreenContentPreviewContent(
-        state = RhymerScreenState.Success(
-            word = "dove",
-            isFavorite = true,
-            synonymFilter = null,
-            entries = ENTRIES,
-        ),
+        state =
+            RhymerScreenState.Success(
+                word = "dove",
+                isFavorite = true,
+                synonymFilter = null,
+                entries = ENTRIES,
+            ),
         layout = Layout.EFFICIENT,
         isLargeScreen = true,
     )
@@ -96,12 +114,13 @@ fun RhymerScreenContentSuccessLargeScreenPreview() {
 @Preview(showBackground = true)
 fun RhymerScreenContentSuccessWithFilterPreview() {
     RhymerScreenContentPreviewContent(
-        state = RhymerScreenState.Success(
-            word = "dove",
-            isFavorite = false,
-            synonymFilter = "love",
-            entries = ENTRIES,
-        ),
+        state =
+            RhymerScreenState.Success(
+                word = "dove",
+                isFavorite = false,
+                synonymFilter = "love",
+                entries = ENTRIES,
+            ),
         layout = Layout.CLEAN,
         isLargeScreen = false,
     )
@@ -111,11 +130,12 @@ fun RhymerScreenContentSuccessWithFilterPreview() {
 @Preview(showBackground = true)
 fun RhymerScreenContentNotFoundPreview() {
     RhymerScreenContentPreviewContent(
-        state = RhymerScreenState.NotFound(
-            word = "asdfgh",
-            isFavorite = false,
-            synonymFilter = null,
-        ),
+        state =
+            RhymerScreenState.NotFound(
+                word = "asdfgh",
+                isFavorite = false,
+                synonymFilter = null,
+            ),
         layout = Layout.EFFICIENT,
         isLargeScreen = false,
     )

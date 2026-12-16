@@ -25,16 +25,16 @@ import android.text.TextUtils
 import android.util.Log
 import ca.rmen.android.poetassistant.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.IOException
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.util.Locale
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 class FavoritesRepository(
     @ApplicationContext private val context: Context,
@@ -51,14 +51,16 @@ class FavoritesRepository(
 
     fun getFavoritesFlow(): Flow<List<Favorite>> = favoriteDao.getFavoritesFlow()
 
-    suspend fun getFavorites(): Set<String>  {
+    suspend fun getFavorites(): Set<String> {
         return favoriteDao.getFavorites().map(Favorite::getWord).toSet()
     }
 
     @Throws(IOException::class)
     suspend fun exportFavorites(uri: Uri) {
         withContext(ioDispatcher) {
-            val outputStream = context.contentResolver.openOutputStream(uri) ?: throw IOException("Can't open null output stream")
+            val outputStream =
+                context.contentResolver.openOutputStream(uri)
+                    ?: throw IOException("Can't open null output stream")
             BufferedWriter(OutputStreamWriter(outputStream)).use { writer ->
                 val favorites = getFavorites()
                 favorites.forEach {
@@ -70,14 +72,15 @@ class FavoritesRepository(
     }
 
     suspend fun saveFavorite(word: String, isFavorite: Boolean) {
-        if (isFavorite) favoriteDao.insert(Favorite(word))
-        else removeFavorite(word)
+        if (isFavorite) favoriteDao.insert(Favorite(word)) else removeFavorite(word)
     }
 
     @Throws(IOException::class)
     suspend fun importFavorites(uri: Uri) {
         withContext(ioDispatcher) {
-            val inputStream = context.contentResolver.openInputStream(uri) ?: throw IOException("Can't open null input stream")
+            val inputStream =
+                context.contentResolver.openInputStream(uri)
+                    ?: throw IOException("Can't open null input stream")
             val favorites = getFavorites().toMutableList()
             val favoritesToAdd = HashSet<Favorite>()
             BufferedReader(InputStreamReader(inputStream)).use { reader ->

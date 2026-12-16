@@ -26,13 +26,14 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.WordSimilarity
 import javax.inject.Inject
 
 /**
- * Use case for looking up a dictionary entry.
- * Orchestrates word lookup: tries exact match, then falls back to fuzzy matching
- * via WordSimilarityCalculator.
+ * Use case for looking up a dictionary entry. Orchestrates word lookup: tries exact match, then
+ * falls back to fuzzy matching via WordSimilarityCalculator.
  *
  * @param repository The dictionary repository for data access.
  */
-class LookupDictionaryEntryUseCase @Inject constructor(
+class LookupDictionaryEntryUseCase
+@Inject
+constructor(
     private val repository: DictionaryRepository,
 ) {
     private val wordSimilarityCalculator = WordSimilarityCalculator()

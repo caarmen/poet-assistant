@@ -19,13 +19,16 @@
 
 package ca.rmen.android.poetassistant.main
 
-
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstDefinition
+import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
+import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.FixMethodOrder
@@ -34,26 +37,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 
-import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstDefinition
-import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
-import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
-import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
-
 @LargeTest
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class SelectedTabTest {
 
-    @JvmField
-    @Rule(order = 0)
-    val hiltTestRule = HiltAndroidRule(this)
+    @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
-    @get:Rule(order = 1)
-    val cleanupTestRule = CleanupTestRule()
+    @get:Rule(order = 1) val cleanupTestRule = CleanupTestRule()
 
-    @get:Rule(order = 2)
-    val composeTestRule = createEmptyComposeRule()
+    @get:Rule(order = 2) val composeTestRule = createEmptyComposeRule()
 
     @Test
     fun dictionaryDeepLinkAfterThesaurusTabSaved() {
@@ -64,7 +58,9 @@ class SelectedTabTest {
             checkTitleStripOrTab(composeTestRule, R.string.tab_thesaurus)
 
             // Open a deep link
-            getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
+            getInstrumentation()
+                .uiAutomation
+                .executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
 
             // Check the results
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
@@ -81,13 +77,13 @@ class SelectedTabTest {
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
 
             // Open a deep link
-            getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
+            getInstrumentation()
+                .uiAutomation
+                .executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
 
             // Check the results
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
             checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
         }
     }
-
-
 }

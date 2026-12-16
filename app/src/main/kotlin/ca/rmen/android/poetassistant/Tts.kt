@@ -24,18 +24,18 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.text.TextUtils
 import android.util.Log
+import ca.rmen.android.poetassistant.di.MainDispatcher
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.SettingsRepository
-import ca.rmen.android.poetassistant.di.MainDispatcher
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.decrementAndFetch
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
-import kotlin.concurrent.atomics.AtomicInt
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.decrementAndFetch
 
 class Tts(
     private val context: Context,
@@ -47,7 +47,6 @@ class Tts(
         private const val PAUSE_DURATION_MS = 500L
         private const val MIN_VOICE_PITCH = 0.25f
         private const val MIN_VOICE_SPEED = 0.25f
-
     }
 
     private val scope = CoroutineScope(mainDispatcher)
@@ -67,10 +66,9 @@ class Tts(
     private val collectorJobs = mutableListOf<Job>()
 
     val ttsFlow: Flow<TtsState?>
-    field = MutableSharedFlow<TtsState?>(replay=1, extraBufferCapacity = 10)
+        field = MutableSharedFlow<TtsState?>(replay = 1, extraBufferCapacity = 10)
 
-    @OptIn(ExperimentalAtomicApi::class)
-    private val utteranceCount = AtomicInt(0)
+    @OptIn(ExperimentalAtomicApi::class) private val utteranceCount = AtomicInt(0)
 
     init {
         collectorJobs += scope.launch {
@@ -93,7 +91,13 @@ class Tts(
 
     private fun init() {
         Log.v(TAG, "init: initListener = $mInitListener")
-        ttsFlow.tryEmit(TtsState(previousStatus = null, currentStatus = TtsState.TtsStatus.INITIALIZED, utteranceId = null))
+        ttsFlow.tryEmit(
+            TtsState(
+                previousStatus = null,
+                currentStatus = TtsState.TtsStatus.INITIALIZED,
+                utteranceId = null,
+            ),
+        )
         mTextToSpeech = TextToSpeech(context, mInitListener)
         mTextToSpeech?.setOnUtteranceProgressListener(mUtteranceListener)
     }
@@ -104,8 +108,8 @@ class Tts(
     }
 
     /**
-     * Force a reinitialization of the TextToSpeech.
-     * One use case: if the user changed the default engine, a restart is required to get the new list of voices.
+     * Force a reinitialization of the TextToSpeech. One use case: if the user changed the default
+     * engine, a restart is required to get the new list of voices.
      */
     fun restart() {
         Log.v(TAG, "restart")
@@ -131,7 +135,11 @@ class Tts(
         }
     }
 
-    fun speakToFile(text: String, coroutineScope: CoroutineScope, ioDispatcher: CoroutineDispatcher) {
+    fun speakToFile(
+        text: String,
+        coroutineScope: CoroutineScope,
+        ioDispatcher: CoroutineDispatcher,
+    ) {
         if (!isReady()) return
         val poemAudioExport = PoemAudioExport(context, this)
         poemAudioExport.speakToFile(mTextToSpeech!!, text, coroutineScope, ioDispatcher)
@@ -146,11 +154,12 @@ class Tts(
         collectorJobs.clear()
         mTextToSpeech?.let {
             it.setOnUtteranceProgressListener(null)
-            @Suppress("DEPRECATION")
-            it.setOnUtteranceCompletedListener(null)
+            @Suppress("DEPRECATION") it.setOnUtteranceCompletedListener(null)
             it.shutdown()
             mTtsStatus = TextToSpeech.ERROR
-            ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.UNINITIALIZED, null))
+            ttsFlow.tryEmit(
+                TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.UNINITIALIZED, null),
+            )
             mTextToSpeech = null
         }
     }
@@ -177,12 +186,14 @@ class Tts(
                     textToSpeech.voice = textToSpeech.defaultVoice
                     Log.v(TAG, "Using default voice ${textToSpeech.defaultVoice}")
                 } else {
-                    textToSpeech.voice = textToSpeech.voices
+                    textToSpeech.voice =
+                        textToSpeech.voices
                             .asSequence()
                             .filter { voice ->
                                 voiceId == voice.name
                             }
-                            // If the user changed the tts engine in the system settings, we may not find
+                            // If the user changed the tts engine in the system settings, we may not
+                            // find
                             // the previous voice they selected.
                             .elementAtOrElse(0) { textToSpeech.defaultVoice }
                     Log.v(TAG, "Using voice ${textToSpeech.voice}")
@@ -206,17 +217,33 @@ class Tts(
             if (status == TextToSpeech.SUCCESS) {
                 setVoiceSpeedFromSettings()
                 setVoicePitchFromSettings()
-                ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.UNINITIALIZED, TtsState.TtsStatus.INITIALIZED, null))
-                ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.INITIALIZED, null))
+                ttsFlow.tryEmit(
+                    TtsState(
+                        TtsState.TtsStatus.UNINITIALIZED,
+                        TtsState.TtsStatus.INITIALIZED,
+                        null,
+                    ),
+                )
+                ttsFlow.tryEmit(
+                    TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.INITIALIZED, null),
+                )
             } else {
-                ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.UNINITIALIZED, TtsState.TtsStatus.UNINITIALIZED, null))
+                ttsFlow.tryEmit(
+                    TtsState(
+                        TtsState.TtsStatus.UNINITIALIZED,
+                        TtsState.TtsStatus.UNINITIALIZED,
+                        null,
+                    ),
+                )
             }
         }
     }
 
     private inner class UtteranceListener : UtteranceProgressListener() {
         override fun onStart(utteranceId: String) {
-            ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.SPEAKING, utteranceId))
+            ttsFlow.tryEmit(
+                TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.SPEAKING, utteranceId),
+            )
         }
 
         override fun onDone(utteranceId: String) = onUtteranceCompleted(utteranceId)
@@ -239,16 +266,40 @@ class Tts(
             val newUtteranceCount = utteranceCount.decrementAndFetch()
             if (newUtteranceCount <= 0) {
                 utteranceCount.store(0)
-                ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.SPEAKING, TtsState.TtsStatus.UTTERANCE_COMPLETE, utteranceId))
-                ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.UTTERANCE_COMPLETE, TtsState.TtsStatus.INITIALIZED, null))
+                ttsFlow.tryEmit(
+                    TtsState(
+                        TtsState.TtsStatus.SPEAKING,
+                        TtsState.TtsStatus.UTTERANCE_COMPLETE,
+                        utteranceId,
+                    ),
+                )
+                ttsFlow.tryEmit(
+                    TtsState(
+                        TtsState.TtsStatus.UTTERANCE_COMPLETE,
+                        TtsState.TtsStatus.INITIALIZED,
+                        null,
+                    ),
+                )
             }
         }
 
         @OptIn(ExperimentalAtomicApi::class)
         private fun onUtteranceError(utteranceId: String) {
             utteranceCount.store(0)
-            ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.SPEAKING, TtsState.TtsStatus.UTTERANCE_ERROR, utteranceId))
-            ttsFlow.tryEmit(TtsState(TtsState.TtsStatus.UTTERANCE_ERROR, TtsState.TtsStatus.INITIALIZED, utteranceId))
+            ttsFlow.tryEmit(
+                TtsState(
+                    TtsState.TtsStatus.SPEAKING,
+                    TtsState.TtsStatus.UTTERANCE_ERROR,
+                    utteranceId,
+                ),
+            )
+            ttsFlow.tryEmit(
+                TtsState(
+                    TtsState.TtsStatus.UTTERANCE_ERROR,
+                    TtsState.TtsStatus.INITIALIZED,
+                    utteranceId,
+                ),
+            )
         }
     }
 }

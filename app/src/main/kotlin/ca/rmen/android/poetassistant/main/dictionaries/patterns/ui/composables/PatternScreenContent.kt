@@ -41,9 +41,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternScreenState
-import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.settings.Layout
 
 const val PATTERN_SCREEN_CONTENT_MAX_RESULTS_TAG = "PatternScreenContent_MaxResults"
@@ -69,25 +69,25 @@ fun PatternScreenContent(
             is PatternScreenState.NotFound -> {
                 PatternHeader(
                     pattern = state.query,
-                    onHelp = {showHelp = true},
+                    onHelp = { showHelp = true },
                 )
                 HorizontalDivider()
                 Box(
                     modifier = Modifier.fillMaxSize().padding(bottom = 56.dp),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(R.string.empty_pattern_list_with_query, state.query),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.testTag(PATTERNS_SCREEN_CONTENT_EMPTY_TAG)
+                        modifier = Modifier.testTag(PATTERNS_SCREEN_CONTENT_EMPTY_TAG),
                     )
                 }
             }
             is PatternScreenState.Success -> {
                 PatternHeader(
                     pattern = state.query,
-                    onHelp = {showHelp = true},
+                    onHelp = { showHelp = true },
                 )
                 HorizontalDivider()
                 if (state.isCapped) {
@@ -95,24 +95,28 @@ fun PatternScreenContent(
                         text = stringResource(R.string.max_results, Constants.MAX_RESULTS),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp)
-                            .testTag(PATTERN_SCREEN_CONTENT_MAX_RESULTS_TAG)
+                        modifier =
+                            Modifier.fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                .testTag(PATTERN_SCREEN_CONTENT_MAX_RESULTS_TAG),
                     )
                 }
-                LazyColumn(modifier = Modifier.fillMaxWidth().testTag(PATTERNS_SCREEN_CONTENT_LIST_TAG)) {
-                    items(state.entries, key = {"${it.word}-${it.isFavorite}"}) { entry ->
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().testTag(PATTERNS_SCREEN_CONTENT_LIST_TAG),
+                ) {
+                    items(state.entries, key = { "${it.word}-${it.isFavorite}" }) { entry ->
                         PatternItem(
                             word = entry.word,
                             isFavorite = entry.isFavorite,
                             layout = layout,
                             externalAppMenuItemsProducer = externalAppMenuItemsProducer,
-                            onToggleFavorite = { newIsFavorite -> onSetFavorite(entry.word, newIsFavorite) },
+                            onToggleFavorite = { newIsFavorite ->
+                                onSetFavorite(entry.word, newIsFavorite)
+                            },
                             onCopy = { onCopy(entry.word) },
                             onSearchInTab = { tab -> onSearchInTab(entry.word, tab) },
                             onExternalAppSelected = onExternalAppSelected,
-                            modifier = Modifier.fillMaxWidth().animateItem()
+                            modifier = Modifier.fillMaxWidth().animateItem(),
                         )
                     }
                 }

@@ -23,39 +23,39 @@ package ca.rmen.android.poetassistant.main.dictionaries.rhymes
  * One item of the rhymer result list.
  *
  * Each item carries a stable id: structural and deterministic (see
- * [ca.rmen.android.poetassistant.main.dictionaries.rhymes.usecases.LookupRhymesUseCase]), unique even for the duplicate rows (a
- * favorite rhyme appears in the favorites section and in its
- * syllable section), and stable across the favorites rebuilds. The
- * list keys on it, so row identity survives reorders — the
- * placement animations and the scroll anchoring depend on it.
+ * [ca.rmen.android.poetassistant.main.dictionaries.rhymes.usecases.LookupRhymesUseCase]), unique
+ * even for the duplicate rows (a favorite rhyme appears in the favorites section and in its
+ * syllable section), and stable across the favorites rebuilds. The list keys on it, so row identity
+ * survives reorders — the placement animations and the scroll anchoring depend on it.
  */
 sealed class RhymerListItem {
 
-    /**
-     * The stable identity of the item — see the class doc.
-     */
+    /** The stable identity of the item — see the class doc. */
     abstract val id: String
 
     /**
-     * A pronunciation-variant heading, e.g. "dove (2)". Only shown when
-     * the word has more than one pronunciation variant.
+     * A pronunciation-variant heading, e.g. "dove (2)". Only shown when the word has more than one
+     * pronunciation variant.
      */
     data class VariantHeading(override val id: String, val text: String) : RhymerListItem()
 
     /**
-     * A section title: "Favorites:", "Strict rhyme matches:",
-     * "Last 3 syllables:", "Last 2 syllables:", "Last syllable:".
+     * A section title: "Favorites:", "Strict rhyme matches:", "Last 3 syllables:", "Last 2
+     * syllables:", "Last syllable:".
      */
     data class SectionHeading(override val id: String, val text: String) : RhymerListItem()
 
     /**
-     * The "Limited to 500 matches" notice, appended after a section once
-     * the result list reaches the limit.
+     * The "Limited to 500 matches" notice, appended after a section once the result list reaches
+     * the limit.
      */
     data class MaxResultsNotice(override val id: String, val text: String) : RhymerListItem()
 
-    /**
-     * A result word.
-     */
-    data class Word(override val id: String, val word: String, val isFavorite: Boolean, val hasDefinition: Boolean) : RhymerListItem()
+    /** A result word. */
+    data class Word(
+        override val id: String,
+        val word: String,
+        val isFavorite: Boolean,
+        val hasDefinition: Boolean,
+    ) : RhymerListItem()
 }

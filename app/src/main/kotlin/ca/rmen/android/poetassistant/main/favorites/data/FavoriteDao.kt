@@ -29,24 +29,19 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface FavoriteDao {
 
-    @Query("SELECT * FROM FAVORITE")
-    suspend fun getFavorites(): Array<Favorite>
+    @Query("SELECT * FROM FAVORITE") suspend fun getFavorites(): Array<Favorite>
 
-    @Query("SELECT * FROM FAVORITE")
-    fun getFavoritesFlow(): Flow<List<Favorite>>
+    @Query("SELECT * FROM FAVORITE") fun getFavoritesFlow(): Flow<List<Favorite>>
 
     @Query("SELECT COUNT(*) FROM FAVORITE WHERE WORD = :word")
     fun getCountFlow(word: String): Flow<Int>
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(favorite: Favorite)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(favorite: Favorite)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(favorites: Array<Favorite>)
 
-    @Delete
-    suspend fun delete(word: Favorite)
+    @Delete suspend fun delete(word: Favorite)
 
-    @Query("DELETE FROM FAVORITE")
-    suspend fun deleteAll()
+    @Query("DELETE FROM FAVORITE") suspend fun deleteAll()
 }

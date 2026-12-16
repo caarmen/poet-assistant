@@ -8,7 +8,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 object SettingsKeys {
     val LAYOUT = stringPreferencesKey("PREF_LAYOUT")
     val THEME = stringPreferencesKey("PREF_THEME")
-    val THESAURUS_REVERSE_LOOKUP_ENABLED = booleanPreferencesKey("PREF_THESAURUS_REVERSE_LOOKUP_ENABLED")
+    val THESAURUS_REVERSE_LOOKUP_ENABLED =
+        booleanPreferencesKey("PREF_THESAURUS_REVERSE_LOOKUP_ENABLED")
     val ALL_RHYMES_ENABLED = booleanPreferencesKey("PREF_ALL_RHYMES_ENABLED")
     val MATCH_AO_AA_ENABLED = booleanPreferencesKey("PREF_MATCH_AO_AA_ENABLED")
     val MATCH_AOR_AO_ENABLED = booleanPreferencesKey("PREF_MATCH_AOR_AO_ENABLED")

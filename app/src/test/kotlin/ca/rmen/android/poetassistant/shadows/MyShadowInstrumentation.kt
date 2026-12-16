@@ -22,16 +22,19 @@ class MyShadowInstrumentation : ShadowInstrumentation() {
         target: Activity?,
         intent: Intent?,
         requestCode: Int,
-        options: Bundle?
+        options: Bundle?,
     ): Instrumentation.ActivityResult? {
-        val result = super.execStartActivity(who, contextThread, token, target, intent, requestCode, options)
+        val result =
+            super.execStartActivity(who, contextThread, token, target, intent, requestCode, options)
         if (intent != null) {
             try {
                 // Actually start the next activity.
                 val nextActivityScenario =
-                    if (requestCode >= 0) ActivityScenario.launchActivityForResult(intent) else ActivityScenario.launch<Activity>(
-                        intent
-                    )
+                    if (requestCode >= 0) ActivityScenario.launchActivityForResult(intent)
+                    else
+                        ActivityScenario.launch<Activity>(
+                            intent,
+                        )
                 // Prepare cleanup for when this next activity will finish.
                 // Set its reference to its scenario and previousActivity, so
                 // it can clean them up in its finish() method.

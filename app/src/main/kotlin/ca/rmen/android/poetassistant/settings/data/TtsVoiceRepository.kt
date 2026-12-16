@@ -31,26 +31,26 @@ import ca.rmen.android.poetassistant.di.IODispatcher
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.TtsVoice
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 
 /**
  * Voice enumeration via the TextToSpeech engine owned by [Tts].
  *
- * Obtains the engine through the [Tts.getTextToSpeech] accessor: the
- * repository never owns a TextToSpeech instance, so it lists the voices
- * of the same engine which speaks the text.
+ * Obtains the engine through the [Tts.getTextToSpeech] accessor: the repository never owns a
+ * TextToSpeech instance, so it lists the voices of the same engine which speaks the text.
  *
  * @param context The application context.
  * @param tts The application-scoped text-to-speech service.
- * @param ioDispatcher The dispatcher for the binder call listing
- * the voices.
+ * @param ioDispatcher The dispatcher for the binder call listing the voices.
  */
 @Singleton
-class TtsVoiceRepository @Inject constructor(
+class TtsVoiceRepository
+@Inject
+constructor(
     @ApplicationContext private val context: Context,
     private val tts: Tts,
     @IODispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -62,24 +62,29 @@ class TtsVoiceRepository @Inject constructor(
 
     override suspend fun getVoices(): List<TtsVoice> {
         val textToSpeech = tts.getTextToSpeech() ?: return emptyList()
-        val voices = withContext(ioDispatcher) {
-            try {
-                textToSpeech.voices
-            } catch (t: Throwable) {
-                // This happens with engines which throw instead of
-                // listing their voices (e.g. "SoundAbout TTS").
-                Log.w(TAG, "Couldn't load the tts voices: ${t.message}", t)
-                null
-            }
-        } ?: return emptyList<TtsVoice>().also { Log.w(TAG, "No voices found") }
+        val voices =
+            withContext(ioDispatcher) {
+                try {
+                    textToSpeech.voices
+                } catch (t: Throwable) {
+                    // This happens with engines which throw instead of
+                    // listing their voices (e.g. "SoundAbout TTS").
+                    Log.w(TAG, "Couldn't load the tts voices: ${t.message}", t)
+                    null
+                }
+            } ?: return emptyList<TtsVoice>().also { Log.w(TAG, "No voices found") }
 
-        val systemVoice = TtsVoice(Settings.VOICE_SYSTEM, context.getString(R.string.pref_voice_default))
-        val deviceVoices = voices.asSequence().filter { voice ->
-            !voice.isNetworkConnectionRequired
-                    && !voice.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
-                    && voice.name != null
-                    && voice.locale != null
-        }
+        val systemVoice =
+            TtsVoice(Settings.VOICE_SYSTEM, context.getString(R.string.pref_voice_default))
+        val deviceVoices =
+            voices
+                .asSequence()
+                .filter { voice ->
+                    !voice.isNetworkConnectionRequired &&
+                        !voice.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) &&
+                        voice.name != null &&
+                        voice.locale != null
+                }
                 .sortedWith(voiceComparator())
                 .map { voice -> TtsVoice(voice.name, parseVoiceName(voice)) }
                 .toList()
@@ -88,10 +93,8 @@ class TtsVoiceRepository @Inject constructor(
 
     /**
      * @return a potentially readable display of the voice's name, as returned by Voice.getName().
-     * Examples:
-     * fr-fr-x-vlf#female_3 => French (France) - female 3
-     * en-gb-x-fis#female_3 => English (UK) - female 3
-     * es-es-x-ana => Spanish (Spain)
+     *   Examples: fr-fr-x-vlf#female_3 => French (France) - female 3 en-gb-x-fis#female_3 =>
+     *   English (UK) - female 3 es-es-x-ana => Spanish (Spain)
      *
      * If the voice name doesn't match any of these patterns, the voice name itself is returned.
      */
@@ -101,44 +104,65 @@ class TtsVoiceRepository @Inject constructor(
 
         // convert "female_3" to "Female 3"; the gender is only used
         // when the voice id has exactly two parts.
-        val gender = if (tokens.size == 2) {
-            tokens[1]
-                .takeIf { it.isNotEmpty() }
-                ?.replace("_", " ")
-                ?.replaceFirstChar { it.uppercase() }
-        } else {
-            null
-        }
+        val gender =
+            if (tokens.size == 2) {
+                tokens[1]
+                    .takeIf { it.isNotEmpty() }
+                    ?.replace("_", " ")
+                    ?.replaceFirstChar { it.uppercase() }
+            } else {
+                null
+            }
 
         val language = voice.locale.getDisplayLanguage(Locale.getDefault())
         val country = voice.locale.getDisplayCountry(Locale.getDefault())
         return when {
             country.isNotEmpty() && gender != null ->
                 // We have a country and a gender
-                Html.fromHtml(context.getString(R.string.pref_voice_value_with_country, language, country, gender))
+                Html.fromHtml(
+                    context.getString(
+                        R.string.pref_voice_value_with_country,
+                        language,
+                        country,
+                        gender,
+                    ),
+                )
             country.isNotEmpty() ->
                 // We have a country and no gender
-                Html.fromHtml(context.getString(R.string.pref_voice_value_with_country, language, country, voiceId))
+                Html.fromHtml(
+                    context.getString(
+                        R.string.pref_voice_value_with_country,
+                        language,
+                        country,
+                        voiceId,
+                    ),
+                )
             gender != null ->
                 // We have a gender but no country
-                Html.fromHtml(context.getString(R.string.pref_voice_value_without_country, language, gender))
+                Html.fromHtml(
+                    context.getString(R.string.pref_voice_value_without_country, language, gender),
+                )
             else ->
                 // We have neither gender nor country.
-                Html.fromHtml(context.getString(R.string.pref_voice_value_without_country, language, voiceId))
+                Html.fromHtml(
+                    context.getString(R.string.pref_voice_value_without_country, language, voiceId),
+                )
         }
     }
 
     /**
-     * Order voices by language and country, putting the voices using
-     * the device language and country first; ties are broken by the
-     * display name.
+     * Order voices by language and country, putting the voices using the device language and
+     * country first; ties are broken by the display name.
      */
     private fun voiceComparator(): Comparator<Voice> {
         val deviceLanguage = Locale.getDefault().language
         val deviceCountry = Locale.getDefault().country
         return compareBy(
             { if (it.locale.language == deviceLanguage) 0 else 1 },
-            { if (it.locale.language == deviceLanguage && it.locale.country == deviceCountry) 0 else 1 },
+            {
+                if (it.locale.language == deviceLanguage && it.locale.country == deviceCountry) 0
+                else 1
+            },
             { parseVoiceName(it).toString() },
         )
     }

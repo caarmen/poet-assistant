@@ -32,6 +32,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import ca.rmen.android.poetassistant.main.MainActivity
+import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 class PoemAudioExport(val context: Context, val mTts: Tts) {
     companion object {
@@ -51,7 +51,8 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
     }
 
     fun speakToFile(
-        textToSpeech: TextToSpeech, text: String,
+        textToSpeech: TextToSpeech,
+        text: String,
         coroutineScope: CoroutineScope,
         ioDispatcher: CoroutineDispatcher,
     ) {
@@ -60,15 +61,24 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
             notifyPoemAudioFailed()
         } else {
             notifyPoemAudioInProgress()
-            val textToRead = text.substring(0, Math.min(text.length, TextToSpeech.getMaxSpeechInputLength()))
+            val textToRead =
+                text.substring(0, Math.min(text.length, TextToSpeech.getMaxSpeechInputLength()))
             coroutineScope.launch {
-                val ttsState = mTts.ttsFlow.filter {
-                    (it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE
-                            || it?.currentStatus == TtsState.TtsStatus.UTTERANCE_ERROR)
-                            && it.utteranceId == TEMP_AUDIO_FILE
-                }.first()
+                val ttsState =
+                    mTts.ttsFlow
+                        .filter {
+                            (it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE ||
+                                it?.currentStatus == TtsState.TtsStatus.UTTERANCE_ERROR) &&
+                                it.utteranceId == TEMP_AUDIO_FILE
+                        }
+                        .first()
                 val audioFile = getAudioFile()
-                if (ttsState?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE && audioFile != null && audioFile.exists()) notifyPoemAudioReady()
+                if (
+                    ttsState?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE &&
+                        audioFile != null &&
+                        audioFile.exists()
+                )
+                    notifyPoemAudioReady()
                 else notifyPoemAudioFailed()
             }
             coroutineScope.launch {
@@ -107,15 +117,24 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
     private fun notifyPoemAudioInProgress() {
         Log.v(TAG, "notifyPoemAudioInProgress")
         cancelNotifications()
-        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?)?.
-                notify(EXPORT_PROGRESS_NOTIFICATION_ID, NotificationCompat.Builder(context, NotificationChannel.createNotificationChannel(context))
-                        .setAutoCancel(false)
-                        .setOngoing(true)
-                        .setContentIntent(getMainActivityIntent())
-                        .setContentTitle(context.getString(R.string.share_poem_audio_progress_notification_title))
-                        .setContentText(context.getString(R.string.share_poem_audio_progress_notification_message))
-                        .setSmallIcon(getNotificationIcon())
-                        .build())
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?)?.notify(
+            EXPORT_PROGRESS_NOTIFICATION_ID,
+            NotificationCompat.Builder(
+                    context,
+                    NotificationChannel.createNotificationChannel(context),
+                )
+                .setAutoCancel(false)
+                .setOngoing(true)
+                .setContentIntent(getMainActivityIntent())
+                .setContentTitle(
+                    context.getString(R.string.share_poem_audio_progress_notification_title),
+                )
+                .setContentText(
+                    context.getString(R.string.share_poem_audio_progress_notification_message),
+                )
+                .setSmallIcon(getNotificationIcon())
+                .build(),
+        )
     }
 
     private fun notifyPoemAudioReady() {
@@ -127,21 +146,42 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
                 shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(shareIntent)
             } else {
-                (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?)?.let {
-                    val pendingIntent =
-                            PendingIntent.getActivity(context, 0, shareIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                    it.notify(EXPORT_FINISH_NOTIFICATION_ID, NotificationCompat.Builder(context, NotificationChannel.createNotificationChannel(context))
-                            .setAutoCancel(true)
-                            .setContentIntent(pendingIntent)
-                            .setContentTitle(context.getString(R.string.share_poem_audio_ready_notification_title))
-                            .setContentText(context.getString(R.string.share_poem_audio_ready_notification_message))
-                            .setSmallIcon(getNotificationIcon())
-                            .addAction(
+                (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?)
+                    ?.let {
+                        val pendingIntent =
+                            PendingIntent.getActivity(
+                                context,
+                                0,
+                                shareIntent,
+                                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                            )
+                        it.notify(
+                            EXPORT_FINISH_NOTIFICATION_ID,
+                            NotificationCompat.Builder(
+                                    context,
+                                    NotificationChannel.createNotificationChannel(context),
+                                )
+                                .setAutoCancel(true)
+                                .setContentIntent(pendingIntent)
+                                .setContentTitle(
+                                    context.getString(
+                                        R.string.share_poem_audio_ready_notification_title,
+                                    ),
+                                )
+                                .setContentText(
+                                    context.getString(
+                                        R.string.share_poem_audio_ready_notification_message,
+                                    ),
+                                )
+                                .setSmallIcon(getNotificationIcon())
+                                .addAction(
                                     getShareIconId(),
                                     context.getString(R.string.share),
-                                    pendingIntent)
-                            .build())
-                }
+                                    pendingIntent,
+                                )
+                                .build(),
+                        )
+                    }
             }
         }
     }
@@ -149,13 +189,22 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
     private fun notifyPoemAudioFailed() {
         Log.v(TAG, "notifyPoemAudioFailed")
         cancelNotifications()
-        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?)?.
-                notify(EXPORT_FINISH_NOTIFICATION_ID, NotificationCompat.Builder(context, NotificationChannel.createNotificationChannel(context))
-                        .setAutoCancel(true)
-                        .setContentTitle(context.getString(R.string.share_poem_audio_error_notification_title))
-                        .setContentText(context.getString(R.string.share_poem_audio_error_notification_message))
-                        .setSmallIcon(getNotificationIcon())
-                        .build())
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?)?.notify(
+            EXPORT_FINISH_NOTIFICATION_ID,
+            NotificationCompat.Builder(
+                    context,
+                    NotificationChannel.createNotificationChannel(context),
+                )
+                .setAutoCancel(true)
+                .setContentTitle(
+                    context.getString(R.string.share_poem_audio_error_notification_title),
+                )
+                .setContentText(
+                    context.getString(R.string.share_poem_audio_error_notification_message),
+                )
+                .setSmallIcon(getNotificationIcon())
+                .build(),
+        )
     }
 
     private fun getFileShareIntent(): Intent? {
@@ -164,7 +213,12 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
             // Bring up the chooser to share the file.
             val sendIntent = Intent()
             sendIntent.action = Intent.ACTION_SEND
-            val uri = FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID + ".fileprovider", file)
+            val uri =
+                FileProvider.getUriForFile(
+                    context,
+                    BuildConfig.APPLICATION_ID + ".fileprovider",
+                    file,
+                )
             sendIntent.putExtra(Intent.EXTRA_STREAM, uri)
             sendIntent.type = "audio/x-wav"
             Intent.createChooser(sendIntent, context.getString(R.string.share_poem_audio))
@@ -174,8 +228,14 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
     }
 
     private fun getMainActivityIntent(): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
+        val intent =
+            Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+        )
     }
 
     private fun getAudioFile(): File? {
@@ -187,6 +247,7 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
             File(exportFolder, TEMP_AUDIO_FILE)
         }
     }
+
     @DrawableRes
     private fun getShareIconId(): Int {
         return R.drawable.ic_share_vector
@@ -196,5 +257,4 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
     private fun getNotificationIcon(): Int {
         return R.drawable.ic_book_vector
     }
-
 }

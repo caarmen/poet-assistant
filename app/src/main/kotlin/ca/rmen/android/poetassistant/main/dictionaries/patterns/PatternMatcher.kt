@@ -22,29 +22,24 @@ package ca.rmen.android.poetassistant.main.dictionaries.patterns
 import javax.inject.Inject
 
 /**
- * Pure utility for pattern matching operations.
- * Replaces the legacy Patterns object.
+ * Pure utility for pattern matching operations. Replaces the legacy Patterns object.
  *
- * User pattern symbols (? and *) are mapped to SQLite pattern symbols (_ and %) for use in
- * SQLite LIKE clauses. This mapping makes patterns easier for users to type.
+ * User pattern symbols (? and *) are mapped to SQLite pattern symbols (_ and %) for use in SQLite
+ * LIKE clauses. This mapping makes patterns easier for users to type.
  */
 class PatternMatcher @Inject constructor() {
 
-    companion object{
-        /**
-         * Symbols that users can type for pattern matching.
-         */
+    companion object {
+        /** Symbols that users can type for pattern matching. */
         private val USER_PATTERN_SYMBOLS = arrayOf("?", "*")
 
-        /**
-         * Corresponding SQLite pattern symbols for the LIKE clause.
-         */
+        /** Corresponding SQLite pattern symbols for the LIKE clause. */
         private val SQLITE_PATTERN_SYMBOLS = arrayOf("_", "%")
     }
 
     /**
-     * Converts user-friendly pattern symbols to SQLite pattern symbols.
-     * User symbols ? and * are replaced with _ and % respectively.
+     * Converts user-friendly pattern symbols to SQLite pattern symbols. User symbols ? and * are
+     * replaced with _ and % respectively.
      *
      * @param input The pattern string with user symbols (? and *).
      * @return A pattern string suitable for SQLite LIKE clauses (using _ and %).

@@ -29,16 +29,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 
 /**
- * A settings row with a switch: title, optional description, optional
- * leading icon, and the switch on the trailing edge. The whole row
- * toggles the setting, and exposes the switch role and checked state
- * to accessibility services.
+ * A settings row with a switch: title, optional description, optional leading icon, and the switch
+ * on the trailing edge. The whole row toggles the setting, and exposes the switch role and checked
+ * state to accessibility services.
  *
  * @param title The row title.
  * @param description The row description, or null for none.
  * @param checked Whether the switch is on.
- * @param onCheckedChange Called with the new value when the row is
- * toggled.
+ * @param onCheckedChange Called with the new value when the row is toggled.
  * @param testTag Tag for UI tests, applied to the row.
  * @param modifier The modifier for this composable.
  * @param leadingContent Optional leading content (e.g. an icon).
@@ -63,12 +61,13 @@ fun SettingsSwitchRow(
                 onCheckedChange = null,
             )
         },
-        modifier = modifier
-            .testTag(testTag)
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                onValueChange = onCheckedChange,
-            ),
+        modifier =
+            modifier
+                .testTag(testTag)
+                .toggleable(
+                    value = checked,
+                    role = Role.Switch,
+                    onValueChange = onCheckedChange,
+                ),
     )
 }

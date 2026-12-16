@@ -19,10 +19,10 @@
 
 package ca.rmen.android.poetassistant
 
-import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.Suggestion
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.SuggestionDao
 import ca.rmen.android.poetassistant.main.favorites.data.Favorite
@@ -34,24 +34,38 @@ abstract class UserDb : RoomDatabase() {
 
     companion object {
         @JvmField
-        val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("CREATE TABLE `FAVORITE_TEMP` AS SELECT * FROM `FAVORITE`")
-                database.execSQL("CREATE TABLE `SUGGESTION_TEMP` AS SELECT * FROM `SUGGESTION`")
-                database.execSQL("DROP TABLE `FAVORITE`")
-                database.execSQL("DROP TABLE `SUGGESTION`")
-                database.execSQL("CREATE TABLE `FAVORITE` (`WORD` TEXT NOT NULL, PRIMARY KEY(`WORD`))")
-                database.execSQL("CREATE TABLE `SUGGESTION` (`WORD` TEXT NOT NULL, PRIMARY KEY(`WORD`))")
-                database.execSQL("CREATE UNIQUE INDEX `index_FAVORITE_WORD` ON `FAVORITE` (`WORD`)")
-                database.execSQL("CREATE UNIQUE INDEX `index_SUGGESTION_WORD` ON `SUGGESTION` (`WORD`)")
-                database.execSQL("INSERT OR IGNORE INTO `FAVORITE` SELECT * FROM `FAVORITE_TEMP`")
-                database.execSQL("INSERT OR IGNORE INTO `SUGGESTION` SELECT * FROM `SUGGESTION_TEMP`")
-                database.execSQL("DROP TABLE `FAVORITE_TEMP`")
-                database.execSQL("DROP TABLE `SUGGESTION_TEMP`")
+        val MIGRATION_1_2 =
+            object : Migration(1, 2) {
+                override fun migrate(database: SupportSQLiteDatabase) {
+                    database.execSQL("CREATE TABLE `FAVORITE_TEMP` AS SELECT * FROM `FAVORITE`")
+                    database.execSQL("CREATE TABLE `SUGGESTION_TEMP` AS SELECT * FROM `SUGGESTION`")
+                    database.execSQL("DROP TABLE `FAVORITE`")
+                    database.execSQL("DROP TABLE `SUGGESTION`")
+                    database.execSQL(
+                        "CREATE TABLE `FAVORITE` (`WORD` TEXT NOT NULL, PRIMARY KEY(`WORD`))",
+                    )
+                    database.execSQL(
+                        "CREATE TABLE `SUGGESTION` (`WORD` TEXT NOT NULL, PRIMARY KEY(`WORD`))",
+                    )
+                    database.execSQL(
+                        "CREATE UNIQUE INDEX `index_FAVORITE_WORD` ON `FAVORITE` (`WORD`)",
+                    )
+                    database.execSQL(
+                        "CREATE UNIQUE INDEX `index_SUGGESTION_WORD` ON `SUGGESTION` (`WORD`)",
+                    )
+                    database.execSQL(
+                        "INSERT OR IGNORE INTO `FAVORITE` SELECT * FROM `FAVORITE_TEMP`",
+                    )
+                    database.execSQL(
+                        "INSERT OR IGNORE INTO `SUGGESTION` SELECT * FROM `SUGGESTION_TEMP`",
+                    )
+                    database.execSQL("DROP TABLE `FAVORITE_TEMP`")
+                    database.execSQL("DROP TABLE `SUGGESTION_TEMP`")
+                }
             }
-        }
     }
 
     abstract fun favoriteDao(): FavoriteDao
+
     abstract fun suggestionDao(): SuggestionDao
 }

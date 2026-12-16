@@ -2,7 +2,6 @@ package ca.rmen.android.poetassistant.theme
 
 import androidx.compose.ui.graphics.Color
 
-
 val LightBackground = Color(0xFFFFFFFF)
 val LightError = Color(0xFFFF0000)
 val LightOnBackground = Color(0xFF212121)

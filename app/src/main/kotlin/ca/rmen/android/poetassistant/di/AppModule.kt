@@ -19,18 +19,18 @@
 package ca.rmen.android.poetassistant.di
 
 import android.app.Application
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.Tts
 import ca.rmen.android.poetassistant.UserDb
 import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.SuggestionsRepository
+import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -41,15 +41,22 @@ class AppModule {
     fun providesTts(
         application: Application,
         settingsRepository: SettingsRepository,
-        @MainDispatcher mainDispatcher: CoroutineDispatcher
+        @MainDispatcher mainDispatcher: CoroutineDispatcher,
     ): Tts = Tts(application, settingsRepository, mainDispatcher)
 
     @Provides
     @Singleton
-    fun providesFavoritesRepository(application: Application, userDb: UserDb, @IODispatcher ioDispatcher: CoroutineDispatcher) = FavoritesRepository(application, ioDispatcher, userDb.favoriteDao())
+    fun providesFavoritesRepository(
+        application: Application,
+        userDb: UserDb,
+        @IODispatcher ioDispatcher: CoroutineDispatcher,
+    ) = FavoritesRepository(application, ioDispatcher, userDb.favoriteDao())
 
     @Provides
     @Singleton
-    fun providesSuggestions(userDb: UserDb, embeddedDb: EmbeddedDb, @IODispatcher ioDispatcher: CoroutineDispatcher) = SuggestionsRepository(userDb.suggestionDao(), embeddedDb, ioDispatcher)
-
+    fun providesSuggestions(
+        userDb: UserDb,
+        embeddedDb: EmbeddedDb,
+        @IODispatcher ioDispatcher: CoroutineDispatcher,
+    ) = SuggestionsRepository(userDb.suggestionDao(), embeddedDb, ioDispatcher)
 }

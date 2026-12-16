@@ -24,7 +24,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderWordCountHelpDialog
 import ca.rmen.android.poetassistant.theme.AppTheme
 
-
 @Composable
 @Preview(showBackground = true)
 fun ReaderWordCountHelpDialogPreview() {

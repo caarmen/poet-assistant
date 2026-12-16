@@ -24,24 +24,24 @@ import android.content.pm.PackageManager
 import ca.rmen.android.poetassistant.R
 
 /**
- * Use case for the formatted "app version" line of the about screen.
- * Called with a context parameter (not injected) as it requires one.
+ * Use case for the formatted "app version" line of the about screen. Called with a context
+ * parameter (not injected) as it requires one.
  */
 class GetAppVersionTextUseCase {
 
     /**
      * Returns the formatted app version text, e.g. "Poet Assistant v1.0".
      *
-     * @param context The Android context used for the package manager
-     * and string resources.
+     * @param context The Android context used for the package manager and string resources.
      */
     operator fun invoke(context: Context): String {
-        val versionName = try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        } catch (_: PackageManager.NameNotFoundException) {
-            // Should never happen
-            ""
-        }
+        val versionName =
+            try {
+                context.packageManager.getPackageInfo(context.packageName, 0).versionName
+            } catch (_: PackageManager.NameNotFoundException) {
+                // Should never happen
+                ""
+            }
         return context.getString(
             R.string.about_app_version,
             context.getString(R.string.app_name),

@@ -21,17 +21,14 @@ package ca.rmen.android.poetassistant.main.reader.data
 
 import android.net.Uri
 
-/**
- * Repository for poem document I/O, through the ContentResolver.
- */
+/** Repository for poem document I/O, through the ContentResolver. */
 interface PoemFileRepository {
 
     /**
      * Read the poem at [uri].
      *
      * @param uri The uri of the poem file to read.
-     * @return the persisted poem, or null on failure (unreadable,
-     * missing).
+     * @return the persisted poem, or null on failure (unreadable, missing).
      */
     suspend fun read(uri: Uri): Poem.PersistedPoem?
 

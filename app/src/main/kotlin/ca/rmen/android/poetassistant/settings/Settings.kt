@@ -7,14 +7,15 @@ enum class Theme {
     DARK,
     AUTO,
 }
+
 enum class Layout {
     CLEAN,
-    EFFICIENT
+    EFFICIENT,
 }
 
 /**
- * Priority for the WOTD system notification. Only has an effect below
- * API 26; above it the notification channel importance governs.
+ * Priority for the WOTD system notification. Only has an effect below API 26; above it the
+ * notification channel importance governs.
  */
 enum class WotdNotificationPriority(val priority: Int) {
     MAX(NotificationCompat.PRIORITY_MAX),
@@ -40,9 +41,8 @@ data class Settings(
 ) {
     companion object {
         /**
-         * Sentinel voice value meaning "use the system default voice".
-         * The value is stored in the shared preferences: keep it stable,
-         * so stored settings stay valid.
+         * Sentinel voice value meaning "use the system default voice". The value is stored in the
+         * shared preferences: keep it stable, so stored settings stay valid.
          */
         const val VOICE_SYSTEM = "VOICE_SYSTEM"
     }

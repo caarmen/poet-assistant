@@ -28,13 +28,14 @@ import java.util.regex.PatternSyntaxException
 import javax.inject.Inject
 
 /**
- * Use case for the suggested file name when saving the poem to a new
- * file: the saved poem's name when one exists, else a name generated
- * from the poem text.
+ * Use case for the suggested file name when saving the poem to a new file: the saved poem's name
+ * when one exists, else a name generated from the poem text.
  *
  * @param poemRepository Repository for the saved poem.
  */
-class GetSaveAsFilenameUseCase @Inject constructor(
+class GetSaveAsFilenameUseCase
+@Inject
+constructor(
     private val poemRepository: PoemRepository,
 ) {
 
@@ -52,10 +53,7 @@ class GetSaveAsFilenameUseCase @Inject constructor(
     companion object {
         private val TAG = Constants.TAG + GetSaveAsFilenameUseCase::class.java.simpleName
 
-        /**
-         * Generates a suggested filename based on the first few words
-         * of the poem text.
-         */
+        /** Generates a suggested filename based on the first few words of the poem text. */
         private fun generateFileName(text: String): String? {
             val minLength = 8
             val maxLength = 16

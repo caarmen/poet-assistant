@@ -19,14 +19,10 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.patterns
 
-/**
- * Sealed class representing the UI state of the Pattern screen.
- */
+/** Sealed class representing the UI state of the Pattern screen. */
 sealed class PatternScreenState {
 
-    /**
-     * Idle state when no pattern search has been performed.
-     */
+    /** Idle state when no pattern search has been performed. */
     object Idle : PatternScreenState()
 
     /**
@@ -39,7 +35,7 @@ sealed class PatternScreenState {
     data class Success(
         val query: String,
         val entries: List<PatternEntry>,
-        val isCapped: Boolean = false
+        val isCapped: Boolean = false,
     ) : PatternScreenState()
 
     /**
@@ -48,6 +44,6 @@ sealed class PatternScreenState {
      * @param query The pattern that was searched for.
      */
     data class NotFound(
-        val query: String
+        val query: String,
     ) : PatternScreenState()
 }

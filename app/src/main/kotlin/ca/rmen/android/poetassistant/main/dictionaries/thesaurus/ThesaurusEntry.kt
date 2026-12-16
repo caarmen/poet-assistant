@@ -35,7 +35,7 @@ data class ThesaurusEntry(
         ADV,
         NOUN,
         VERB,
-        UNKNOWN
+        UNKNOWN,
     }
 
     /**

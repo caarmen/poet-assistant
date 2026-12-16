@@ -23,7 +23,7 @@ import android.app.Application
 import org.robolectric.RuntimeEnvironment
 
 object Environment {
-    fun getApplication() : Application {
+    fun getApplication(): Application {
         return RuntimeEnvironment.application
     }
 }

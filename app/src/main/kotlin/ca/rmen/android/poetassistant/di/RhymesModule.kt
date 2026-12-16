@@ -27,10 +27,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/**
- * Hilt module for rhymes bindings.
- * Binds the RhymesRepository interface to its implementation.
- */
+/** Hilt module for rhymes bindings. Binds the RhymesRepository interface to its implementation. */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RhymesModule {
@@ -38,6 +35,6 @@ abstract class RhymesModule {
     @Binds
     @Singleton
     abstract fun bindRhymesRepository(
-        impl: EmbeddedDbRhymesRepository
+        impl: EmbeddedDbRhymesRepository,
     ): RhymesRepository
 }

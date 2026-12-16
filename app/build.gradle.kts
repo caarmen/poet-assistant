@@ -28,13 +28,16 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.jetbrains.kotlin.serialization)
+    alias(libs.plugins.ktfmt)
     id("jacoco")
 }
+
 android {
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
     }
 
     compileOptions {
@@ -54,7 +57,9 @@ android {
     lint {
         abortOnError = false
         ignoreWarnings = false
-        disable.add("RestrictedApi")  // https://stackoverflow.com/questions/45648530/restricted-api-lint-error-when-deleting-table-room-persistence
+        disable.add(
+            "RestrictedApi",
+        ) // https://stackoverflow.com/questions/45648530/restricted-api-lint-error-when-deleting-table-room-persistence
         checkReleaseBuilds = false
     }
 
@@ -66,7 +71,8 @@ android {
         versionCode = 113201
         versionName = "1.32.1"
         // setting vectorDrawables.useSupportLibrary = true means pngs won"t be generated at
-        // build time: http://android-developers.blogspot.fr/2016/02/android-support-library-232.html
+        // build time:
+        // http://android-developers.blogspot.fr/2016/02/android-support-library-232.html
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "ca.rmen.android.poetassistant.di.CustomTestRunner"
 
@@ -74,8 +80,8 @@ android {
         // "pm clear" command after each test invocation. This command ensures
         // that the app"s state is completely cleared between tests.
         // https://developer.android.com/training/testing/instrumented-tests/androidx-test-libraries/runner#use-android
-        // testInstrumentationRunnerArguments clearPackageData: "true", coverage: "true", coverageFilePath: "/data/data/ca.rmen.android.poetassistant.test/"
-
+        // testInstrumentationRunnerArguments clearPackageData: "true", coverage: "true",
+        // coverageFilePath: "/data/data/ca.rmen.android.poetassistant.test/"
 
         sourceSets {
             // Still need to declare the location of robolectric shadows the old way.
@@ -91,19 +97,22 @@ android {
 
     buildTypes {
         debug {
-            enableUnitTestCoverage = project.gradle.startParameter.taskNames.any {
-                it.contains("jacocoTestReport")
-            }
-            enableAndroidTestCoverage = project.gradle.startParameter.taskNames.any {
-                it.contains("jacocoTestReport")
-            }
+            enableUnitTestCoverage =
+                project.gradle.startParameter.taskNames.any {
+                    it.contains("jacocoTestReport")
+                }
+            enableAndroidTestCoverage =
+                project.gradle.startParameter.taskNames.any {
+                    it.contains("jacocoTestReport")
+                }
             applicationIdSuffix = ".test"
         }
         release {
-            if (rootProject.hasProperty("AndroidSigningKeyAlias")
-                && rootProject.hasProperty("AndroidSigningKeyPassword")
-                && rootProject.hasProperty("AndroidSigningStoreFile")
-                && rootProject.hasProperty("AndroidSigningStorePassword")
+            if (
+                rootProject.hasProperty("AndroidSigningKeyAlias") &&
+                    rootProject.hasProperty("AndroidSigningKeyPassword") &&
+                    rootProject.hasProperty("AndroidSigningStoreFile") &&
+                    rootProject.hasProperty("AndroidSigningStorePassword")
             ) {
                 println("Using signing properties from gradle properties")
                 signingConfigs {
@@ -114,10 +123,11 @@ android {
                         storePassword = rootProject.extra["AndroidSigningStorePassword"] as String
                     }
                 }
-            } else if (System.getenv("AndroidSigningKeyPassword") != null
-                && System.getenv("AndroidSigningKeyPassword") != null
-                && System.getenv("AndroidSigningStoreFile") != null
-                && System.getenv("AndroidSigningStorePassword") != null
+            } else if (
+                System.getenv("AndroidSigningKeyPassword") != null &&
+                    System.getenv("AndroidSigningKeyPassword") != null &&
+                    System.getenv("AndroidSigningStoreFile") != null &&
+                    System.getenv("AndroidSigningStorePassword") != null
             ) {
                 println("Using signing properties from environment variables")
                 signingConfigs {
@@ -132,7 +142,10 @@ android {
                 println("No signing properties found")
             }
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfig = signingConfigs.findByName("release")
         }
 
@@ -146,21 +159,27 @@ android {
 
     sourceSets.named("main") {
         java.directories.add("src/main/kotlin")
-        assets.directories.add(project.layout.buildDirectory.dir("generated/license_assets").get().asFile.path)
+        assets.directories.add(
+            project.layout.buildDirectory.dir("generated/license_assets").get().asFile.path,
+        )
     }
     sourceSets.named("androidTest") {
         assets.directories.add("$projectDir/src/androidTest/schemas")
-        kotlin.directories.addAll(listOf(
-            "$projectDir/src/androidTest/kotlin",
-            "$projectDir/src/sharedTest/kotlin",
-        ))
+        kotlin.directories.addAll(
+            listOf(
+                "$projectDir/src/androidTest/kotlin",
+                "$projectDir/src/sharedTest/kotlin",
+            ),
+        )
     }
     sourceSets.named("test") {
         manifest.srcFile("src/test/AndroidManifest.xml")
-        kotlin.directories.addAll(listOf(
-            "$projectDir/src/test/kotlin",
-            "$projectDir/src/sharedTest/kotlin",
-        ))
+        kotlin.directories.addAll(
+            listOf(
+                "$projectDir/src/test/kotlin",
+                "$projectDir/src/sharedTest/kotlin",
+            ),
+        )
     }
     testOptions {
         // Uncomment below to use orchestrator for tests
@@ -168,7 +187,9 @@ android {
         unitTests {
             all {
                 it.maxHeapSize = "2g"
-                it.jvmArgs("-noverify", "-ea",
+                it.jvmArgs(
+                    "-noverify",
+                    "-ea",
                     // Add the following to use the robolectric simulator:
                     /*
                     "--add-exports=java.desktop/sun.awt=ALL-UNNAMED",
@@ -192,13 +213,12 @@ android {
             isIncludeAndroidResources = true
         }
     }
-
-
 }
 
 jacoco {
     toolVersion = "0.8.16"
 }
+
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.fromTarget("11")
@@ -209,35 +229,36 @@ androidComponents {
     onVariants { variant ->
         val capitalName = variant.name.replaceFirstChar { it.uppercase() }
 
-        val copyLicenseFilesTask = tasks.register<CopyLicenseTask>("copyLicenseFilesFor$capitalName") {
-            outputDir.set(layout.buildDirectory.dir("generated/license_assets/"))
-        }
+        val copyLicenseFilesTask =
+            tasks.register<CopyLicenseTask>("copyLicenseFilesFor$capitalName") {
+                outputDir.set(layout.buildDirectory.dir("generated/license_assets/"))
+            }
 
         // 'sources' is a property defined on the variant parameter here
         variant.sources.assets?.addGeneratedSourceDirectory(
             copyLicenseFilesTask,
-            CopyLicenseTask::outputDir
+            CopyLicenseTask::outputDir,
         )
     }
 }
 
 // Define a custom task that uses DirectoryProperty natively compatible with AGP 9+
 abstract class CopyLicenseTask : DefaultTask() {
-    @get:OutputDirectory
-    abstract val outputDir: DirectoryProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
     @TaskAction
     fun execute() {
         val target = outputDir.get().asFile
         target.mkdirs()
 
-        val licenses = listOf(
-            "LICENSE.txt",
-            "LICENSE-rhyming-dictionary.txt",
-            "LICENSE-thesaurus-wordnet.txt",
-            "LICENSE-dictionary-wordnet.txt",
-            "LICENSE-google-ngram-dataset.txt"
-        )
+        val licenses =
+            listOf(
+                "LICENSE.txt",
+                "LICENSE-rhyming-dictionary.txt",
+                "LICENSE-thesaurus-wordnet.txt",
+                "LICENSE-dictionary-wordnet.txt",
+                "LICENSE-google-ngram-dataset.txt",
+            )
 
         for (license in licenses) {
             val sourceFile = project.rootDir.resolve(license)
@@ -320,7 +341,7 @@ dependencies {
     kspAndroidTest(libs.hilt.android.compiler)
 
     androidTestUtil(libs.androidx.test.orchesetrator)
-    
+
     constraints {
         // Workaround for Hilt potentially lagging behind latest Kotlin:
         // https://github.com/google/dagger/issues/5415
@@ -333,6 +354,7 @@ tasks.named<DependencyUpdatesTask>("dependencyUpdates").configure {
     checkConstraints = true
     rejectPreReleases = true
 }
+
 tasks.withType<Test>().configureEach {
     jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
     // Copied from the now in android app config:
@@ -347,38 +369,53 @@ tasks.withType<Test>().configureEach {
         excludes = listOf("jdk.internal.*")
     }
 }
+
 tasks.register<JacocoReport>("jacocoTestReport") {
     mustRunAfter("testDebugUnitTest")
     mustRunAfter("connectedDebugAndroidTest")
     mustRunAfter("createDebugCoverageReport")
     classDirectories.setFrom(
-        fileTree(mapOf(
-            "dir" to layout.buildDirectory,
-            "includes" to listOf("intermediates/classes/debug/transformDebugClassesWithAsm/dirs/ca/rmen/android/poetassistant/**/*.class"),
-            "excludes" to listOf("**/R.class", "**/Manifest.class", "**/Manifest*.class", "**/BuildConfig.class",
-                // Ignore compose previews.
-                "**/ca/rmen/android/poetassistant/**/previews/**/*.class",
-                "**/*_Impl*.class",
-                // ignore hilt generated code:
-                "**/ca/rmen/android/poetassistant/**/*HiltComponents*.class",
-                "**/ca/rmen/android/poetassistant/**/Hilt_*.class",
-                // ignore generated code not in our package
-                "**/com/android/**/*.class")
-        ))
+        fileTree(
+            mapOf(
+                "dir" to layout.buildDirectory,
+                "includes" to
+                    listOf(
+                        "intermediates/classes/debug/transformDebugClassesWithAsm/dirs/ca/rmen/android/poetassistant/**/*.class",
+                    ),
+                "excludes" to
+                    listOf(
+                        "**/R.class",
+                        "**/Manifest.class",
+                        "**/Manifest*.class",
+                        "**/BuildConfig.class",
+                        // Ignore compose previews.
+                        "**/ca/rmen/android/poetassistant/**/previews/**/*.class",
+                        "**/*_Impl*.class",
+                        // ignore hilt generated code:
+                        "**/ca/rmen/android/poetassistant/**/*HiltComponents*.class",
+                        "**/ca/rmen/android/poetassistant/**/Hilt_*.class",
+                        // ignore generated code not in our package
+                        "**/com/android/**/*.class",
+                    ),
+            ),
+        ),
     )
     sourceDirectories.setFrom(
         files(
-            "${project.projectDir}/src/main/kotlin"
-        )
+            "${project.projectDir}/src/main/kotlin",
+        ),
     )
     executionData.setFrom(
-        fileTree(mapOf(
-            "dir" to layout.buildDirectory,
-            "includes" to listOf(
-                "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
-                "outputs/code_coverage/debugAndroidTest/connected/**/*.ec"
-            )
-        ))
+        fileTree(
+            mapOf(
+                "dir" to layout.buildDirectory,
+                "includes" to
+                    listOf(
+                        "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
+                        "outputs/code_coverage/debugAndroidTest/connected/**/*.ec",
+                    ),
+            ),
+        ),
     )
     reports {
         xml.required = true
@@ -390,4 +427,8 @@ configurations.all {
     resolutionStrategy {
         force("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
     }
+}
+
+ktfmt {
+    kotlinLangStyle()
 }

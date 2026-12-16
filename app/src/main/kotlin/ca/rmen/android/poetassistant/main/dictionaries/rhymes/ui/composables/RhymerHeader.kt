@@ -50,9 +50,8 @@ const val RHYMER_HEADER_FILTER_TAG = "RhymerHeader_Filter"
 const val RHYMER_HEADER_STAR_TAG = "RhymerHeader_Star"
 
 /**
- * Header for the rhymer screen: the matched word with its favorite star,
- * play and web-search buttons, the filter button, and the active filter
- * chip.
+ * Header for the rhymer screen: the matched word with its favorite star, play and web-search
+ * buttons, the filter button, and the active filter chip.
  *
  * @param word The matched word.
  * @param isFavorite Whether the matched word is a favorite.
@@ -78,10 +77,7 @@ fun RhymerHeader(
 ) {
     Column(modifier = modifier) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
@@ -103,14 +99,19 @@ fun RhymerHeader(
                     modifier = Modifier.testTag(RHYMER_HEADER_STAR_TAG),
                 ) {
                     Icon(
-                        imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                        contentDescription = stringResource(R.string.content_description_toggle_favorite),
+                        imageVector =
+                            if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                        contentDescription =
+                            stringResource(R.string.content_description_toggle_favorite),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
 
-            IconButton(onClick = onSynonymFilter, modifier = Modifier.testTag(RHYMER_HEADER_FILTER_TAG)) {
+            IconButton(
+                onClick = onSynonymFilter,
+                modifier = Modifier.testTag(RHYMER_HEADER_FILTER_TAG),
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_filter_list),
                     contentDescription = stringResource(R.string.filter_hint),

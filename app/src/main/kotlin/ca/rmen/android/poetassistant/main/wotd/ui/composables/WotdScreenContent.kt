@@ -69,7 +69,7 @@ fun WotdScreenContent(
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         WotdHeader(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
         HorizontalDivider()
         when (state) {
@@ -78,18 +78,21 @@ fun WotdScreenContent(
                 if (state.entries.isEmpty()) {
                     // Empty state
                     Box(
-                        modifier = Modifier.fillMaxSize().padding(bottom = 56.dp).testTag(WOTD_SCREEN_CONTENT_EMPTY_TAG),
-                        contentAlignment = Alignment.Center
+                        modifier =
+                            Modifier.fillMaxSize()
+                                .padding(bottom = 56.dp)
+                                .testTag(WOTD_SCREEN_CONTENT_EMPTY_TAG),
+                        contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = stringResource(R.string.empty_wotd_list),
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 } else {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize().testTag(WOTD_SCREEN_CONTENT_LIST_TAG)
+                        modifier = Modifier.fillMaxSize().testTag(WOTD_SCREEN_CONTENT_LIST_TAG),
                     ) {
                         // The same word can be the word of the day on several days.
                         // The date is unique per row (100 consecutive days), so
@@ -101,11 +104,13 @@ fun WotdScreenContent(
                                 isFavorite = entry.isFavorite,
                                 layout = layout,
                                 externalAppMenuItemsProducer = externalAppMenuItemsProducer,
-                                onSetFavorite = { isFavorite -> onSetFavorite(entry.word, isFavorite) },
+                                onSetFavorite = { isFavorite ->
+                                    onSetFavorite(entry.word, isFavorite)
+                                },
                                 onCopy = { onCopy(entry.word) },
                                 onSearchInTab = { tab -> onSearchInTab(entry.word, tab) },
                                 onExternalAppSelected = onExternalAppSelected,
-                                modifier = Modifier.fillMaxWidth().animateItem()
+                                modifier = Modifier.fillMaxWidth().animateItem(),
                             )
                         }
                     }
@@ -114,4 +119,3 @@ fun WotdScreenContent(
         }
     }
 }
-

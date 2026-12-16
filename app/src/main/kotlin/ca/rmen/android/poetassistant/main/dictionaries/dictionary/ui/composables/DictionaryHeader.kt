@@ -19,7 +19,6 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,8 +46,8 @@ const val DICTIONARY_HEADER_TEXT_TAG = "Dictionary_Header_Text"
 const val DICTIONARY_FAVORITE_ICON_TAG = "DictionaryItem_Favorite"
 
 /**
- * Header composable for the Dictionary screen.
- * Displays the word with star icon next to it, plus action buttons on the right.
+ * Header composable for the Dictionary screen. Displays the word with star icon next to it, plus
+ * action buttons on the right.
  *
  * @param word The word being displayed.
  * @param isFavorite Whether the word is a favorite.
@@ -67,10 +66,7 @@ fun DictionaryHeader(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .padding(horizontal = 16.dp),
+        modifier = modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Word text with star icon next to it
@@ -84,18 +80,19 @@ fun DictionaryHeader(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.testTag(DICTIONARY_HEADER_TEXT_TAG)
+                    modifier = Modifier.testTag(DICTIONARY_HEADER_TEXT_TAG),
                 )
             }
             IconToggleButton(
                 checked = isFavorite,
                 onCheckedChange = { onToggleFavorite(it) },
-                modifier = Modifier.testTag(DICTIONARY_FAVORITE_ICON_TAG)
+                modifier = Modifier.testTag(DICTIONARY_FAVORITE_ICON_TAG),
             ) {
                 Icon(
                     imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                    contentDescription = stringResource(R.string.content_description_toggle_favorite),
-                    tint = MaterialTheme.colorScheme.primary
+                    contentDescription =
+                        stringResource(R.string.content_description_toggle_favorite),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
         }
@@ -124,4 +121,3 @@ fun DictionaryHeader(
         }
     }
 }
-

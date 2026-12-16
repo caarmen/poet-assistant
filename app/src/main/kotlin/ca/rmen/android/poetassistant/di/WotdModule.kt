@@ -27,8 +27,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Hilt module for WOTD bindings.
- * Binds the GetWotdHistoryUseCase interface to its implementation.
+ * Hilt module for WOTD bindings. Binds the GetWotdHistoryUseCase interface to its implementation.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -36,6 +35,6 @@ abstract class WotdModule {
 
     @Binds
     abstract fun bindGetWotdHistoryUseCase(
-        impl: GetDailySeedWotdHistoryUseCase
+        impl: GetDailySeedWotdHistoryUseCase,
     ): GetWotdHistoryUseCase
 }

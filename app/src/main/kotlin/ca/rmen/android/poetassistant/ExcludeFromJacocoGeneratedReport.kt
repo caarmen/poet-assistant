@@ -1,6 +1,5 @@
 package ca.rmen.android.poetassistant
 
-
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.FUNCTION)
 /**

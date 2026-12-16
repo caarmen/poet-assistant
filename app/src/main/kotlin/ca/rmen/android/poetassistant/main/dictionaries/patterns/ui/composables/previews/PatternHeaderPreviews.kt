@@ -11,7 +11,7 @@ fun PatternHeaderPreview() {
     AppTheme {
         PatternHeader(
             pattern = "example*",
-            onHelp = {}
+            onHelp = {},
         )
     }
 }

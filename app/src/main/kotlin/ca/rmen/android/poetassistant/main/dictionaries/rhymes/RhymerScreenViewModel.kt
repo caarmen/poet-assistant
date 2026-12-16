@@ -34,6 +34,8 @@ import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.Locale
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,8 +48,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.Locale
-import javax.inject.Inject
 
 internal const val ARG_INITIAL_QUERY = "initialQuery"
 
@@ -62,7 +62,9 @@ internal const val ARG_INITIAL_QUERY = "initialQuery"
  * @param getProcessTextMenuItemsUseCase Use case for getting external app menu items.
  */
 @HiltViewModel
-class RhymerScreenViewModel @Inject constructor(
+class RhymerScreenViewModel
+@Inject
+constructor(
     savedStateHandle: SavedStateHandle,
     settingsRepository: SettingsRepository,
     private val favoritesRepository: FavoritesRepository,
@@ -76,77 +78,80 @@ class RhymerScreenViewModel @Inject constructor(
     private val synonymFilter = MutableStateFlow<String?>(null)
 
     private val lookupSettings: Flow<LookupRhymesUseCase.RhymerLookupSettings> =
-        settingsRepository.settingsFlow.map {
-            LookupRhymesUseCase.RhymerLookupSettings(
-                isThesaurusReverseLookupEnabled = it.isThesaurusReverseLookupEnabled,
-                isAllRhymesEnabled = it.isAllRhymesEnabled,
-                isAOAAMatchEnabled = it.isAOAAMatchEnabled,
-                isAORAOMatchEnabled = it.isAORAOMatchEnabled,
-            )
-        }.distinctUntilChanged()
+        settingsRepository.settingsFlow
+            .map {
+                LookupRhymesUseCase.RhymerLookupSettings(
+                    isThesaurusReverseLookupEnabled = it.isThesaurusReverseLookupEnabled,
+                    isAllRhymesEnabled = it.isAllRhymesEnabled,
+                    isAOAAMatchEnabled = it.isAOAAMatchEnabled,
+                    isAORAOMatchEnabled = it.isAORAOMatchEnabled,
+                )
+            }
+            .distinctUntilChanged()
 
     /**
-     * Current UI state for the rhymer screen.
-     * Re-runs the lookup when the query, the synonym filter, or the lookup
-     * settings change. Favorites changes rebuild the items without a new
+     * Current UI state for the rhymer screen. Re-runs the lookup when the query, the synonym
+     * filter, or the lookup settings change. Favorites changes rebuild the items without a new
      * lookup.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<RhymerScreenState> = combine(query, synonymFilter, lookupSettings) { query, synonymFilter, lookupSettings ->
-        Triple(query, synonymFilter, lookupSettings)
-    }.distinctUntilChanged().flatMapLatest { (query, synonymFilter, lookupSettings) ->
-        if (query.isBlank()) {
-            flowOf(RhymerScreenState.Idle)
-        } else {
-            lookupRhymesUseCase(query, synonymFilter, lookupSettings).map { result ->
-                if (result.items.isEmpty()) {
-                    RhymerScreenState.NotFound(
-                        word = result.word,
-                        isFavorite = result.isFavorite,
-                        synonymFilter = synonymFilter,
-                    )
+    val state: StateFlow<RhymerScreenState> =
+        combine(query, synonymFilter, lookupSettings) { query, synonymFilter, lookupSettings ->
+                Triple(query, synonymFilter, lookupSettings)
+            }
+            .distinctUntilChanged()
+            .flatMapLatest { (query, synonymFilter, lookupSettings) ->
+                if (query.isBlank()) {
+                    flowOf(RhymerScreenState.Idle)
                 } else {
-                    RhymerScreenState.Success(
-                        word = result.word,
-                        isFavorite = result.isFavorite,
-                        synonymFilter = synonymFilter,
-                        entries = result.items,
-                    )
+                    lookupRhymesUseCase(query, synonymFilter, lookupSettings).map { result ->
+                        if (result.items.isEmpty()) {
+                            RhymerScreenState.NotFound(
+                                word = result.word,
+                                isFavorite = result.isFavorite,
+                                synonymFilter = synonymFilter,
+                            )
+                        } else {
+                            RhymerScreenState.Success(
+                                word = result.word,
+                                isFavorite = result.isFavorite,
+                                synonymFilter = synonymFilter,
+                                entries = result.items,
+                            )
+                        }
+                    }
                 }
             }
-        }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = RhymerScreenState.Idle
-    )
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = RhymerScreenState.Idle,
+            )
 
-    /**
-     * Current layout setting, observed dynamically.
-     */
-    val layout: StateFlow<Layout> = settingsRepository.settingsFlow.map {
-        it.layout
-    }.distinctUntilChanged()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = settingsRepository.settingsFlow.value.layout
-        )
+    /** Current layout setting, observed dynamically. */
+    val layout: StateFlow<Layout> =
+        settingsRepository.settingsFlow
+            .map {
+                it.layout
+            }
+            .distinctUntilChanged()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = settingsRepository.settingsFlow.value.layout,
+            )
 
-    /**
-     * Snackbar message resource ID to display. Null means no snackbar should be shown.
-     */
+    /** Snackbar message resource ID to display. Null means no snackbar should be shown. */
     @StringRes
-    val snackbarTextResId: StateFlow<Int?> field = MutableStateFlow(null)
+    val snackbarTextResId: StateFlow<Int?>
+        field = MutableStateFlow(null)
+
+    /** Share data to be shared. Null means no share action is pending. */
+    val share: StateFlow<Share?>
+        field = MutableStateFlow(null)
 
     /**
-     * Share data to be shared. Null means no share action is pending.
-     */
-    val share: StateFlow<Share?> field = MutableStateFlow(null)
-
-    /**
-     * Searches for a word in the rhymer.
-     * A new search clears the synonym filter.
+     * Searches for a word in the rhymer. A new search clears the synonym filter.
      *
      * @param query The word to search for.
      */
@@ -156,8 +161,8 @@ class RhymerScreenViewModel @Inject constructor(
     }
 
     /**
-     * Applies a filter to the results: only words which are synonyms of
-     * the filter word are shown. A blank input clears the filter.
+     * Applies a filter to the results: only words which are synonyms of the filter word are shown.
+     * A blank input clears the filter.
      *
      * @param input The filter word.
      */
@@ -166,9 +171,7 @@ class RhymerScreenViewModel @Inject constructor(
         synonymFilter.value = normalized.ifBlank { null }
     }
 
-    /**
-     * Clears the synonym filter.
-     */
+    /** Clears the synonym filter. */
     fun onClearSynonymFilter() {
         synonymFilter.value = null
     }
@@ -195,13 +198,17 @@ class RhymerScreenViewModel @Inject constructor(
     }
 
     /**
-     * Creates and emits a share object for the current results.
-     * No-ops outside the Success state.
+     * Creates and emits a share object for the current results. No-ops outside the Success state.
      */
     fun onShare() {
         val currentState = state.value
         if (currentState is RhymerScreenState.Success) {
-            share.value = createRhymerShareUseCase(currentState.word, currentState.synonymFilter, currentState.entries)
+            share.value =
+                createRhymerShareUseCase(
+                    currentState.word,
+                    currentState.synonymFilter,
+                    currentState.entries,
+                )
         }
     }
 
@@ -215,17 +222,13 @@ class RhymerScreenViewModel @Inject constructor(
     }
 
     /**
-     * Called when text is copied to the clipboard.
-     * Sets the snackbar message for copy confirmation.
+     * Called when text is copied to the clipboard. Sets the snackbar message for copy confirmation.
      */
     fun onCopiedText() {
         snackbarTextResId.value = R.string.snackbar_copied_text
     }
 
-    /**
-     * Called when the snackbar has been shown.
-     * Resets the snackbar message.
-     */
+    /** Called when the snackbar has been shown. Resets the snackbar message. */
     fun onSnackbarShown() {
         snackbarTextResId.value = null
     }

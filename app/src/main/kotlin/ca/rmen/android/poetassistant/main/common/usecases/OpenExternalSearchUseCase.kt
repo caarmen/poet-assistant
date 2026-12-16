@@ -27,9 +27,8 @@ import ca.rmen.android.poetassistant.R
 import javax.inject.Inject
 
 /**
- * Use case for opening an external browser for web search.
- * Constructs a URL and launches an Intent for the given word.
- * Called by Composable (not injected) as it requires Context.
+ * Use case for opening an external browser for web search. Constructs a URL and launches an Intent
+ * for the given word. Called by Composable (not injected) as it requires Context.
  */
 class OpenExternalSearchUseCase @Inject constructor() {
 
@@ -40,27 +39,35 @@ class OpenExternalSearchUseCase @Inject constructor() {
      * @param context The Android context used to start the activity.
      */
     operator fun invoke(word: String, context: Context) {
-        val searchIntent = Intent(Intent.ACTION_WEB_SEARCH).apply {
-            putExtra(android.app.SearchManager.QUERY, word)
-        }
-        // No apps can handle ACTION_WEB_SEARCH. We'll try a more generic intent instead
-        val intentActivities = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.packageManager.queryIntentActivities(searchIntent, PackageManager.ResolveInfoFlags.of(0))
-        } else {
-            @Suppress("DEPRECATION")
-            context.packageManager.queryIntentActivities(searchIntent, 0)
-        }
-        val finalIntent = if (intentActivities.isEmpty()) {
-            Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, word)
+        val searchIntent =
+            Intent(Intent.ACTION_WEB_SEARCH).apply {
+                putExtra(android.app.SearchManager.QUERY, word)
             }
-        } else {
-            searchIntent
-        }
-        val chooserIntent = Intent.createChooser(finalIntent, context.getString(R.string.action_web_search, word)).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
+        // No apps can handle ACTION_WEB_SEARCH. We'll try a more generic intent instead
+        val intentActivities =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.queryIntentActivities(
+                    searchIntent,
+                    PackageManager.ResolveInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.queryIntentActivities(searchIntent, 0)
+            }
+        val finalIntent =
+            if (intentActivities.isEmpty()) {
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, word)
+                }
+            } else {
+                searchIntent
+            }
+        val chooserIntent =
+            Intent.createChooser(finalIntent, context.getString(R.string.action_web_search, word))
+                .apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
         context.startActivity(chooserIntent)
     }
 }

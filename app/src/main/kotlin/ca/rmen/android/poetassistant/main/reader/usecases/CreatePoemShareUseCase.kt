@@ -30,19 +30,21 @@ import javax.inject.Inject
  *
  * @param context The application context for accessing string resources.
  */
-class CreatePoemShareUseCase @Inject constructor(
-    @param:ApplicationContext private val context: Context
+class CreatePoemShareUseCase
+@Inject
+constructor(
+    @param:ApplicationContext private val context: Context,
 ) {
 
     /**
      * Creates a Share object for the given poem text.
      *
      * @param text The poem text to share.
-     * @return Share object with the chooser title and the poem text
-     * as content.
+     * @return Share object with the chooser title and the poem text as content.
      */
-    operator fun invoke(text: String): Share = Share(
-        title = context.getString(R.string.share),
-        content = text,
-    )
+    operator fun invoke(text: String): Share =
+        Share(
+            title = context.getString(R.string.share),
+            content = text,
+        )
 }

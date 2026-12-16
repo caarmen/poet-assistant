@@ -19,13 +19,14 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.dictionary
 
-
 sealed class DictionaryScreenState {
     object Idle : DictionaryScreenState()
+
     data class Success(
         val entry: DictionaryEntry,
-        val isFavorite: Boolean
+        val isFavorite: Boolean,
     ) : DictionaryScreenState()
+
     data class NotFound(
         val query: String,
         val isFavorite: Boolean,

@@ -35,6 +35,8 @@ import ca.rmen.android.poetassistant.main.reader.usecases.GetWordCountUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.SpeakPoemToFileUseCase
 import ca.rmen.android.poetassistant.main.reader.usecases.ToggleReaderSpeechUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,17 +47,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 data class Print(
     val poemName: String?,
     val poemContent: String,
 )
+
 /**
- * ViewModel for the reader screen.
- * The ViewModel owns the full TextFieldValue (text + selection) so the
- * selection survives configuration changes.
+ * ViewModel for the reader screen. The ViewModel owns the full TextFieldValue (text + selection) so
+ * the selection survives configuration changes.
  *
  * @param poemRepository Repository for poem persistence.
  * @param poemFileRepository Repository for poem file I/O.
@@ -66,7 +66,9 @@ data class Print(
  * @param createPoemShareUseCase Use case for creating shareable content.
  */
 @HiltViewModel
-class ReaderScreenViewModel @Inject constructor(
+class ReaderScreenViewModel
+@Inject
+constructor(
     private val poemRepository: PoemRepository,
     private val poemFileRepository: PoemFileRepository,
     private val getTtsStateUseCase: GetTtsStateUseCase,
@@ -78,24 +80,28 @@ class ReaderScreenViewModel @Inject constructor(
 ) : ViewModel() {
 
     /**
-     * One-time UI events, shown as snackbars. Null means no event is
-     * pending; the UI resets via [onEventHandled].
+     * One-time UI events, shown as snackbars. Null means no event is pending; the UI resets via
+     * [onEventHandled].
      */
     sealed class ReaderEvent {
         object TtsError : ReaderEvent()
+
         data class PoemOpened(val fileName: String?) : ReaderEvent()
+
         data class PoemSaved(val fileName: String?) : ReaderEvent()
+
         object PoemOpenError : ReaderEvent()
+
         object PoemSaveError : ReaderEvent()
+
         object PoemSharedAsAudio : ReaderEvent()
     }
 
     private val textFieldValue = MutableStateFlow(TextFieldValue(initialText()))
 
     /**
-     * The last word count. Fed eagerly by a VM-scoped debounced
-     * collector, so the count survives unsubscribes and shows at once
-     * when the reader tab regains focus.
+     * The last word count. Fed eagerly by a VM-scoped debounced collector, so the count survives
+     * unsubscribes and shows at once when the reader tab regains focus.
      */
     private val wordCount = MutableStateFlow<WordCount?>(null)
 
@@ -110,50 +116,49 @@ class ReaderScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Current UI state for the reader screen.
-     */
-    val state: StateFlow<ReaderScreenState> = combine(
-        textFieldValue,
-        getTtsStateUseCase(),
-        wordCount,
-        poemRepository.poem,
-    ) { textFieldValue, ttsState, wordCount, poem ->
-        ReaderScreenState(
-            textFieldValue = textFieldValue,
-            playButtonState = toPlayButtonState(ttsState, textFieldValue.text),
-            wordCount = wordCount,
-            poem = poem,
-        )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = initialState(),
-    )
+    /** Current UI state for the reader screen. */
+    val state: StateFlow<ReaderScreenState> =
+        combine(
+                textFieldValue,
+                getTtsStateUseCase(),
+                wordCount,
+                poemRepository.poem,
+            ) { textFieldValue, ttsState, wordCount, poem ->
+                ReaderScreenState(
+                    textFieldValue = textFieldValue,
+                    playButtonState = toPlayButtonState(ttsState, textFieldValue.text),
+                    wordCount = wordCount,
+                    poem = poem,
+                )
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = initialState(),
+            )
 
     /**
-     * One-time event to show as a snackbar. Null means no event.
-     * The UI resets it via [onEventHandled].
+     * One-time event to show as a snackbar. Null means no event. The UI resets it via
+     * [onEventHandled].
      */
-    val event: StateFlow<ReaderEvent?> field = MutableStateFlow(null)
+    val event: StateFlow<ReaderEvent?>
+        field = MutableStateFlow(null)
 
-    /**
-     * Resets the pending event after the UI showed it.
-     */
+    /** Resets the pending event after the UI showed it. */
     fun onEventHandled() {
         event.value = null
     }
 
-    /**
-     * Share data to be shared. Null means no share action is pending.
-     */
-    val share: StateFlow<Share?> field = MutableStateFlow(null)
+    /** Share data to be shared. Null means no share action is pending. */
+    val share: StateFlow<Share?>
+        field = MutableStateFlow(null)
 
-    val print: StateFlow<Print?> field = MutableStateFlow(null)
+    val print: StateFlow<Print?>
+        field = MutableStateFlow(null)
 
     /**
-     * Updates the poem text and selection. Does not persist; the poem
-     * persists on pause ([onPersistPoem]).
+     * Updates the poem text and selection. Does not persist; the poem persists on pause
+     * ([onPersistPoem]).
      *
      * @param newValue The new text and selection.
      */
@@ -167,22 +172,19 @@ class ReaderScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Toggles the speech playback of the poem.
-     */
+    /** Toggles the speech playback of the poem. */
     fun onPlayClicked() {
-        val result = toggleReaderSpeechUseCase(
-            textFieldValue.value.text,
-            textFieldValue.value.selection,
-        )
+        val result =
+            toggleReaderSpeechUseCase(
+                textFieldValue.value.text,
+                textFieldValue.value.selection,
+            )
         if (result == ToggleReaderSpeechUseCase.Result.TtsError) {
             event.value = ReaderEvent.TtsError
         }
     }
 
-    /**
-     * Clears the poem.
-     */
+    /** Clears the poem. */
     fun onClearPoemConfirmClicked() {
         viewModelScope.launch {
             poemRepository.clear()
@@ -191,9 +193,8 @@ class ReaderScreenViewModel @Inject constructor(
     }
 
     /**
-     * Opens the poem at the given uri. On failure the current poem is
-     * kept and a [ReaderEvent.PoemOpenError] event is emitted: a
-     * failed open must not lose the user's work.
+     * Opens the poem at the given uri. On failure the current poem is kept and a
+     * [ReaderEvent.PoemOpenError] event is emitted: a failed open must not lose the user's work.
      *
      * @param uri The uri of the poem file to open.
      */
@@ -222,13 +223,11 @@ class ReaderScreenViewModel @Inject constructor(
         }
     }
 
-
     fun getSaveAsFilename() = getSaveAsFilenameUseCase(state.value.textFieldValue.text)
 
     /**
-     * Saves the poem to its file. Silently no-ops when the poem is not
-     * persisted to a file (unreachable when the menu enablement is
-     * correct).
+     * Saves the poem to its file. Silently no-ops when the poem is not persisted to a file
+     * (unreachable when the menu enablement is correct).
      */
     fun onSavePoem() {
         val savedPoemUri = (poemRepository.poem.value as? Poem.PersistedPoem)?.uri
@@ -241,30 +240,30 @@ class ReaderScreenViewModel @Inject constructor(
     }
 
     /**
-     * Requests sharing the poem text as text. The composable collects
-     * [share], launches the chooser, then calls [onShareSent].
+     * Requests sharing the poem text as text. The composable collects [share], launches the
+     * chooser, then calls [onShareSent].
      */
     fun onSharePoem() {
         share.value = createPoemShareUseCase(textFieldValue.value.text)
     }
 
-    /**
-     * Resets the pending share after the chooser was launched.
-     */
+    /** Resets the pending share after the chooser was launched. */
     fun onShareSent() {
         share.value = null
     }
 
     fun onPrintPoem() {
         val poemContent = state.value.textFieldValue.text
-        val printName = when (val poem = poemRepository.poem.value) {
-            is Poem.PersistedPoem -> poem.name
-            else -> getSaveAsFilenameUseCase(poemContent)
-        }
-        print.value = Print(
-            poemName = printName,
-            poemContent = poemContent,
-        )
+        val printName =
+            when (val poem = poemRepository.poem.value) {
+                is Poem.PersistedPoem -> poem.name
+                else -> getSaveAsFilenameUseCase(poemContent)
+            }
+        print.value =
+            Print(
+                poemName = printName,
+                poemContent = poemContent,
+            )
     }
 
     fun onPoemPrinted() {
@@ -272,9 +271,8 @@ class ReaderScreenViewModel @Inject constructor(
     }
 
     /**
-     * Exports the poem to an audio file. The event fires when the
-     * write starts, so the snackbar shows while the file is being
-     * written.
+     * Exports the poem to an audio file. The event fires when the write starts, so the snackbar
+     * shows while the file is being written.
      */
     fun onSharePoemAsAudio() {
         speakPoemToFileUseCase(textFieldValue.value.text)
@@ -282,8 +280,8 @@ class ReaderScreenViewModel @Inject constructor(
     }
 
     /**
-     * Persists the poem text, keeping the current file binding (if
-     * any). Called by the composable on pause.
+     * Persists the poem text, keeping the current file binding (if any). Called by the composable
+     * on pause.
      */
     fun onPersistPoem() {
         viewModelScope.launch {
@@ -292,8 +290,8 @@ class ReaderScreenViewModel @Inject constructor(
     }
 
     /**
-     * Handles the result of saving the poem to a file: persists the
-     * saved poem and emits a saved or error event.
+     * Handles the result of saving the poem to a file: persists the saved poem and emits a saved or
+     * error event.
      *
      * @param savedPoem The saved poem, or null on failure.
      */
@@ -306,26 +304,22 @@ class ReaderScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * The initial poem text: the stored poem's text, empty when no
-     * poem is stored.
-     */
+    /** The initial poem text: the stored poem's text, empty when no poem is stored. */
     private fun initialText(): String = poemRepository.poem.value?.text.orEmpty()
 
-    /**
-     * The initial state, shown before the state flow starts emitting.
-     * Sets all fields.
-     */
-    private fun initialState() = ReaderScreenState(
-        textFieldValue = textFieldValue.value,
-        playButtonState = toPlayButtonState(getTtsStateUseCase.current, textFieldValue.value.text),
-        wordCount = wordCount.value,
-        poem = poemRepository.poem.value,
-    )
+    /** The initial state, shown before the state flow starts emitting. Sets all fields. */
+    private fun initialState() =
+        ReaderScreenState(
+            textFieldValue = textFieldValue.value,
+            playButtonState =
+                toPlayButtonState(getTtsStateUseCase.current, textFieldValue.value.text),
+            wordCount = wordCount.value,
+            poem = poemRepository.poem.value,
+        )
 
     /**
-     * The play button rules: TTS initialized + non-empty text →
-     * play; TTS speaking → stop; anything else → disabled.
+     * The play button rules: TTS initialized + non-empty text → play; TTS speaking → stop; anything
+     * else → disabled.
      */
     private fun toPlayButtonState(ttsState: TtsState?, poemText: String): PlayButtonState {
         return if (ttsState?.currentStatus == TtsState.TtsStatus.INITIALIZED) {

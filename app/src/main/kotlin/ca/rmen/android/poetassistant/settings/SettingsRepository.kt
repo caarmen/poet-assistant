@@ -11,6 +11,8 @@ import ca.rmen.android.poetassistant.di.DataStoreRepositoryScope
 import ca.rmen.android.poetassistant.di.SettingsDataStore
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.settings.data.SettingsKeys
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,12 +21,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.runBlocking
-import javax.inject.Inject
-import javax.inject.Singleton
-
 
 @Singleton
-class SettingsRepository @Inject constructor(
+class SettingsRepository
+@Inject
+constructor(
     @SettingsDataStore private val dataStore: DataStore<Preferences>,
     @DataStoreRepositoryScope private val scope: CoroutineScope,
 ) {
@@ -53,104 +54,123 @@ class SettingsRepository @Inject constructor(
         private const val VOICE_PITCH_MAX = 200
 
         private const val PREF_TAB_DEFAULT = "RHYMER"
-
     }
 
     // Blocks once: the getters need real values from the start.
     private val initialPrefs = runBlocking { dataStore.data.first() }
 
     private suspend fun update(transform: (MutablePreferences) -> Unit) {
-        scope.async {
-            try {
-                dataStore.edit(transform)
-            } catch (e: IOException) {
-                Log.e(TAG, "Couldn't save settings", e)
+        scope
+            .async {
+                try {
+                    dataStore.edit(transform)
+                } catch (e: IOException) {
+                    Log.e(TAG, "Couldn't save settings", e)
+                }
             }
-        }.await()
+            .await()
     }
 
-    private fun Preferences.toSettings() = Settings(
-        layout = when (this[SettingsKeys.LAYOUT]) {
-            PREF_LAYOUT_CLEAN -> Layout.CLEAN
-            else -> Layout.EFFICIENT
-        },
-        theme = when (this[SettingsKeys.THEME]) {
-            PREF_THEME_LIGHT -> Theme.LIGHT
-            PREF_THEME_DARK -> Theme.DARK
-            else -> Theme.AUTO
-        },
-        isThesaurusReverseLookupEnabled = this[SettingsKeys.THESAURUS_REVERSE_LOOKUP_ENABLED] ?: false,
-        isAllRhymesEnabled = this[SettingsKeys.ALL_RHYMES_ENABLED] ?: false,
-        isAOAAMatchEnabled = this[SettingsKeys.MATCH_AO_AA_ENABLED] ?: false,
-        isAORAOMatchEnabled = this[SettingsKeys.MATCH_AOR_AO_ENABLED] ?: false,
-        // Defaults: WOTD disabled, priority default.
-        // Unknown stored priority values map to DEFAULT.
-        isWotdEnabled = this[SettingsKeys.WOTD_ENABLED] ?: false,
-        wotdNotificationPriority = when (this[SettingsKeys.WOTD_NOTIFICATION_PRIORITY] ?: PREF_WOTD_NOTIFICATION_PRIORITY_DEFAULT) {
-            PREF_WOTD_NOTIFICATION_PRIORITY_MAX -> WotdNotificationPriority.MAX
-            PREF_WOTD_NOTIFICATION_PRIORITY_HIGH -> WotdNotificationPriority.HIGH
-            PREF_WOTD_NOTIFICATION_PRIORITY_LOW -> WotdNotificationPriority.LOW
-            PREF_WOTD_NOTIFICATION_PRIORITY_MIN -> WotdNotificationPriority.MIN
-            else -> WotdNotificationPriority.DEFAULT
-        },
-        voice = this[SettingsKeys.VOICE] ?: Settings.VOICE_SYSTEM,
-        voiceSpeed = this[SettingsKeys.VOICE_SPEED] ?: VOICE_SPEED_NORMAL,
-        voicePitch = this[SettingsKeys.VOICE_PITCH] ?: VOICE_PITCH_NORMAL,
-        isSelectionLookupEnabled = this[SettingsKeys.SELECTION_LOOKUP] ?: true,
-    )
+    private fun Preferences.toSettings() =
+        Settings(
+            layout =
+                when (this[SettingsKeys.LAYOUT]) {
+                    PREF_LAYOUT_CLEAN -> Layout.CLEAN
+                    else -> Layout.EFFICIENT
+                },
+            theme =
+                when (this[SettingsKeys.THEME]) {
+                    PREF_THEME_LIGHT -> Theme.LIGHT
+                    PREF_THEME_DARK -> Theme.DARK
+                    else -> Theme.AUTO
+                },
+            isThesaurusReverseLookupEnabled =
+                this[SettingsKeys.THESAURUS_REVERSE_LOOKUP_ENABLED] ?: false,
+            isAllRhymesEnabled = this[SettingsKeys.ALL_RHYMES_ENABLED] ?: false,
+            isAOAAMatchEnabled = this[SettingsKeys.MATCH_AO_AA_ENABLED] ?: false,
+            isAORAOMatchEnabled = this[SettingsKeys.MATCH_AOR_AO_ENABLED] ?: false,
+            // Defaults: WOTD disabled, priority default.
+            // Unknown stored priority values map to DEFAULT.
+            isWotdEnabled = this[SettingsKeys.WOTD_ENABLED] ?: false,
+            wotdNotificationPriority =
+                when (
+                    this[SettingsKeys.WOTD_NOTIFICATION_PRIORITY]
+                        ?: PREF_WOTD_NOTIFICATION_PRIORITY_DEFAULT
+                ) {
+                    PREF_WOTD_NOTIFICATION_PRIORITY_MAX -> WotdNotificationPriority.MAX
+                    PREF_WOTD_NOTIFICATION_PRIORITY_HIGH -> WotdNotificationPriority.HIGH
+                    PREF_WOTD_NOTIFICATION_PRIORITY_LOW -> WotdNotificationPriority.LOW
+                    PREF_WOTD_NOTIFICATION_PRIORITY_MIN -> WotdNotificationPriority.MIN
+                    else -> WotdNotificationPriority.DEFAULT
+                },
+            voice = this[SettingsKeys.VOICE] ?: Settings.VOICE_SYSTEM,
+            voiceSpeed = this[SettingsKeys.VOICE_SPEED] ?: VOICE_SPEED_NORMAL,
+            voicePitch = this[SettingsKeys.VOICE_PITCH] ?: VOICE_PITCH_NORMAL,
+            isSelectionLookupEnabled = this[SettingsKeys.SELECTION_LOOKUP] ?: true,
+        )
 
     private fun Preferences.toTab() =
         Tab.parse(this[SettingsKeys.TAB] ?: PREF_TAB_DEFAULT) ?: Tab.RHYMER
 
-    val settingsFlow: StateFlow<Settings> = dataStore.data
-        .map { prefs -> prefs.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, initialPrefs.toSettings())
+    val settingsFlow: StateFlow<Settings> =
+        dataStore.data
+            .map { prefs -> prefs.toSettings() }
+            .stateIn(scope, SharingStarted.Eagerly, initialPrefs.toSettings())
 
-    val voiceFlow: StateFlow<String> = settingsFlow.map { it.voice }
-        .stateIn(scope, SharingStarted.Eagerly, settingsFlow.value.voice)
-    val voiceSpeedFlow: StateFlow<Int> = settingsFlow.map { it.voiceSpeed}
-        .stateIn(scope, SharingStarted.Eagerly, settingsFlow.value.voiceSpeed)
+    val voiceFlow: StateFlow<String> =
+        settingsFlow
+            .map { it.voice }
+            .stateIn(scope, SharingStarted.Eagerly, settingsFlow.value.voice)
+    val voiceSpeedFlow: StateFlow<Int> =
+        settingsFlow
+            .map { it.voiceSpeed }
+            .stateIn(scope, SharingStarted.Eagerly, settingsFlow.value.voiceSpeed)
 
-    val voicePitchFlow: StateFlow<Int> = settingsFlow.map { it.voicePitch }
-        .stateIn(scope, SharingStarted.Eagerly, settingsFlow.value.voicePitch)
+    val voicePitchFlow: StateFlow<Int> =
+        settingsFlow
+            .map { it.voicePitch }
+            .stateIn(scope, SharingStarted.Eagerly, settingsFlow.value.voicePitch)
 
-    val tabFlow: StateFlow<Tab> = dataStore.data
-        .map { prefs -> prefs.toTab() }
-        .stateIn(scope, SharingStarted.Eagerly, initialPrefs.toTab())
+    val tabFlow: StateFlow<Tab> =
+        dataStore.data
+            .map { prefs -> prefs.toTab() }
+            .stateIn(scope, SharingStarted.Eagerly, initialPrefs.toTab())
 
     suspend fun setLayout(layout: Layout) {
         update { prefs ->
-            prefs[SettingsKeys.LAYOUT] = when (layout) {
-                Layout.CLEAN -> PREF_LAYOUT_CLEAN
-                Layout.EFFICIENT -> PREF_LAYOUT_EFFICIENT
-            }
+            prefs[SettingsKeys.LAYOUT] =
+                when (layout) {
+                    Layout.CLEAN -> PREF_LAYOUT_CLEAN
+                    Layout.EFFICIENT -> PREF_LAYOUT_EFFICIENT
+                }
         }
     }
 
     fun getTheme(): Theme = settingsFlow.value.theme
+
     suspend fun setTheme(theme: Theme) {
         update { prefs ->
-            prefs[SettingsKeys.THEME] = when (theme) {
-                Theme.LIGHT -> PREF_THEME_LIGHT
-                Theme.DARK -> PREF_THEME_DARK
-                Theme.AUTO -> PREF_THEME_AUTO
-            }
+            prefs[SettingsKeys.THEME] =
+                when (theme) {
+                    Theme.LIGHT -> PREF_THEME_LIGHT
+                    Theme.DARK -> PREF_THEME_DARK
+                    Theme.AUTO -> PREF_THEME_AUTO
+                }
         }
     }
 
     fun getVoice(): String = settingsFlow.value.voice
+
     suspend fun setVoice(voice: String) {
         update { prefs -> prefs[SettingsKeys.VOICE] = voice }
     }
 
-    /**
-     * Gets the voice speed.
-     */
+    /** Gets the voice speed. */
     fun getVoiceSpeed(): Int = settingsFlow.value.voiceSpeed
 
     /**
-     * Sets the voice speed. The value is clamped to the 0-200 range,
-     * which is the range the sliders offer.
+     * Sets the voice speed. The value is clamped to the 0-200 range, which is the range the sliders
+     * offer.
      */
     suspend fun setVoiceSpeed(voiceSpeed: Int) {
         update { prefs ->
@@ -158,15 +178,10 @@ class SettingsRepository @Inject constructor(
         }
     }
 
-    /**
-     * Gets the voice pitch.
-     */
+    /** Gets the voice pitch. */
     fun getVoicePitch(): Int = settingsFlow.value.voicePitch
 
-    /**
-     * Sets the voice pitch. The value is clamped to the 0-200 range,
-     * like the speed.
-     */
+    /** Sets the voice pitch. The value is clamped to the 0-200 range, like the speed. */
     suspend fun setVoicePitch(voicePitch: Int) {
         update { prefs ->
             prefs[SettingsKeys.VOICE_PITCH] = voicePitch.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX)
@@ -182,13 +197,14 @@ class SettingsRepository @Inject constructor(
     }
 
     suspend fun setWotdNotificationPriority(priority: WotdNotificationPriority) {
-        val value = when (priority) {
-            WotdNotificationPriority.MAX -> PREF_WOTD_NOTIFICATION_PRIORITY_MAX
-            WotdNotificationPriority.HIGH -> PREF_WOTD_NOTIFICATION_PRIORITY_HIGH
-            WotdNotificationPriority.LOW -> PREF_WOTD_NOTIFICATION_PRIORITY_LOW
-            WotdNotificationPriority.MIN -> PREF_WOTD_NOTIFICATION_PRIORITY_MIN
-            WotdNotificationPriority.DEFAULT -> PREF_WOTD_NOTIFICATION_PRIORITY_DEFAULT
-        }
+        val value =
+            when (priority) {
+                WotdNotificationPriority.MAX -> PREF_WOTD_NOTIFICATION_PRIORITY_MAX
+                WotdNotificationPriority.HIGH -> PREF_WOTD_NOTIFICATION_PRIORITY_HIGH
+                WotdNotificationPriority.LOW -> PREF_WOTD_NOTIFICATION_PRIORITY_LOW
+                WotdNotificationPriority.MIN -> PREF_WOTD_NOTIFICATION_PRIORITY_MIN
+                WotdNotificationPriority.DEFAULT -> PREF_WOTD_NOTIFICATION_PRIORITY_DEFAULT
+            }
         update { prefs -> prefs[SettingsKeys.WOTD_NOTIFICATION_PRIORITY] = value }
     }
 
@@ -210,27 +226,18 @@ class SettingsRepository @Inject constructor(
         }
     }
 
-    /**
-     * The last-opened tab: persisted app state, not a user setting.
-     */
+    /** The last-opened tab: persisted app state, not a user setting. */
     fun getTab(): Tab = tabFlow.value
 
     suspend fun setTab(newValue: Tab) {
         update { prefs -> prefs[SettingsKeys.TAB] = newValue.name }
     }
 
-    /**
-     * The app update time for which the WOTD migration last ran,
-     * or -1 if it never ran.
-     */
+    /** The app update time for which the WOTD migration last ran, or -1 if it never ran. */
     suspend fun getWotdMigrationLastUpdateTime(): Long =
-        dataStore.data
-            .map { it[SettingsKeys.WOTD_MIGRATION_LAST_UPDATE_TIME] ?: -1L }
-            .first()
+        dataStore.data.map { it[SettingsKeys.WOTD_MIGRATION_LAST_UPDATE_TIME] ?: -1L }.first()
 
-    /**
-     * Records the app update time for which the WOTD migration last ran.
-     */
+    /** Records the app update time for which the WOTD migration last ran. */
     suspend fun setWotdMigrationLastUpdateTime(time: Long) {
         dataStore.edit { prefs -> prefs[SettingsKeys.WOTD_MIGRATION_LAST_UPDATE_TIME] = time }
     }

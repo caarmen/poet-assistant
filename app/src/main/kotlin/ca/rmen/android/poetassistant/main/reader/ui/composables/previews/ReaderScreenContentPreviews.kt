@@ -20,8 +20,8 @@
 package ca.rmen.android.poetassistant.main.reader.ui.composables.previews
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Preview
 import ca.rmen.android.poetassistant.main.reader.PlayButtonState
 import ca.rmen.android.poetassistant.main.reader.ReaderScreenState
 import ca.rmen.android.poetassistant.main.reader.WordCount
@@ -33,12 +33,13 @@ import ca.rmen.android.poetassistant.theme.AppTheme
 fun ReaderScreenContentPreview() {
     AppTheme {
         ReaderScreenContent(
-            state = ReaderScreenState(
-                textFieldValue = TextFieldValue("Roses are red.\nViolets are blue."),
-                playButtonState = PlayButtonState.PLAY_ENABLED,
-                wordCount = WordCount(words = 6, characters = 31),
-                poem = null,
-            ),
+            state =
+                ReaderScreenState(
+                    textFieldValue = TextFieldValue("Roses are red.\nViolets are blue."),
+                    playButtonState = PlayButtonState.PLAY_ENABLED,
+                    wordCount = WordCount(words = 6, characters = 31),
+                    poem = null,
+                ),
             onPoemEdited = {},
             onPlayClicked = {},
             onWordCountClicked = {},
@@ -51,12 +52,13 @@ fun ReaderScreenContentPreview() {
 fun ReaderScreenContentEmptyPreview() {
     AppTheme {
         ReaderScreenContent(
-            state = ReaderScreenState(
-                textFieldValue = TextFieldValue(""),
-                playButtonState = PlayButtonState.PLAY_DISABLED,
-                wordCount = null,
-                poem = null,
-            ),
+            state =
+                ReaderScreenState(
+                    textFieldValue = TextFieldValue(""),
+                    playButtonState = PlayButtonState.PLAY_DISABLED,
+                    wordCount = null,
+                    poem = null,
+                ),
             onPoemEdited = {},
             onPlayClicked = {},
             onWordCountClicked = {},
@@ -69,12 +71,13 @@ fun ReaderScreenContentEmptyPreview() {
 fun ReaderScreenContentPlayingPreview() {
     AppTheme {
         ReaderScreenContent(
-            state = ReaderScreenState(
-                textFieldValue = TextFieldValue("Roses are red.\nViolets are blue."),
-                playButtonState = PlayButtonState.STOP,
-                wordCount = null,
-                poem = null,
-            ),
+            state =
+                ReaderScreenState(
+                    textFieldValue = TextFieldValue("Roses are red.\nViolets are blue."),
+                    playButtonState = PlayButtonState.STOP,
+                    wordCount = null,
+                    poem = null,
+                ),
             onPoemEdited = {},
             onPlayClicked = {},
             onWordCountClicked = {},

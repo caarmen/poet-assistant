@@ -19,7 +19,6 @@
 
 package ca.rmen.android.poetassistant.main
 
-
 import android.app.Application
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -31,6 +30,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstDefinition
+import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
+import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
+import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.main.rules.RetryTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -40,15 +44,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 
-import ca.rmen.android.poetassistant.main.CustomChecks.checkFirstDefinition
-import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
-import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
-import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
-import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
-
 /**
- * Test for these issues:
- * https://github.com/caarmen/poet-assistant/issues/19
+ * Test for these issues: https://github.com/caarmen/poet-assistant/issues/19
  * https://github.com/caarmen/poet-assistant/issues/81
  */
 @LargeTest
@@ -57,19 +54,13 @@ import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 @RunWith(AndroidJUnit4::class)
 class TaskStackTest {
 
-    @JvmField
-    @Rule(order = 0)
-    val hiltTestRule = HiltAndroidRule(this)
+    @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
-    @JvmField
-    @Rule(order = 1)
-    val retry = RetryTestRule()
+    @JvmField @Rule(order = 1) val retry = RetryTestRule()
 
-    @get:Rule(order = 2)
-    val cleanupTestRule = CleanupTestRule()
+    @get:Rule(order = 2) val cleanupTestRule = CleanupTestRule()
 
-    @get:Rule(order = 3)
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 3) val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun dictionaryDeepLinkAfterThemeChangeTest() {
@@ -86,11 +77,17 @@ class TaskStackTest {
         val context = ApplicationProvider.getApplicationContext<Application>()
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, context, R.string.pref_theme_title)
-        composeTestRule.onNode(hasText(context.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
-        composeTestRule.onNode(hasText(context.getString(R.string.pref_theme_value_dark)) and isSelectable()).performClick()
+        composeTestRule
+            .onNode(hasText(context.getString(R.string.pref_theme_value_auto)) and isSelectable())
+            .assertIsSelected()
+        composeTestRule
+            .onNode(hasText(context.getString(R.string.pref_theme_value_dark)) and isSelectable())
+            .performClick()
 
         // Open a deep link
-        getInstrumentation().uiAutomation.executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
+        getInstrumentation()
+            .uiAutomation
+            .executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
 
         // Check the results
         checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)

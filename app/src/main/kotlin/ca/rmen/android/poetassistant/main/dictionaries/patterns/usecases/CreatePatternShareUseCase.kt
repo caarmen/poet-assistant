@@ -27,13 +27,15 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
- * Use case for creating shareable content from pattern search results.
- * Replaces the legacy PatternListExporter.
+ * Use case for creating shareable content from pattern search results. Replaces the legacy
+ * PatternListExporter.
  *
  * @param context The application context for accessing string resources.
  */
-class CreatePatternShareUseCase @Inject constructor(
-    @param:ApplicationContext private val context: Context
+class CreatePatternShareUseCase
+@Inject
+constructor(
+    @param:ApplicationContext private val context: Context,
 ) {
 
     /**
@@ -43,12 +45,14 @@ class CreatePatternShareUseCase @Inject constructor(
      * @param entries The list of pattern entries to share.
      * @return Share object with title and formatted content ready for sharing.
      */
-    operator fun invoke(pattern: String, entries: List<PatternEntry>): Share = Share(
-        title = context.getString(R.string.share_patterns_title, pattern),
-        content = buildString {
-            entries.forEach { entry ->
-                append(context.getString(R.string.share_rt_entry, entry.word))
-            }
-        }
-    )
+    operator fun invoke(pattern: String, entries: List<PatternEntry>): Share =
+        Share(
+            title = context.getString(R.string.share_patterns_title, pattern),
+            content =
+                buildString {
+                    entries.forEach { entry ->
+                        append(context.getString(R.string.share_rt_entry, entry.word))
+                    }
+                },
+        )
 }

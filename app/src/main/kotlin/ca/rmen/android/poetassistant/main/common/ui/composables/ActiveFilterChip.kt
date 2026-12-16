@@ -34,9 +34,8 @@ import androidx.compose.ui.semantics.Role
 import ca.rmen.android.poetassistant.R
 
 /**
- * The active filter chip: the filter label and value. Tapping the chip
- * opens the filter dialog to edit the filter; tapping the clear button
- * clears it.
+ * The active filter chip: the filter label and value. Tapping the chip opens the filter dialog to
+ * edit the filter; tapping the clear button clears it.
  *
  * @param title The filter label.
  * @param filter The active filter value.
@@ -62,21 +61,22 @@ fun ActiveFilterChip(
             }
         },
         trailingIcon = {
-                Icon(
-                    painter = painterResource(R.drawable.ic_clear),
-                    contentDescription = stringResource(R.string.filter_clear),
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.clickable(onClick = onClearFilter, role = Role.Button),
-                )
+            Icon(
+                painter = painterResource(R.drawable.ic_clear),
+                contentDescription = stringResource(R.string.filter_clear),
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.clickable(onClick = onClearFilter, role = Role.Button),
+            )
         },
         // The chip is always selected, so both
         // the normal and the selected colors are set.
-        colors = InputChipDefaults.inputChipColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            labelColor = MaterialTheme.colorScheme.onPrimary,
-            selectedContainerColor = MaterialTheme.colorScheme.primary,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-        ),
+        colors =
+            InputChipDefaults.inputChipColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                labelColor = MaterialTheme.colorScheme.onPrimary,
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+            ),
         modifier = modifier,
     )
 }

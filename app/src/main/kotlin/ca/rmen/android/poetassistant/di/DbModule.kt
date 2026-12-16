@@ -34,8 +34,12 @@ class DbModule() {
     @Provides
     @Singleton
     fun providesUserDb(application: Application): UserDb {
-        return Room.databaseBuilder(application,
-                UserDb::class.java, "userdata.db")
-                .addMigrations(UserDb.MIGRATION_1_2).build()
+        return Room.databaseBuilder(
+                application,
+                UserDb::class.java,
+                "userdata.db",
+            )
+            .addMigrations(UserDb.MIGRATION_1_2)
+            .build()
     }
 }

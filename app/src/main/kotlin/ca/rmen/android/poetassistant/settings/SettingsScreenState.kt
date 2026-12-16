@@ -25,10 +25,9 @@ import androidx.annotation.StringRes
  * UI state for the settings screen.
  *
  * @param settings The current settings.
- * @param isSpeaking True when the text-to-speech engine is speaking
- * (derived from the TTS state, for the preview toggle).
- * @param voices The voices available on the device, empty until they
- * are loaded.
+ * @param isSpeaking True when the text-to-speech engine is speaking (derived from the TTS state,
+ *   for the preview toggle).
+ * @param voices The voices available on the device, empty until they are loaded.
  */
 data class SettingsScreenState(
     val settings: Settings,
@@ -37,13 +36,11 @@ data class SettingsScreenState(
 )
 
 /**
- * A one-shot snackbar from the settings screen. Collected only while
- * the screen is started, with no replay: a snackbar which arrives
- * while the screen is stopped is not shown when you come back.
+ * A one-shot snackbar from the settings screen. Collected only while the screen is started, with no
+ * replay: a snackbar which arrives while the screen is stopped is not shown when you come back.
  *
  * @param resId The string resource of the snackbar text.
- * @param formatArgs The format arguments for the text. The screen
- * builds the string.
+ * @param formatArgs The format arguments for the text. The screen builds the string.
  */
 data class SettingsSnackbar(
     @StringRes val resId: Int,

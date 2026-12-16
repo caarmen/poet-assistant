@@ -53,11 +53,28 @@ class TestDbHelper {
 
     @Test
     fun testArgsInQuery() {
-        val args = arrayOf("a", "b", "c", "d", "e",
-                "f", "g", "h", "i", "j",
-                "k")
-        assertArrayEquals(arrayOf("a", "b", "c", "d", "e"), EmbeddedDb.getArgsInQuery(args, 0, MAX_ARGS_PER_QUERY))
-        assertArrayEquals(arrayOf("f", "g", "h", "i", "j"), EmbeddedDb.getArgsInQuery(args, 1, MAX_ARGS_PER_QUERY))
+        val args =
+            arrayOf(
+                "a",
+                "b",
+                "c",
+                "d",
+                "e",
+                "f",
+                "g",
+                "h",
+                "i",
+                "j",
+                "k",
+            )
+        assertArrayEquals(
+            arrayOf("a", "b", "c", "d", "e"),
+            EmbeddedDb.getArgsInQuery(args, 0, MAX_ARGS_PER_QUERY),
+        )
+        assertArrayEquals(
+            arrayOf("f", "g", "h", "i", "j"),
+            EmbeddedDb.getArgsInQuery(args, 1, MAX_ARGS_PER_QUERY),
+        )
         assertArrayEquals(arrayOf("k"), EmbeddedDb.getArgsInQuery(args, 2, MAX_ARGS_PER_QUERY))
     }
 

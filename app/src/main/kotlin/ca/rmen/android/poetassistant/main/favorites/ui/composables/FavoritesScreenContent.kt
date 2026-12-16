@@ -37,12 +37,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
+import ca.rmen.android.poetassistant.settings.Layout
 
 const val FAVORITES_SCREEN_CONTENT_EMPTY_TAG = "FavoritesScreen_Empty"
 const val FAVORITES_SCREEN_CONTENT_LIST_TAG = "FavoritesScreen_List"
+
 @Composable
 fun FavoritesScreenContent(
     favorites: List<String>,
@@ -56,38 +57,39 @@ fun FavoritesScreenContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
     ) {
         FavoritesHeader(
             onDeleteAll = onDeleteAll,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
-        
+
         // Divider below header
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.outline)
+            modifier =
+                Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outline),
         )
-        
+
         if (favorites.isEmpty()) {
             // Empty state
             Box(
-                modifier = Modifier.fillMaxSize().padding(bottom=56.dp).testTag(FAVORITES_SCREEN_CONTENT_EMPTY_TAG),
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier.fillMaxSize()
+                        .padding(bottom = 56.dp)
+                        .testTag(FAVORITES_SCREEN_CONTENT_EMPTY_TAG),
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stringResource(R.string.empty_favorites_list),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().testTag(FAVORITES_SCREEN_CONTENT_LIST_TAG)
+                modifier = Modifier.fillMaxSize().testTag(FAVORITES_SCREEN_CONTENT_LIST_TAG),
             ) {
-                items(favorites, key = {it}) { word ->
+                items(favorites, key = { it }) { word ->
                     FavoriteItem(
                         word = word,
                         layout = layout,
@@ -96,11 +98,10 @@ fun FavoritesScreenContent(
                         onCopy = { onCopy(word) },
                         onSearchInTab = { tab -> onSearchInTab(word, tab) },
                         onExternalAppSelected = onExternalAppSelected,
-                        modifier = Modifier.fillMaxWidth().animateItem()
+                        modifier = Modifier.fillMaxWidth().animateItem(),
                     )
                 }
             }
         }
     }
 }
-

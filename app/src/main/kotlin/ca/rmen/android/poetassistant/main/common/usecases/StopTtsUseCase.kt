@@ -23,18 +23,18 @@ import ca.rmen.android.poetassistant.Tts
 import javax.inject.Inject
 
 /**
- * Use case for stopping text-to-speech.
- * Wraps the existing Tts class; the ViewModels never touch it directly.
+ * Use case for stopping text-to-speech. Wraps the existing Tts class; the ViewModels never touch it
+ * directly.
  *
  * @param tts The text-to-speech service.
  */
-class StopTtsUseCase @Inject constructor(
+class StopTtsUseCase
+@Inject
+constructor(
     private val tts: Tts,
 ) {
 
-    /**
-     * Stops any current speech.
-     */
+    /** Stops any current speech. */
     operator fun invoke() {
         tts.stop()
     }

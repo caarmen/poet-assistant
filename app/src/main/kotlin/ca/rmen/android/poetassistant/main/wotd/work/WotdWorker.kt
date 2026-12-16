@@ -32,15 +32,16 @@ import dagger.assisted.AssistedInject
  *
  * Runs roughly every 24 h, scheduled by SetWotdEnabledUseCase.
  *
- * Do not add retry logic for the case where the dictionary DB is not
- * loaded: the use case then posts nothing, this worker succeeds, and the
- * next periodic run retries. If the use case throws (for example a
- * SQLite error), let the exception propagate: the worker fails and
- * WorkManager retries it with the backoff criteria set by the scheduler
- * (5 h, exponential — WorkManager's maximum backoff duration).
+ * Do not add retry logic for the case where the dictionary DB is not loaded: the use case then
+ * posts nothing, this worker succeeds, and the next periodic run retries. If the use case throws
+ * (for example a SQLite error), let the exception propagate: the worker fails and WorkManager
+ * retries it with the backoff criteria set by the scheduler (5 h, exponential — WorkManager's
+ * maximum backoff duration).
  */
 @HiltWorker
-class WotdWorker @AssistedInject constructor(
+class WotdWorker
+@AssistedInject
+constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val showWotdNotificationUseCase: ShowWotdNotificationUseCase,

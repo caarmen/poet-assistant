@@ -1,4 +1,4 @@
-package ca.rmen.android.poetassistant.shadows;
+package ca.rmen.android.poetassistant.shadows
 
 import android.app.Activity
 import android.content.Intent
@@ -30,7 +30,9 @@ class MyShadowActivity : ShadowActivity() {
     fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
         // Call through to the actual Activity.startActivityForResult()
         Shadow.directlyOn<Unit>(
-            realActivity, Activity::class.java.name, "startActivityForResult",
+            realActivity,
+            Activity::class.java.name,
+            "startActivityForResult",
             ReflectionHelpers.ClassParameter(Intent::class.java, intent),
             ReflectionHelpers.ClassParameter(Int::class.java, requestCode),
             ReflectionHelpers.ClassParameter(Bundle::class.java, options),

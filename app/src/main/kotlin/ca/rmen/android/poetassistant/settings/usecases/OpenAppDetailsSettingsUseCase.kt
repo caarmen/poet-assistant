@@ -25,8 +25,8 @@ import android.net.Uri
 import android.provider.Settings
 
 /**
- * Use case for the system app-details settings screen.
- * Called with a context parameter (not injected) as it requires one.
+ * Use case for the system app-details settings screen. Called with a context parameter (not
+ * injected) as it requires one.
  */
 class OpenAppDetailsSettingsUseCase {
 

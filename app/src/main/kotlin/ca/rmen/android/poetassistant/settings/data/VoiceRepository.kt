@@ -21,14 +21,9 @@ package ca.rmen.android.poetassistant.settings.data
 
 import ca.rmen.android.poetassistant.settings.TtsVoice
 
-/**
- * Repository for the text-to-speech voices available on the device.
- */
+/** Repository for the text-to-speech voices available on the device. */
 interface VoiceRepository {
 
-    /**
-     * The available voices, with the system-default voice sentinel
-     * first.
-     */
+    /** The available voices, with the system-default voice sentinel first. */
     suspend fun getVoices(): List<TtsVoice>
 }

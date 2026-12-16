@@ -25,30 +25,25 @@ import java.util.Random
 import java.util.TimeZone
 
 /**
- * Single source of truth for which word is the word of the day: the
- * UTC-day logic and the seeded pick. The candidate pool bounds live in
- * [InterestingWords].
+ * Single source of truth for which word is the word of the day: the UTC-day logic and the seeded
+ * pick. The candidate pool bounds live in [InterestingWords].
  *
- * Everything that defines the word of the day must come from here, so that
- * the notification and the WOTD history tab show the same word for the same
- * day and database.
+ * Everything that defines the word of the day must come from here, so that the notification and the
+ * WOTD history tab show the same word for the same day and database.
  */
 object WotdSelection {
 
     /**
      * Picks the word of the day for the given day from the candidate words.
      *
-     * The pick depends only on the UTC-day instant and the candidate list.
-     * Do not change the seed, the Random implementation, or the candidate
-     * ordering: the pick must stay identical to the word already shown on
-     * devices for the same day and database.
+     * The pick depends only on the UTC-day instant and the candidate list. Do not change the seed,
+     * the Random implementation, or the candidate ordering: the pick must stay identical to the
+     * word already shown on devices for the same day and database.
      *
-     * @param candidates Candidate words, sorted by word ascending. The
-     * caller decides the candidate set; use
-     * [InterestingWords.MIN_INTERESTING_FREQUENCY] and
-     * [InterestingWords.MAX_INTERESTING_FREQUENCY] to build it.
-     * @param day The day for which to pick the word. Read-only: it is not
-     * modified.
+     * @param candidates Candidate words, sorted by word ascending. The caller decides the candidate
+     *   set; use [InterestingWords.MIN_INTERESTING_FREQUENCY] and
+     *   [InterestingWords.MAX_INTERESTING_FREQUENCY] to build it.
+     * @param day The day for which to pick the word. Read-only: it is not modified.
      * @return The word of the day for the given day.
      */
     fun pick(candidates: List<String>, day: Calendar): String {
@@ -57,9 +52,7 @@ object WotdSelection {
         return candidates[random.nextInt(candidates.size)]
     }
 
-    /**
-     * Returns a calendar for the start of the current UTC day (00:00:00.000).
-     */
+    /** Returns a calendar for the start of the current UTC day (00:00:00.000). */
     fun todayUtc(): Calendar {
         val now = Calendar.getInstance()
         now.timeZone = TimeZone.getTimeZone("UTC")

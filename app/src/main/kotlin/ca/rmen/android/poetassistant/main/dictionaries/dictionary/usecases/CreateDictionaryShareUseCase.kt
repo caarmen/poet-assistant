@@ -27,12 +27,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
- * Use case for creating shareable content from dictionary entries.
- * Formats the dictionary entries into a shareable string with proper formatting.
+ * Use case for creating shareable content from dictionary entries. Formats the dictionary entries
+ * into a shareable string with proper formatting.
  *
  * @param context The application context for accessing string resources.
  */
-class CreateDictionaryShareUseCase @Inject constructor(
+class CreateDictionaryShareUseCase
+@Inject
+constructor(
     @param:ApplicationContext private val context: Context,
 ) {
 
@@ -42,17 +44,21 @@ class CreateDictionaryShareUseCase @Inject constructor(
      * @param entry The dictionary entry to format and share.
      * @return Share object with title and formatted content ready for sharing.
      */
-    operator fun invoke(entry: DictionaryEntry): Share = Share(
-        title = context.getString(R.string.share),
-        content = buildString {
-            append(context.getString(R.string.share_dictionary_title, entry.word))
-            entry.details.forEach { detail ->
-                append(context.getString(
-                    R.string.share_dictionary_entry,
-                    detail.partOfSpeech,
-                    detail.definition
-                ))
-            }
-        }
-    )
+    operator fun invoke(entry: DictionaryEntry): Share =
+        Share(
+            title = context.getString(R.string.share),
+            content =
+                buildString {
+                    append(context.getString(R.string.share_dictionary_title, entry.word))
+                    entry.details.forEach { detail ->
+                        append(
+                            context.getString(
+                                R.string.share_dictionary_entry,
+                                detail.partOfSpeech,
+                                detail.definition,
+                            ),
+                        )
+                    }
+                },
+        )
 }

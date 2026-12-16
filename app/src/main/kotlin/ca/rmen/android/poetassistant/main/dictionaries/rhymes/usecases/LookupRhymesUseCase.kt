@@ -24,44 +24,42 @@ import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.WordSimilarityCalculator
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymeResult
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymesRepository
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerListItem
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymesRepository
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.data.ThesaurusRepository
 import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 /**
  * Use case for looking up the rhymes of a word.
  *
  * The lookup pipeline:
- * 1. Rhyme lookup: one result per pronunciation variant. Null means the
- *    word has no pronunciation variants — an unknown word. There is no
- *    closest-word fallback for the rhymes (unlike the dictionary and
- *    thesaurus tabs).
- * 2. Synonym filter (when set): the filter word is resolved with the
- *    closest-word fallback (legacy parity: a near-miss filter word such
- *    as "happyness" resolves to "happiness"), then the results keep only
- *    the words which are synonyms of the resolved filter word. An empty
- *    synonym set is a not-found result.
- * 3. The words with definitions (when all-rhymes is on): computed once
- *    over the union of all displayed words.
- * 4. The list items: the favorites section first (when favorites match
- *    the rhymes), then per variant the strict and syllable-match sections.
+ * 1. Rhyme lookup: one result per pronunciation variant. Null means the word has no pronunciation
+ *    variants — an unknown word. There is no closest-word fallback for the rhymes (unlike the
+ *    dictionary and thesaurus tabs).
+ * 2. Synonym filter (when set): the filter word is resolved with the closest-word fallback (legacy
+ *    parity: a near-miss filter word such as "happyness" resolves to "happiness"), then the results
+ *    keep only the words which are synonyms of the resolved filter word. An empty synonym set is a
+ *    not-found result.
+ * 3. The words with definitions (when all-rhymes is on): computed once over the union of all
+ *    displayed words.
+ * 4. The list items: the favorites section first (when favorites match the rhymes), then per
+ *    variant the strict and syllable-match sections.
  *
- * The lookup runs once; the result flow re-emits when the favorites
- * change, rebuilding the full item list from the cached results without
- * a new lookup.
+ * The lookup runs once; the result flow re-emits when the favorites change, rebuilding the full
+ * item list from the cached results without a new lookup.
  *
  * @param rhymesRepository The rhymes repository.
- * @param thesaurusRepository The thesaurus repository, for the synonym
- * filter.
- * @param favoritesRepository The favorites repository, for the favorites
- * section and the favorite flags.
+ * @param thesaurusRepository The thesaurus repository, for the synonym filter.
+ * @param favoritesRepository The favorites repository, for the favorites section and the favorite
+ *   flags.
  * @param application The application for accessing string resources.
  */
-class LookupRhymesUseCase @Inject constructor(
+class LookupRhymesUseCase
+@Inject
+constructor(
     private val rhymesRepository: RhymesRepository,
     private val thesaurusRepository: ThesaurusRepository,
     private val favoritesRepository: FavoritesRepository,
@@ -71,14 +69,11 @@ class LookupRhymesUseCase @Inject constructor(
     /**
      * The settings which affect the rhyme lookup.
      *
-     * @param isThesaurusReverseLookupEnabled Whether the synonym filter
-     * includes reverse-lookup synonyms.
-     * @param isAllRhymesEnabled Whether to include words without
-     * definitions in the rhymes.
-     * @param isAOAAMatchEnabled Whether to apply the AO->AA phonetic
-     * substitution in the rhymes.
-     * @param isAORAOMatchEnabled Whether to apply the AOR->AO phonetic
-     * substitution in the rhymes.
+     * @param isThesaurusReverseLookupEnabled Whether the synonym filter includes reverse-lookup
+     *   synonyms.
+     * @param isAllRhymesEnabled Whether to include words without definitions in the rhymes.
+     * @param isAOAAMatchEnabled Whether to apply the AO->AA phonetic substitution in the rhymes.
+     * @param isAORAOMatchEnabled Whether to apply the AOR->AO phonetic substitution in the rhymes.
      */
     data class RhymerLookupSettings(
         val isThesaurusReverseLookupEnabled: Boolean,
@@ -110,22 +105,24 @@ class LookupRhymesUseCase @Inject constructor(
     ): Flow<RhymerLookupResult> {
 
         // 1. Rhyme lookup. Null: the word has no pronunciation variants.
-        var rhymeResults = rhymesRepository.getRhymingWords(
-            word,
-            lookupSettings.isAllRhymesEnabled,
-            lookupSettings.isAOAAMatchEnabled,
-            lookupSettings.isAORAOMatchEnabled,
-        ) ?: return notFoundResult(word)
+        var rhymeResults =
+            rhymesRepository.getRhymingWords(
+                word,
+                lookupSettings.isAllRhymesEnabled,
+                lookupSettings.isAOAAMatchEnabled,
+                lookupSettings.isAORAOMatchEnabled,
+            ) ?: return notFoundResult(word)
 
         // 2. Synonym filter: keep only the words which are synonyms of
         // the filter word. The filter word is resolved with the
         // closest-word fallback first.
         if (!synonymFilter.isNullOrBlank()) {
             val resolvedFilter = resolveFilterWord(synonymFilter)
-            val synonyms = thesaurusRepository.getFlatSynonyms(
-                resolvedFilter,
-                lookupSettings.isThesaurusReverseLookupEnabled,
-            )
+            val synonyms =
+                thesaurusRepository.getFlatSynonyms(
+                    resolvedFilter,
+                    lookupSettings.isThesaurusReverseLookupEnabled,
+                )
             if (synonyms.isEmpty()) return notFoundResult(word)
             rhymeResults = filterRhymes(rhymeResults, synonyms.toSet())
         }
@@ -133,11 +130,12 @@ class LookupRhymesUseCase @Inject constructor(
         // 3. The words with definitions, computed once over the union of
         // all displayed words. With all-rhymes off, every displayed word
         // has a definition.
-        val wordsWithDefinitions = if (lookupSettings.isAllRhymesEnabled) {
-            rhymesRepository.getWordsWithDefinitions(rhymeResults.flatMap(::allRhymesOf))
-        } else {
-            null
-        }
+        val wordsWithDefinitions =
+            if (lookupSettings.isAllRhymesEnabled) {
+                rhymesRepository.getWordsWithDefinitions(rhymeResults.flatMap(::allRhymesOf))
+            } else {
+                null
+            }
 
         // 4. The favorites emissions rebuild the full item list from the
         // cached results, without a new lookup.
@@ -152,8 +150,8 @@ class LookupRhymesUseCase @Inject constructor(
     }
 
     /**
-     * A not-found result: the query with no items. The favorite flag of
-     * the query word is still observed by the UI.
+     * A not-found result: the query with no items. The favorite flag of the query word is still
+     * observed by the UI.
      */
     private suspend fun notFoundResult(word: String): Flow<RhymerLookupResult> =
         favoritesRepository.getFavoritesFlow().map { favorites ->
@@ -166,9 +164,9 @@ class LookupRhymesUseCase @Inject constructor(
         }
 
     /**
-     * Resolves the filter word with the closest-word fallback: when the
-     * thesaurus table has no row for the filter word, the stem candidates
-     * provide the best match, which becomes the lookup word.
+     * Resolves the filter word with the closest-word fallback: when the thesaurus table has no row
+     * for the filter word, the stem candidates provide the best match, which becomes the lookup
+     * word.
      */
     private suspend fun resolveFilterWord(filter: String): String {
         var lookupWord = filter
@@ -185,26 +183,29 @@ class LookupRhymesUseCase @Inject constructor(
     }
 
     /**
-     * Keeps only the rhymes present in the synonym set, dropping the
-     * variants whose four rhyme lists all become empty.
+     * Keeps only the rhymes present in the synonym set, dropping the variants whose four rhyme
+     * lists all become empty.
      */
-    private fun filterRhymes(rhymeResults: List<RhymeResult>, synonyms: Set<String>): List<RhymeResult> =
-        rhymeResults.mapNotNull { rhymeResult ->
-            val filtered = RhymeResult(
+    private fun filterRhymes(
+        rhymeResults: List<RhymeResult>,
+        synonyms: Set<String>,
+    ): List<RhymeResult> = rhymeResults.mapNotNull { rhymeResult ->
+        val filtered =
+            RhymeResult(
                 variantNumber = rhymeResult.variantNumber,
                 strictRhymes = rhymeResult.strictRhymes.filter(synonyms::contains),
                 oneSyllableRhymes = rhymeResult.oneSyllableRhymes.filter(synonyms::contains),
                 twoSyllableRhymes = rhymeResult.twoSyllableRhymes.filter(synonyms::contains),
                 threeSyllableRhymes = rhymeResult.threeSyllableRhymes.filter(synonyms::contains),
             )
-            if (isEmpty(filtered)) null else filtered
-        }
+        if (isEmpty(filtered)) null else filtered
+    }
 
     private fun isEmpty(rhymeResult: RhymeResult): Boolean =
-        rhymeResult.strictRhymes.isEmpty()
-            && rhymeResult.oneSyllableRhymes.isEmpty()
-            && rhymeResult.twoSyllableRhymes.isEmpty()
-            && rhymeResult.threeSyllableRhymes.isEmpty()
+        rhymeResult.strictRhymes.isEmpty() &&
+            rhymeResult.oneSyllableRhymes.isEmpty() &&
+            rhymeResult.twoSyllableRhymes.isEmpty() &&
+            rhymeResult.threeSyllableRhymes.isEmpty()
 
     private fun allRhymesOf(rhymeResult: RhymeResult): List<String> =
         rhymeResult.strictRhymes +
@@ -213,14 +214,12 @@ class LookupRhymesUseCase @Inject constructor(
             rhymeResult.threeSyllableRhymes
 
     /**
-     * Builds the result list items: the favorites section first (when
-     * favorites match the rhymes), then per variant the variant heading
-     * (when several variants) and the strict and syllable-match sections,
-     * in the order strict, 3, 2, 1 syllables.
+     * Builds the result list items: the favorites section first (when favorites match the rhymes),
+     * then per variant the variant heading (when several variants) and the strict and
+     * syllable-match sections, in the order strict, 3, 2, 1 syllables.
      *
-     * The item ids are structural (favorites, variant, section, word):
-     * unique even for the duplicate rows, and stable across the
-     * favorites rebuilds.
+     * The item ids are structural (favorites, variant, section, word): unique even for the
+     * duplicate rows, and stable across the favorites rebuilds.
      */
     private fun buildItems(
         word: String,
@@ -231,7 +230,14 @@ class LookupRhymesUseCase @Inject constructor(
         val items = mutableListOf<RhymerListItem>()
         val matchingFavorites = matchingFavorites(rhymeResults, favoriteWords)
         if (favoriteWords.isNotEmpty() && matchingFavorites.isNotEmpty()) {
-            addResultSection(items, R.string.rhyme_section_favorites, FAVORITES_SECTION_KEY, matchingFavorites, favoriteWords, wordsWithDefinitions)
+            addResultSection(
+                items,
+                R.string.rhyme_section_favorites,
+                FAVORITES_SECTION_KEY,
+                matchingFavorites,
+                favoriteWords,
+                wordsWithDefinitions,
+            )
         }
         rhymeResults.forEach { rhymeResult ->
             val sectionKeyPrefix = rhymeResult.variantNumber.toString()
@@ -241,32 +247,56 @@ class LookupRhymesUseCase @Inject constructor(
                     RhymerListItem.VariantHeading(
                         id = "variant:$sectionKeyPrefix",
                         text = "$word (${rhymeResult.variantNumber + 1})",
-                    )
+                    ),
                 )
             }
-            addResultSection(items, R.string.rhyme_section_stress_syllables, "$sectionKeyPrefix:strict", rhymeResult.strictRhymes, favoriteWords, wordsWithDefinitions)
-            addResultSection(items, R.string.rhyme_section_three_syllables, "$sectionKeyPrefix:three", rhymeResult.threeSyllableRhymes, favoriteWords, wordsWithDefinitions)
-            addResultSection(items, R.string.rhyme_section_two_syllables, "$sectionKeyPrefix:two", rhymeResult.twoSyllableRhymes, favoriteWords, wordsWithDefinitions)
-            addResultSection(items, R.string.rhyme_section_one_syllable, "$sectionKeyPrefix:one", rhymeResult.oneSyllableRhymes, favoriteWords, wordsWithDefinitions)
+            addResultSection(
+                items,
+                R.string.rhyme_section_stress_syllables,
+                "$sectionKeyPrefix:strict",
+                rhymeResult.strictRhymes,
+                favoriteWords,
+                wordsWithDefinitions,
+            )
+            addResultSection(
+                items,
+                R.string.rhyme_section_three_syllables,
+                "$sectionKeyPrefix:three",
+                rhymeResult.threeSyllableRhymes,
+                favoriteWords,
+                wordsWithDefinitions,
+            )
+            addResultSection(
+                items,
+                R.string.rhyme_section_two_syllables,
+                "$sectionKeyPrefix:two",
+                rhymeResult.twoSyllableRhymes,
+                favoriteWords,
+                wordsWithDefinitions,
+            )
+            addResultSection(
+                items,
+                R.string.rhyme_section_one_syllable,
+                "$sectionKeyPrefix:one",
+                rhymeResult.oneSyllableRhymes,
+                favoriteWords,
+                wordsWithDefinitions,
+            )
         }
         return items
     }
 
-    /**
-     * The favorites which appear among the rhymes, without duplicates,
-     * sorted.
-     */
-    private fun matchingFavorites(rhymeResults: List<RhymeResult>, favoriteWords: Set<String>): List<String> =
-        rhymeResults
-            .flatMap(::allRhymesOf)
-            .filter(favoriteWords::contains)
-            .distinct()
-            .sorted()
+    /** The favorites which appear among the rhymes, without duplicates, sorted. */
+    private fun matchingFavorites(
+        rhymeResults: List<RhymeResult>,
+        favoriteWords: Set<String>,
+    ): List<String> =
+        rhymeResults.flatMap(::allRhymesOf).filter(favoriteWords::contains).distinct().sorted()
 
     /**
-     * Adds a section: its heading, its word rows, and the max-results
-     * notice once the list has reached the limit. Legacy parity: after
-     * the threshold is passed, every non-empty section appends the notice.
+     * Adds a section: its heading, its word rows, and the max-results notice once the list has
+     * reached the limit. Legacy parity: after the threshold is passed, every non-empty section
+     * appends the notice.
      */
     private fun addResultSection(
         items: MutableList<RhymerListItem>,
@@ -281,7 +311,7 @@ class LookupRhymesUseCase @Inject constructor(
                 RhymerListItem.SectionHeading(
                     id = "section:$sectionKey",
                     text = application.getString(sectionHeadingResId),
-                )
+                ),
             )
             rhymes.forEach { rhyme ->
                 items.add(
@@ -289,8 +319,9 @@ class LookupRhymesUseCase @Inject constructor(
                         id = "w:$sectionKey:$rhyme",
                         word = rhyme,
                         isFavorite = favoriteWords.contains(rhyme),
-                        hasDefinition = wordsWithDefinitions == null || wordsWithDefinitions.contains(rhyme),
-                    )
+                        hasDefinition =
+                            wordsWithDefinitions == null || wordsWithDefinitions.contains(rhyme),
+                    ),
                 )
             }
             if (items.size >= Constants.MAX_RESULTS) {
@@ -298,7 +329,7 @@ class LookupRhymesUseCase @Inject constructor(
                     RhymerListItem.MaxResultsNotice(
                         id = "max:$sectionKey",
                         text = application.getString(R.string.max_results, Constants.MAX_RESULTS),
-                    )
+                    ),
                 )
             }
         }

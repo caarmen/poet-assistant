@@ -29,34 +29,37 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.test.setMain
-import javax.inject.Singleton
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @TestInstallIn(
     components = [SingletonComponent::class],
-    replaces = [ThreadingModule::class]
+    replaces = [ThreadingModule::class],
 )
 @Module
 class TestThreadingModule {
 
-    private val testIODispatcher = CountingIdlingResourceDispatcher(
-        "IO",
-        Dispatchers.IO,
-    )
-    private val testMainDispatcher = CountingIdlingResourceDispatcher(
-        "Main",
-        Handler(Looper.getMainLooper()).asCoroutineDispatcher(),
-    )
+    private val testIODispatcher =
+        CountingIdlingResourceDispatcher(
+            "IO",
+            Dispatchers.IO,
+        )
+    private val testMainDispatcher =
+        CountingIdlingResourceDispatcher(
+            "Main",
+            Handler(Looper.getMainLooper()).asCoroutineDispatcher(),
+        )
 
-    private val testDefaultDispatcher = CountingIdlingResourceDispatcher(
-        "Default",
-        Dispatchers.Default,
-    )
+    private val testDefaultDispatcher =
+        CountingIdlingResourceDispatcher(
+            "Default",
+            Dispatchers.Default,
+        )
 
     private val archExecutor = CountingIdlingResourceArchTaskExecutor()
 
@@ -82,5 +85,6 @@ class TestThreadingModule {
     @Provides
     @Singleton
     @SerialDispatcher
-    fun providesSerialDispatcher(): CoroutineDispatcher = testDefaultDispatcher.limitedParallelism(1)
+    fun providesSerialDispatcher(): CoroutineDispatcher =
+        testDefaultDispatcher.limitedParallelism(1)
 }

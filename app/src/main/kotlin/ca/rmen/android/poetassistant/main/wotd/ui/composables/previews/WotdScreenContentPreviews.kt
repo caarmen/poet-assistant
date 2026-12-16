@@ -21,45 +21,53 @@ private fun WotdScreenContentPreviewContent(
             onSetFavorite = { _, _ -> },
             onCopy = {},
             onSearchInTab = { _, _ -> },
-            onExternalAppSelected = { _, _ -> }
+            onExternalAppSelected = { _, _ -> },
         )
     }
 }
 
 @Composable
 @Preview(showBackground = true)
-fun WotdScreenContentSuccessPreview() = WotdScreenContentPreviewContent(
-    state = WotdScreenState.Success(
-        entries = listOf(
-            WotdHistoryItem("example", "Sep 27", true),
-            WotdHistoryItem("examples", "Sep 26", false),
-            WotdHistoryItem("exampler", "Sep 25", false)
-        )
-    ),
-    layout = Layout.EFFICIENT
-)
+fun WotdScreenContentSuccessPreview() =
+    WotdScreenContentPreviewContent(
+        state =
+            WotdScreenState.Success(
+                entries =
+                    listOf(
+                        WotdHistoryItem("example", "Sep 27", true),
+                        WotdHistoryItem("examples", "Sep 26", false),
+                        WotdHistoryItem("exampler", "Sep 25", false),
+                    ),
+            ),
+        layout = Layout.EFFICIENT,
+    )
 
 @Composable
 @Preview(showBackground = true)
-fun WotdScreenContentCleanPreview() = WotdScreenContentPreviewContent(
-    state = WotdScreenState.Success(
-        entries = List(100) { index ->
-            WotdHistoryItem("word$index", "Sep ${index % 28 + 1}", index % 2 == 0)
-        }
-    ),
-    layout = Layout.CLEAN
-)
+fun WotdScreenContentCleanPreview() =
+    WotdScreenContentPreviewContent(
+        state =
+            WotdScreenState.Success(
+                entries =
+                    List(100) { index ->
+                        WotdHistoryItem("word$index", "Sep ${index % 28 + 1}", index % 2 == 0)
+                    },
+            ),
+        layout = Layout.CLEAN,
+    )
 
 @Composable
 @Preview(showBackground = true)
-fun WotdScreenContentEmptyPreview() = WotdScreenContentPreviewContent(
-    state = WotdScreenState.Success(entries = emptyList()),
-    layout = Layout.EFFICIENT
-)
+fun WotdScreenContentEmptyPreview() =
+    WotdScreenContentPreviewContent(
+        state = WotdScreenState.Success(entries = emptyList()),
+        layout = Layout.EFFICIENT,
+    )
 
 @Composable
 @Preview(showBackground = true)
-fun WotdScreenContentIdlePreview() = WotdScreenContentPreviewContent(
-    state = WotdScreenState.Idle,
-    layout = Layout.EFFICIENT
-)
+fun WotdScreenContentIdlePreview() =
+    WotdScreenContentPreviewContent(
+        state = WotdScreenState.Idle,
+        layout = Layout.EFFICIENT,
+    )

@@ -32,6 +32,9 @@ jobs:
         with:
           api_token: ${{ secrets.GMSAAS_API_TOKEN }}
           recipe_uuid: ${{ vars.GMSAAS_RECIPE_UUID }}
+      - name: Run static analysis
+        run: ./scripts/run_static_analysis.sh
+        continue-on-error: true
       - name: Run quick tests
         if: github.event.pull_request.draft == true
         run: bash scripts/run_quick_tests.bash

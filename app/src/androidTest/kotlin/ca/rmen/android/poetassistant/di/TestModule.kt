@@ -14,6 +14,6 @@ abstract class TestModule {
     @Binds
     @Singleton
     abstract fun bindTestTeardownStrategy(
-        impl: InstrumentationTestTeardownStrategy
+        impl: InstrumentationTestTeardownStrategy,
     ): TestTeardownStrategy
 }

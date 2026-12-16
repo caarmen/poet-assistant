@@ -44,8 +44,8 @@ const val DICTIONARY_SCREEN_CONTENT_EMPTY_TAG = "DictionaryScreen_Empty"
 const val DICTIONARY_ITEM_ROW_TAG = "DictionaryItem_Row_"
 
 /**
- * Content composable for the Dictionary screen.
- * Displays the header and dictionary entry definitions based on the current state.
+ * Content composable for the Dictionary screen. Displays the header and dictionary entry
+ * definitions based on the current state.
  *
  * @param state The current dictionary screen state.
  * @param onToggleFavorite Callback when the favorite star is clicked.
@@ -65,7 +65,9 @@ fun DictionaryScreenContent(
     Column(modifier = modifier.fillMaxWidth()) {
         when (state) {
             DictionaryScreenState.Idle -> {
-                EmptyListWithoutQuery(modifier = Modifier.testTag(DICTIONARY_SCREEN_CONTENT_EMPTY_TAG))
+                EmptyListWithoutQuery(
+                    modifier = Modifier.testTag(DICTIONARY_SCREEN_CONTENT_EMPTY_TAG),
+                )
             }
             is DictionaryScreenState.NotFound -> {
                 DictionaryHeader(
@@ -74,18 +76,19 @@ fun DictionaryScreenContent(
                     onToggleFavorite = { onToggleFavorite(state.query, it) },
                     onSpeakWord = { onSpeakWord(state.query) },
                     onSearchWeb = { onSearchWeb(state.query) },
-                    modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                    modifier = Modifier.background(MaterialTheme.colorScheme.background),
                 )
                 HorizontalDivider()
                 Box(
-                    modifier = Modifier.fillMaxSize().padding(bottom=56.dp),
-                    contentAlignment = Alignment.Center
+                    modifier = Modifier.fillMaxSize().padding(bottom = 56.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = stringResource(
-                            R.string.empty_dictionary_list_with_query,
-                            state.query
-                        ),
+                        text =
+                            stringResource(
+                                R.string.empty_dictionary_list_with_query,
+                                state.query,
+                            ),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -100,7 +103,7 @@ fun DictionaryScreenContent(
                             onToggleFavorite = { onToggleFavorite(state.entry.word, it) },
                             onSpeakWord = { onSpeakWord(state.entry.word) },
                             onSearchWeb = { onSearchWeb(state.entry.word) },
-                            modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                            modifier = Modifier.background(MaterialTheme.colorScheme.background),
                         )
                         HorizontalDivider()
                     }
@@ -108,10 +111,10 @@ fun DictionaryScreenContent(
                         Definition(
                             partOfSpeech = detail.partOfSpeech,
                             definition = detail.definition,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp, horizontal = 16.dp)
-                                .testTag("${DICTIONARY_ITEM_ROW_TAG}$index")
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .padding(vertical = 4.dp, horizontal = 16.dp)
+                                    .testTag("${DICTIONARY_ITEM_ROW_TAG}$index"),
                         )
                     }
                 }

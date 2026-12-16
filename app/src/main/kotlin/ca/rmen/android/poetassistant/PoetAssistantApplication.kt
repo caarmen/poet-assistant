@@ -21,33 +21,27 @@ package ca.rmen.android.poetassistant
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import ca.rmen.android.poetassistant.di.IODispatcher
 import ca.rmen.android.poetassistant.main.wotd.work.WotdMigration
 import dagger.hilt.android.HiltAndroidApp
-import ca.rmen.android.poetassistant.di.IODispatcher
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltAndroidApp
 class PoetAssistantApplication : Application(), Configuration.Provider {
 
-    @Inject
-    lateinit var workerFactory: HiltWorkerFactory
+    @Inject lateinit var workerFactory: HiltWorkerFactory
 
-    @Inject
-    lateinit var wotdMigration: WotdMigration
+    @Inject lateinit var wotdMigration: WotdMigration
 
     override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder()
-            .setWorkerFactory(workerFactory)
-            .build()
+        get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
-    @Inject
-    @IODispatcher
-    lateinit var ioDispatcher: CoroutineDispatcher
+    @Inject @IODispatcher lateinit var ioDispatcher: CoroutineDispatcher
 
-    private val scope : CoroutineScope by lazy {
+    private val scope: CoroutineScope by lazy {
         CoroutineScope(ioDispatcher)
     }
 

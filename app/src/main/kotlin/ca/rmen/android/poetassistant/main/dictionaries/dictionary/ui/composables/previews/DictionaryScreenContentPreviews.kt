@@ -12,25 +12,28 @@ import ca.rmen.android.poetassistant.theme.AppTheme
 fun DictionaryScreenContentSuccessPreview() {
     AppTheme {
         DictionaryScreenContent(
-            state = DictionaryScreenState.Success(
-                entry = DictionaryEntry(
-                    word = "hello",
-                    details = listOf(
-                        DictionaryEntry.DictionaryEntryDetails(
-                            partOfSpeech = "v",
-                            definition = "to express greetings"
+            state =
+                DictionaryScreenState.Success(
+                    entry =
+                        DictionaryEntry(
+                            word = "hello",
+                            details =
+                                listOf(
+                                    DictionaryEntry.DictionaryEntryDetails(
+                                        partOfSpeech = "v",
+                                        definition = "to express greetings",
+                                    ),
+                                    DictionaryEntry.DictionaryEntryDetails(
+                                        partOfSpeech = "n",
+                                        definition = "an expression of greeting",
+                                    ),
+                                ),
                         ),
-                        DictionaryEntry.DictionaryEntryDetails(
-                            partOfSpeech = "n",
-                            definition = "an expression of greeting"
-                        )
-                    )
+                    isFavorite = false,
                 ),
-                isFavorite = false
-            ),
-            onToggleFavorite = {_, _ ->},
+            onToggleFavorite = { _, _ -> },
             onSpeakWord = {},
-            onSearchWeb = {}
+            onSearchWeb = {},
         )
     }
 }
@@ -41,9 +44,9 @@ fun DictionaryScreenContentNotFoundPreview() {
     AppTheme {
         DictionaryScreenContent(
             state = DictionaryScreenState.NotFound("test", isFavorite = false),
-            onToggleFavorite = {_, _ ->},
+            onToggleFavorite = { _, _ -> },
             onSpeakWord = {},
-            onSearchWeb = {}
+            onSearchWeb = {},
         )
     }
 }
@@ -54,9 +57,9 @@ fun DictionaryScreenContentIdlePreview() {
     AppTheme {
         DictionaryScreenContent(
             state = DictionaryScreenState.Idle,
-            onToggleFavorite = {_, _ ->},
+            onToggleFavorite = { _, _ -> },
             onSpeakWord = {},
-            onSearchWeb = {}
+            onSearchWeb = {},
         )
     }
 }

@@ -34,6 +34,8 @@ import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.Locale
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,8 +48,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.Locale
-import javax.inject.Inject
 
 internal const val ARG_INITIAL_QUERY = "initialQuery"
 
@@ -62,7 +62,9 @@ internal const val ARG_INITIAL_QUERY = "initialQuery"
  * @param getProcessTextMenuItemsUseCase Use case for getting external app menu items.
  */
 @HiltViewModel
-class ThesaurusScreenViewModel @Inject constructor(
+class ThesaurusScreenViewModel
+@Inject
+constructor(
     savedStateHandle: SavedStateHandle,
     settingsRepository: SettingsRepository,
     private val favoritesRepository: FavoritesRepository,
@@ -76,76 +78,80 @@ class ThesaurusScreenViewModel @Inject constructor(
     private val rhymeFilter = MutableStateFlow<String?>(null)
 
     private val lookupSettings: Flow<LookupThesaurusEntryUseCase.ThesaurusLookupSettings> =
-        settingsRepository.settingsFlow.map {
-            LookupThesaurusEntryUseCase.ThesaurusLookupSettings(
-                isThesaurusReverseLookupEnabled = it.isThesaurusReverseLookupEnabled,
-                isAllRhymesEnabled = it.isAllRhymesEnabled,
-                isAOAAMatchEnabled = it.isAOAAMatchEnabled,
-                isAORAOMatchEnabled = it.isAORAOMatchEnabled,
-            )
-        }.distinctUntilChanged()
+        settingsRepository.settingsFlow
+            .map {
+                LookupThesaurusEntryUseCase.ThesaurusLookupSettings(
+                    isThesaurusReverseLookupEnabled = it.isThesaurusReverseLookupEnabled,
+                    isAllRhymesEnabled = it.isAllRhymesEnabled,
+                    isAOAAMatchEnabled = it.isAOAAMatchEnabled,
+                    isAORAOMatchEnabled = it.isAORAOMatchEnabled,
+                )
+            }
+            .distinctUntilChanged()
 
     /**
-     * Current UI state for the thesaurus screen.
-     * Re-runs the lookup when the query, the rhyme filter, or the lookup settings
-     * change. Favorites changes re-decorate the items without a new lookup.
+     * Current UI state for the thesaurus screen. Re-runs the lookup when the query, the rhyme
+     * filter, or the lookup settings change. Favorites changes re-decorate the items without a new
+     * lookup.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<ThesaurusScreenState> = combine(query, rhymeFilter, lookupSettings) { query, rhymeFilter, lookupSettings ->
-        Triple(query, rhymeFilter, lookupSettings)
-    }.distinctUntilChanged().flatMapLatest { (query, rhymeFilter, lookupSettings) ->
-        if (query.isBlank()) {
-            flowOf(ThesaurusScreenState.Idle)
-        } else {
-            lookupThesaurusEntryUseCase(query, rhymeFilter, lookupSettings).map { result ->
-                if (result.items.isEmpty()) {
-                    ThesaurusScreenState.NotFound(
-                        word = result.word,
-                        isFavorite = result.isFavorite,
-                        rhymeFilter = rhymeFilter,
-                    )
+    val state: StateFlow<ThesaurusScreenState> =
+        combine(query, rhymeFilter, lookupSettings) { query, rhymeFilter, lookupSettings ->
+                Triple(query, rhymeFilter, lookupSettings)
+            }
+            .distinctUntilChanged()
+            .flatMapLatest { (query, rhymeFilter, lookupSettings) ->
+                if (query.isBlank()) {
+                    flowOf(ThesaurusScreenState.Idle)
                 } else {
-                    ThesaurusScreenState.Success(
-                        word = result.word,
-                        isFavorite = result.isFavorite,
-                        rhymeFilter = rhymeFilter,
-                        entries = result.items,
-                    )
+                    lookupThesaurusEntryUseCase(query, rhymeFilter, lookupSettings).map { result ->
+                        if (result.items.isEmpty()) {
+                            ThesaurusScreenState.NotFound(
+                                word = result.word,
+                                isFavorite = result.isFavorite,
+                                rhymeFilter = rhymeFilter,
+                            )
+                        } else {
+                            ThesaurusScreenState.Success(
+                                word = result.word,
+                                isFavorite = result.isFavorite,
+                                rhymeFilter = rhymeFilter,
+                                entries = result.items,
+                            )
+                        }
+                    }
                 }
             }
-        }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = ThesaurusScreenState.Idle
-    )
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = ThesaurusScreenState.Idle,
+            )
 
-    /**
-     * Current layout setting, observed dynamically.
-     */
-    val layout: StateFlow<Layout> = settingsRepository.settingsFlow.map {
-        it.layout
-    }.distinctUntilChanged()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = settingsRepository.settingsFlow.value.layout
-        )
+    /** Current layout setting, observed dynamically. */
+    val layout: StateFlow<Layout> =
+        settingsRepository.settingsFlow
+            .map {
+                it.layout
+            }
+            .distinctUntilChanged()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = settingsRepository.settingsFlow.value.layout,
+            )
 
-    /**
-     * Snackbar message resource ID to display. Null means no snackbar should be shown.
-     */
+    /** Snackbar message resource ID to display. Null means no snackbar should be shown. */
     @StringRes
-    val snackbarTextResId: StateFlow<Int?> field = MutableStateFlow(null)
+    val snackbarTextResId: StateFlow<Int?>
+        field = MutableStateFlow(null)
+
+    /** Share data to be shared. Null means no share action is pending. */
+    val share: StateFlow<Share?>
+        field = MutableStateFlow(null)
 
     /**
-     * Share data to be shared. Null means no share action is pending.
-     */
-    val share: StateFlow<Share?> field = MutableStateFlow(null)
-
-    /**
-     * Searches for a word in the thesaurus.
-     * A new search clears the rhyme filter.
+     * Searches for a word in the thesaurus. A new search clears the rhyme filter.
      *
      * @param query The word to search for.
      */
@@ -155,8 +161,8 @@ class ThesaurusScreenViewModel @Inject constructor(
     }
 
     /**
-     * Applies a filter to the results: only words rhyming with the filter
-     * word are shown. A blank input clears the filter.
+     * Applies a filter to the results: only words rhyming with the filter word are shown. A blank
+     * input clears the filter.
      *
      * @param input The filter word.
      */
@@ -165,9 +171,7 @@ class ThesaurusScreenViewModel @Inject constructor(
         rhymeFilter.value = normalized.ifBlank { null }
     }
 
-    /**
-     * Clears the filter.
-     */
+    /** Clears the filter. */
     fun onClearRhymeFilter() {
         rhymeFilter.value = null
     }
@@ -194,13 +198,17 @@ class ThesaurusScreenViewModel @Inject constructor(
     }
 
     /**
-     * Creates and emits a share object for the current results.
-     * No-ops outside the Success state.
+     * Creates and emits a share object for the current results. No-ops outside the Success state.
      */
     fun onShare() {
         val currentState = state.value
         if (currentState is ThesaurusScreenState.Success) {
-            share.value = createThesaurusShareUseCase(currentState.word, currentState.rhymeFilter, currentState.entries)
+            share.value =
+                createThesaurusShareUseCase(
+                    currentState.word,
+                    currentState.rhymeFilter,
+                    currentState.entries,
+                )
         }
     }
 
@@ -214,17 +222,13 @@ class ThesaurusScreenViewModel @Inject constructor(
     }
 
     /**
-     * Called when text is copied to the clipboard.
-     * Sets the snackbar message for copy confirmation.
+     * Called when text is copied to the clipboard. Sets the snackbar message for copy confirmation.
      */
     fun onCopiedText() {
         snackbarTextResId.value = R.string.snackbar_copied_text
     }
 
-    /**
-     * Called when the snackbar has been shown.
-     * Resets the snackbar message.
-     */
+    /** Called when the snackbar has been shown. Resets the snackbar message. */
     fun onSnackbarShown() {
         snackbarTextResId.value = null
     }

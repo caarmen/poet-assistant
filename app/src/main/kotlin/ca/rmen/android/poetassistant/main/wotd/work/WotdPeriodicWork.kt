@@ -31,38 +31,32 @@ import java.util.concurrent.TimeUnit
 /**
  * The unique periodic work which posts the WOTD notification.
  *
- * Everything that schedules or cancels the periodic work must go through
- * this object: the unique work name must be the same everywhere, otherwise
- * two pipelines with two schedules could run in parallel.
+ * Everything that schedules or cancels the periodic work must go through this object: the unique
+ * work name must be the same everywhere, otherwise two pipelines with two schedules could run in
+ * parallel.
  */
 object WotdPeriodicWork {
 
-    /**
-     * Name of the unique periodic work for the WOTD notification.
-     */
+    /** Name of the unique periodic work for the WOTD notification. */
     const val WORK_NAME = "wotd"
 
-    /**
-     * The notification repeats every 24 h.
-     */
+    /** The notification repeats every 24 h. */
     private const val PERIOD_HOURS = 24L
 
     /**
      * Enqueues the unique periodic work.
      *
      * @param context A context for obtaining the WorkManager.
-     * @param policy KEEP leaves an already scheduled periodic work
-     * untouched: use it when the work may already be running. REPLACE
-     * resets the 24 h window: use it when the schedule must restart, for
-     * example on a settings change.
+     * @param policy KEEP leaves an already scheduled periodic work untouched: use it when the work
+     *   may already be running. REPLACE resets the 24 h window: use it when the schedule must
+     *   restart, for example on a settings change.
      */
     fun enqueue(context: Context, policy: ExistingPeriodicWorkPolicy) {
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, policy, buildRequest())
+        WorkManager.getInstance(context)
+            .enqueueUniquePeriodicWork(WORK_NAME, policy, buildRequest())
     }
 
-    /**
-     * Cancels the unique periodic work, if scheduled.
-     */
+    /** Cancels the unique periodic work, if scheduled. */
     fun cancel(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
     }
@@ -72,6 +66,10 @@ object WotdPeriodicWork {
             // WorkManager clamps the backoff duration to its maximum
             // (5 h). Use the maximum: the slowest allowed retry for a
             // failing DB.
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, WorkRequest.MAX_BACKOFF_MILLIS, TimeUnit.MILLISECONDS)
+            .setBackoffCriteria(
+                BackoffPolicy.EXPONENTIAL,
+                WorkRequest.MAX_BACKOFF_MILLIS,
+                TimeUnit.MILLISECONDS,
+            )
             .build()
 }

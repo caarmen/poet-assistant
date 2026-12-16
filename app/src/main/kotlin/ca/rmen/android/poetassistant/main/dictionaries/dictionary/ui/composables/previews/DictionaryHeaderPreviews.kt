@@ -8,9 +8,8 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables
 import ca.rmen.android.poetassistant.theme.AppTheme
 
 @Composable
-@Preview(showBackground = true, name="Favorite")
-fun DictionaryHeaderFavoritePreview(
-) {
+@Preview(showBackground = true, name = "Favorite")
+fun DictionaryHeaderFavoritePreview() {
     AppTheme {
         DictionaryHeader(
             word = "hello",
@@ -18,15 +17,14 @@ fun DictionaryHeaderFavoritePreview(
             onToggleFavorite = {},
             onSpeakWord = {},
             onSearchWeb = {},
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
 @Composable
-@Preview(showBackground = true, name="Not Favorite")
-fun DictionaryHeaderNotFavoritePreview(
-) {
+@Preview(showBackground = true, name = "Not Favorite")
+fun DictionaryHeaderNotFavoritePreview() {
     AppTheme {
         DictionaryHeader(
             word = "hello",
@@ -34,7 +32,7 @@ fun DictionaryHeaderNotFavoritePreview(
             onToggleFavorite = {},
             onSpeakWord = {},
             onSearchWeb = {},
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

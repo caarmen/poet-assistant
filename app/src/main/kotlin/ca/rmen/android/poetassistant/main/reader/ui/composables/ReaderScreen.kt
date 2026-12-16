@@ -61,21 +61,20 @@ const val READER_CLEAR_CONFIRM_BUTTON_TAG = "Reader_Clear_Confirm_Button"
 data class MenuItem(
     @StringRes val titleResId: Int,
     val onSelected: () -> Unit = {},
-    val enabled: Boolean=true,
+    val enabled: Boolean = true,
     val children: List<MenuItem> = emptyList(),
 )
+
 /**
- * Top-level composable for the reader screen.
- * Collects the ViewModel state and events, and observes the IME
- * insets.
+ * Top-level composable for the reader screen. Collects the ViewModel state and events, and observes
+ * the IME insets.
  *
- * @param onMenuChanged Callback to report the current menu items to the
- * caller, so the app bar can render them.
+ * @param onMenuChanged Callback to report the current menu items to the caller, so the app bar can
+ *   render them.
  * @param onSnackbarText Callback to request showing a snackbar message.
- * @param onTtsError Callback to request showing the TTS error snackbar,
- * which offers an action to open the system voice settings.
- * @param onImeClosed Called when the keyboard closes, to expand the
- * app bar.
+ * @param onTtsError Callback to request showing the TTS error snackbar, which offers an action to
+ *   open the system voice settings.
+ * @param onImeClosed Called when the keyboard closes, to expand the app bar.
  * @param modifier The modifier for this composable.
  */
 @Composable
@@ -107,7 +106,8 @@ fun ReaderScreen(
         }
 
     val saveAsPoemLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) {
+            uri ->
             uri?.let(viewModel::onSavePoemAs)
         }
 
@@ -115,25 +115,27 @@ fun ReaderScreen(
         viewModel.onPersistPoem()
     }
 
-    val eventSnackbarText = when (val currentEvent = event) {
-        null -> null
-        is ReaderScreenViewModel.ReaderEvent.TtsError ->
-            Html.fromHtml(stringResource(R.string.tts_error)).toString()
-        is ReaderScreenViewModel.ReaderEvent.PoemOpened ->
-            stringResource(R.string.file_opened, currentEvent.fileName ?: "")
-        is ReaderScreenViewModel.ReaderEvent.PoemSaved ->
-            stringResource(R.string.file_saved, currentEvent.fileName ?: "")
-        is ReaderScreenViewModel.ReaderEvent.PoemOpenError ->
-            stringResource(R.string.file_opened_error)
-        is ReaderScreenViewModel.ReaderEvent.PoemSaveError ->
-            stringResource(R.string.file_saved_error)
-        is ReaderScreenViewModel.ReaderEvent.PoemSharedAsAudio ->
-            stringResource(R.string.share_poem_audio_snackbar)
-    }
+    val eventSnackbarText =
+        when (val currentEvent = event) {
+            null -> null
+            is ReaderScreenViewModel.ReaderEvent.TtsError ->
+                Html.fromHtml(stringResource(R.string.tts_error)).toString()
+            is ReaderScreenViewModel.ReaderEvent.PoemOpened ->
+                stringResource(R.string.file_opened, currentEvent.fileName ?: "")
+            is ReaderScreenViewModel.ReaderEvent.PoemSaved ->
+                stringResource(R.string.file_saved, currentEvent.fileName ?: "")
+            is ReaderScreenViewModel.ReaderEvent.PoemOpenError ->
+                stringResource(R.string.file_opened_error)
+            is ReaderScreenViewModel.ReaderEvent.PoemSaveError ->
+                stringResource(R.string.file_saved_error)
+            is ReaderScreenViewModel.ReaderEvent.PoemSharedAsAudio ->
+                stringResource(R.string.share_poem_audio_snackbar)
+        }
 
     LaunchedEffect(event) {
         val text = eventSnackbarText ?: return@LaunchedEffect
-        if (event is ReaderScreenViewModel.ReaderEvent.TtsError) onTtsError(text) else onSnackbarText(text)
+        if (event is ReaderScreenViewModel.ReaderEvent.TtsError) onTtsError(text)
+        else onSnackbarText(text)
         viewModel.onEventHandled()
     }
 
@@ -165,40 +167,70 @@ fun ReaderScreen(
 
     var showWordCountHelpDialog by remember { mutableStateOf(false) }
 
-
     val hasSavedPoem = state.poem is Poem.PersistedPoem
     val hasPoemText = state.textFieldValue.text.isNotEmpty()
-    val menu: List<MenuItem> = listOf(
-        MenuItem(
-            titleResId = R.string.file, children=listOf(
-            MenuItem(titleResId = R.string.file_new, enabled=hasPoemText, onSelected = {
-                newPoemDialogState = true
-            }),
-            MenuItem(titleResId = R.string.file_open, onSelected = {
-                openPoemLauncher.launch(arrayOf("text/plain"))
-            }),
-            MenuItem(titleResId = R.string.file_save, enabled=hasSavedPoem, onSelected = {
-                viewModel.onSavePoem()
-            }),
-            MenuItem(titleResId = R.string.file_save_as, enabled=hasPoemText, onSelected = {
-                val filename = viewModel.getSaveAsFilename()
-                if (!filename.isNullOrBlank()) {
-                    saveAsPoemLauncher.launch(filename)
-                }
-            }),
-            MenuItem(titleResId = R.string.file_print, enabled=hasPoemText, onSelected = {
-                localActivity?.let {
-                    viewModel.onPrintPoem()
-                }
-            }),
-        )),
-        MenuItem(titleResId = R.string.share_poem_text, enabled=state.textFieldValue.text.isNotEmpty(), onSelected = {
-            viewModel.onSharePoem()
-        }),
-        MenuItem(titleResId = R.string.share_poem_audio, enabled=state.textFieldValue.text.isNotEmpty(), onSelected = {
-            viewModel.onSharePoemAsAudio()
-        }),
-    )
+    val menu: List<MenuItem> =
+        listOf(
+            MenuItem(
+                titleResId = R.string.file,
+                children =
+                    listOf(
+                        MenuItem(
+                            titleResId = R.string.file_new,
+                            enabled = hasPoemText,
+                            onSelected = {
+                                newPoemDialogState = true
+                            },
+                        ),
+                        MenuItem(
+                            titleResId = R.string.file_open,
+                            onSelected = {
+                                openPoemLauncher.launch(arrayOf("text/plain"))
+                            },
+                        ),
+                        MenuItem(
+                            titleResId = R.string.file_save,
+                            enabled = hasSavedPoem,
+                            onSelected = {
+                                viewModel.onSavePoem()
+                            },
+                        ),
+                        MenuItem(
+                            titleResId = R.string.file_save_as,
+                            enabled = hasPoemText,
+                            onSelected = {
+                                val filename = viewModel.getSaveAsFilename()
+                                if (!filename.isNullOrBlank()) {
+                                    saveAsPoemLauncher.launch(filename)
+                                }
+                            },
+                        ),
+                        MenuItem(
+                            titleResId = R.string.file_print,
+                            enabled = hasPoemText,
+                            onSelected = {
+                                localActivity?.let {
+                                    viewModel.onPrintPoem()
+                                }
+                            },
+                        ),
+                    ),
+            ),
+            MenuItem(
+                titleResId = R.string.share_poem_text,
+                enabled = state.textFieldValue.text.isNotEmpty(),
+                onSelected = {
+                    viewModel.onSharePoem()
+                },
+            ),
+            MenuItem(
+                titleResId = R.string.share_poem_audio,
+                enabled = state.textFieldValue.text.isNotEmpty(),
+                onSelected = {
+                    viewModel.onSharePoemAsAudio()
+                },
+            ),
+        )
 
     SideEffect {
         onMenuChanged(menu)
@@ -220,7 +252,7 @@ fun ReaderScreen(
             text = {
                 Text(
                     text = stringResource(R.string.file_new_confirm_title),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             },
             confirmButton = {
@@ -229,7 +261,7 @@ fun ReaderScreen(
                         viewModel.onClearPoemConfirmClicked()
                         newPoemDialogState = false
                     },
-                    modifier = Modifier.testTag(READER_CLEAR_CONFIRM_BUTTON_TAG)
+                    modifier = Modifier.testTag(READER_CLEAR_CONFIRM_BUTTON_TAG),
                 ) {
                     Text(stringResource(R.string.action_clear))
                 }
@@ -238,7 +270,7 @@ fun ReaderScreen(
                 TextButton(
                     onClick = {
                         newPoemDialogState = false
-                    }
+                    },
                 ) {
                     Text(stringResource(android.R.string.cancel))
                 }
@@ -249,4 +281,3 @@ fun ReaderScreen(
         )
     }
 }
-

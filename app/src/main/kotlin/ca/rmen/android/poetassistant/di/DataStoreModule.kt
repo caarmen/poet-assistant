@@ -11,27 +11,19 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Qualifier
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import javax.inject.Qualifier
-import javax.inject.Singleton
 
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class DataStoreRepositoryScope
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class DataStoreRepositoryScope
 
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class DataStoreScope
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class DataStoreScope
 
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class SettingsDataStore
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class SettingsDataStore
 
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class PoemDataStore
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class PoemDataStore
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -43,13 +35,15 @@ object DataStoreModule {
     @Singleton
     @Provides
     @DataStoreScope
-    fun providesDataStoreScope(@IODispatcher ioDispatcher: CoroutineDispatcher) = CoroutineScope(ioDispatcher + SupervisorJob())
-
+    fun providesDataStoreScope(@IODispatcher ioDispatcher: CoroutineDispatcher) =
+        CoroutineScope(ioDispatcher + SupervisorJob())
 
     @Singleton
     @Provides
     @DataStoreRepositoryScope
-    fun providesDataStoreRepositoryScope(@SerialDispatcher dispatcher: CoroutineDispatcher): CoroutineScope {
+    fun providesDataStoreRepositoryScope(
+        @SerialDispatcher dispatcher: CoroutineDispatcher,
+    ): CoroutineScope {
         // Start writes one at a time, in the order they were requested.
         // DataStore itself serializes the actual updates.
         return CoroutineScope(dispatcher + SupervisorJob())
@@ -64,28 +58,30 @@ object DataStoreModule {
     ): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(
             corruptionHandler = null,
-            migrations = listOf(
-                SharedPreferencesMigration(
-                    context = context,
-                    sharedPreferencesName = context.legacySharedPrefsName,
-                    keysToMigrate = setOf(
-                        "PREF_LAYOUT",
-                        "PREF_THEME",
-                        "PREF_THESAURUS_REVERSE_LOOKUP_ENABLED",
-                        "PREF_ALL_RHYMES_ENABLED",
-                        "PREF_MATCH_AO_AA_ENABLED",
-                        "PREF_MATCH_AOR_AO_ENABLED",
-                        "PREF_WOTD_ENABLED",
-                        "PREF_WOTD_NOTIFICATION_PRIORITY",
-                        "PREF_VOICE",
-                        "PREF_VOICE_SPEED_V3",
-                        "PREF_VOICE_PITCH_V3",
-                        "PREF_SELECTION_LOOKUP",
-                        "PREF_TAB",
-                    )
-                )
-            ),
-            scope = dataStoreScope
+            migrations =
+                listOf(
+                    SharedPreferencesMigration(
+                        context = context,
+                        sharedPreferencesName = context.legacySharedPrefsName,
+                        keysToMigrate =
+                            setOf(
+                                "PREF_LAYOUT",
+                                "PREF_THEME",
+                                "PREF_THESAURUS_REVERSE_LOOKUP_ENABLED",
+                                "PREF_ALL_RHYMES_ENABLED",
+                                "PREF_MATCH_AO_AA_ENABLED",
+                                "PREF_MATCH_AOR_AO_ENABLED",
+                                "PREF_WOTD_ENABLED",
+                                "PREF_WOTD_NOTIFICATION_PRIORITY",
+                                "PREF_VOICE",
+                                "PREF_VOICE_SPEED_V3",
+                                "PREF_VOICE_PITCH_V3",
+                                "PREF_SELECTION_LOOKUP",
+                                "PREF_TAB",
+                            ),
+                    ),
+                ),
+            scope = dataStoreScope,
         ) {
             context.preferencesDataStoreFile("settings")
         }
@@ -99,16 +95,16 @@ object DataStoreModule {
     ): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(
             corruptionHandler = null,
-            migrations = listOf(
-                SharedPreferencesMigration(
-                    context = context,
-                    sharedPreferencesName = context.legacySharedPrefsName,
-                    keysToMigrate = setOf("poem_text", "poem_uri", "poem_name")
-                )
-            ),
-            scope = dataStoreScope
-        )
-        {
+            migrations =
+                listOf(
+                    SharedPreferencesMigration(
+                        context = context,
+                        sharedPreferencesName = context.legacySharedPrefsName,
+                        keysToMigrate = setOf("poem_text", "poem_uri", "poem_name"),
+                    ),
+                ),
+            scope = dataStoreScope,
+        ) {
             context.preferencesDataStoreFile("poem")
         }
 }

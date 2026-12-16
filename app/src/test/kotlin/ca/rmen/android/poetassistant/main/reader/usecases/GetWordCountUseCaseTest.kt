@@ -22,9 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/**
- * Tests the word and character counting rules of GetWordCountUseCase.
- */
+/** Tests the word and character counting rules of GetWordCountUseCase. */
 class GetWordCountUseCaseTest {
 
     private val useCase = GetWordCountUseCase()

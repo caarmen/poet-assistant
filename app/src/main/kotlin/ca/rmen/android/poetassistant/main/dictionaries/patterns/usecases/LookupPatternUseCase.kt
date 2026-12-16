@@ -24,20 +24,22 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryRepo
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternEntry
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternMatcher
 import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 /**
- * Use case for looking up words matching a pattern.
- * Orchestrates pattern search: fetches matches from repository, fetches favorites,
- * sorts with favorites first then alphabetically, and applies MAX_RESULTS limit.
+ * Use case for looking up words matching a pattern. Orchestrates pattern search: fetches matches
+ * from repository, fetches favorites, sorts with favorites first then alphabetically, and applies
+ * MAX_RESULTS limit.
  *
  * @param dictionaryRepository The dictionary repository for data access.
  * @param favoritesRepository The favorites repository for favorite status.
  * @param patternMatcher The pattern matcher utility for pattern conversion.
  */
-class LookupPatternUseCase @Inject constructor(
+class LookupPatternUseCase
+@Inject
+constructor(
     private val dictionaryRepository: DictionaryRepository,
     private val favoritesRepository: FavoritesRepository,
     private val patternMatcher: PatternMatcher,
@@ -51,32 +53,36 @@ class LookupPatternUseCase @Inject constructor(
      */
     data class Result(
         val entries: Flow<List<PatternEntry>>,
-        val isCapped: Boolean
+        val isCapped: Boolean,
     )
 
     /**
      * Looks up words matching the given pattern.
      *
      * @param pattern The pattern to search for (user input with ? and * symbols).
-     * @return Result containing the sorted list of matching entries and whether
-     *         the results were capped at the maximum limit.
+     * @return Result containing the sorted list of matching entries and whether the results were
+     *   capped at the maximum limit.
      */
     suspend operator fun invoke(pattern: String): Result {
         val sqlitePattern = patternMatcher.convertForSqlite(pattern)
         val allMatches = dictionaryRepository.findByPattern(sqlitePattern)
-        val favoritesFlow = favoritesRepository.getFavoritesFlow()
-            .map { favorites -> favorites.map { it.getWord() } }
+        val favoritesFlow =
+            favoritesRepository.getFavoritesFlow().map { favorites ->
+                favorites.map { it.getWord() }
+            }
 
         val entries = favoritesFlow.map { favorites ->
-            allMatches.map { word ->
-                PatternEntry(word, favorites.contains(word))
-            }.sortedWith(
-                // Sort favorites first, then alphabetically
-                compareBy<PatternEntry> { !it.isFavorite }.thenBy { it.word }
-            ).take(Constants.MAX_RESULTS)
+            allMatches
+                .map { word ->
+                    PatternEntry(word, favorites.contains(word))
+                }
+                .sortedWith(
+                    // Sort favorites first, then alphabetically
+                    compareBy<PatternEntry> { !it.isFavorite }.thenBy { it.word },
+                )
+                .take(Constants.MAX_RESULTS)
         }
         val isCapped = allMatches.size > Constants.MAX_RESULTS
         return Result(entries, isCapped)
-
     }
 }

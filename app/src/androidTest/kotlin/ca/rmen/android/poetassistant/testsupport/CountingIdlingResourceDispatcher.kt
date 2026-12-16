@@ -3,8 +3,8 @@ package ca.rmen.android.poetassistant.testsupport
 import androidx.test.espresso.IdlingResource
 import androidx.test.espresso.idling.CountingIdlingResource
 import decrementDelayed
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
 
 class CountingIdlingResourceDispatcher(
     label: String,
@@ -26,5 +26,3 @@ class CountingIdlingResourceDispatcher(
 
     fun getIdlingResource(): IdlingResource = idlingResource
 }
-
-

@@ -35,22 +35,27 @@ import ca.rmen.android.poetassistant.main.reader.WordCount
 const val READER_WORD_COUNT_TAG = "Reader_Word_Count"
 
 /**
- * The word count text: the word and character counts joined with the
- * reader_word_char_count string.
+ * The word count text: the word and character counts joined with the reader_word_char_count string.
  *
  * @param resources The resources for the quantity strings.
  * @param wordCount The word and character counts.
  * @return the formatted word count text.
  */
 fun formatWordCount(resources: Resources, wordCount: WordCount): String {
-    val words = resources.getQuantityString(R.plurals.reader_word_count, wordCount.words, wordCount.words)
-    val characters = resources.getQuantityString(R.plurals.reader_char_count, wordCount.characters, wordCount.characters)
+    val words =
+        resources.getQuantityString(R.plurals.reader_word_count, wordCount.words, wordCount.words)
+    val characters =
+        resources.getQuantityString(
+            R.plurals.reader_char_count,
+            wordCount.characters,
+            wordCount.characters,
+        )
     return resources.getString(R.string.reader_word_char_count, words, characters)
 }
 
 /**
- * The word and character count of the poem. Hidden when the count is
- * null. Clicking opens the word count help dialog.
+ * The word and character count of the poem. Hidden when the count is null. Clicking opens the word
+ * count help dialog.
  *
  * @param wordCount The word and character counts, or null to hide.
  * @param onClick Called when the count is clicked.
@@ -67,10 +72,11 @@ fun ReaderWordCount(
             text = formatWordCount(LocalContext.current.resources, wordCount),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = modifier
-                .testTag(READER_WORD_COUNT_TAG)
-                .clickable(onClick = onClick)
-                .padding(vertical = 8.dp),
+            modifier =
+                modifier
+                    .testTag(READER_WORD_COUNT_TAG)
+                    .clickable(onClick = onClick)
+                    .padding(vertical = 8.dp),
         )
     }
 }

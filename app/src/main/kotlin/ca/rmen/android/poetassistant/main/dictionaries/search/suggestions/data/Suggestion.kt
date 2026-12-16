@@ -26,8 +26,5 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "SUGGESTION", indices = [Index(value = ["WORD"], unique = true)])
 data class Suggestion(
-
-    @PrimaryKey
-    @ColumnInfo(name = "WORD")
-    val word: String,
+    @PrimaryKey @ColumnInfo(name = "WORD") val word: String,
 )

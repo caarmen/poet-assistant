@@ -21,7 +21,7 @@ fun FavoritesScreenContentPreview() {
             onSearchInTab = { _, _ -> },
             onExternalAppSelected = { _, _ -> },
             onDeleteAll = {},
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
@@ -39,7 +39,7 @@ fun FavoritesScreenContentEmptyPreview() {
             onSearchInTab = { _, _ -> },
             onExternalAppSelected = { _, _ -> },
             onDeleteAll = {},
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

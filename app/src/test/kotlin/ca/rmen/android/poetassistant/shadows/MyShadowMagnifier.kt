@@ -6,15 +6,17 @@ import org.robolectric.annotation.Implements
 
 @Implements(Magnifier::class)
 class MyShadowMagnifier {
-    @Implementation
-    fun show(sourceCenterX: Float, sourceCenterY: Float) {}
+    @Implementation fun show(sourceCenterX: Float, sourceCenterY: Float) {}
 
     @Implementation
-    fun show(sourceCenterX: Float, sourceCenterY: Float, magnifierCenterX: Float, magnifierCenterY: Float) {}
+    fun show(
+        sourceCenterX: Float,
+        sourceCenterY: Float,
+        magnifierCenterX: Float,
+        magnifierCenterY: Float,
+    ) {}
 
-    @Implementation
-    fun update() {}
+    @Implementation fun update() {}
 
-    @Implementation
-    fun dismiss() {}
+    @Implementation fun dismiss() {}
 }

@@ -42,8 +42,7 @@ import ca.rmen.android.poetassistant.R
 const val PATTERN_HEADER_HELP_TAG = "PatternHeader_Help"
 
 /**
- * Header composable for the Pattern screen.
- * Displays the pattern query text and a help icon button.
+ * Header composable for the Pattern screen. Displays the pattern query text and a help icon button.
  * The help icon is the only action button (no TTS, no external search, no favorite star).
  *
  * @param pattern The pattern being displayed.
@@ -57,28 +56,26 @@ fun PatternHeader(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .padding(horizontal = 16.dp),
+        modifier = modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         // Pattern text on the left
         Text(
             text = pattern,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
 
         // Help icon button on the right
         IconButton(
             onClick = onHelp,
-            colors = IconButtonDefaults.iconButtonColors(
-                contentColor = MaterialTheme.colorScheme.primary
-            ),
-            modifier = Modifier.testTag(PATTERN_HEADER_HELP_TAG)
+            colors =
+                IconButtonDefaults.iconButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
+            modifier = Modifier.testTag(PATTERN_HEADER_HELP_TAG),
         ) {
             Icon(
                 painter = painterResource(R.drawable.btn_help),

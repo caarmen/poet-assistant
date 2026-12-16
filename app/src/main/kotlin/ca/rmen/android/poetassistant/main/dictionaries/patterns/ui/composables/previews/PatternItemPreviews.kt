@@ -2,7 +2,6 @@ package ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PatternItem
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.theme.AppTheme
@@ -19,7 +18,7 @@ fun PatternItemPreview() {
             onToggleFavorite = {},
             onCopy = {},
             onSearchInTab = {},
-            onExternalAppSelected = { _, _ -> }
+            onExternalAppSelected = { _, _ -> },
         )
     }
 }
@@ -36,7 +35,7 @@ fun PatternItemCleanPreview() {
             onToggleFavorite = {},
             onCopy = {},
             onSearchInTab = {},
-            onExternalAppSelected = { _, _ -> }
+            onExternalAppSelected = { _, _ -> },
         )
     }
 }

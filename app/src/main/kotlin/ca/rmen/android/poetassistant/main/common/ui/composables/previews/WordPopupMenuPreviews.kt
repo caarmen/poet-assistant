@@ -21,7 +21,7 @@ fun WordPopupMenuPreview() {
             onCopy = {},
             onSearchInTab = {},
             onExternalAppSelected = {},
-            modifier = Modifier.width(200.dp)
+            modifier = Modifier.width(200.dp),
         )
     }
 }
@@ -38,7 +38,7 @@ fun WordPopupMenuEfficientPreview() {
             onCopy = {},
             onSearchInTab = {},
             onExternalAppSelected = {},
-            modifier = Modifier.width(200.dp)
+            modifier = Modifier.width(200.dp),
         )
     }
 }

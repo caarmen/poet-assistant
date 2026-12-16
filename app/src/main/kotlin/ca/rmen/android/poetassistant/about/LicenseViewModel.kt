@@ -25,24 +25,24 @@ import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.di.IODispatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.io.IOException
-import javax.inject.Inject
 
 @HiltViewModel
-class LicenseViewModel @Inject constructor(
+class LicenseViewModel
+@Inject
+constructor(
     private val application: Application,
-    @IODispatcher private val ioDispatcher: CoroutineDispatcher
-) :
-    AndroidViewModel(application) {
+    @IODispatcher private val ioDispatcher: CoroutineDispatcher,
+) : AndroidViewModel(application) {
 
     companion object {
         private val TAG = Constants.TAG + LicenseViewModel::class.java.simpleName
     }
-
 
     private val _licenseText = MutableStateFlow("")
     val licenseText = _licenseText.asStateFlow()

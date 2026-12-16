@@ -19,23 +19,15 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.thesaurus
 
-/**
- * One item of the thesaurus result list.
- */
+/** One item of the thesaurus result list. */
 sealed class ThesaurusListItem {
 
-    /**
-     * A word type heading, e.g. "noun".
-     */
+    /** A word type heading, e.g. "noun". */
     data class WordTypeHeading(val text: String) : ThesaurusListItem()
 
-    /**
-     * A relation type heading, e.g. "Synonyms".
-     */
+    /** A relation type heading, e.g. "Synonyms". */
     data class RelationTypeHeading(val text: String) : ThesaurusListItem()
 
-    /**
-     * A result word.
-     */
+    /** A result word. */
     data class Word(val word: String, val isFavorite: Boolean) : ThesaurusListItem()
 }

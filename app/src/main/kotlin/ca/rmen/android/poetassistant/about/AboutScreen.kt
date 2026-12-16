@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,7 +57,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalContext
 import ca.rmen.android.poetassistant.ExcludeFromJacocoGeneratedReport
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.about.usecases.GetAppVersionTextUseCase
@@ -98,57 +98,103 @@ private data class LicenseEntry(
     val testTag: String,
 )
 
-private val TOP_LINK_ENTRIES = listOf(
-    AboutLinkEntry(R.drawable.ic_source_code, R.string.about_projectUrl, ABOUT_SOURCE_CODE_ROW_TAG),
-    AboutLinkEntry(R.drawable.ic_bug_report_24dp, R.string.about_issuesUrl, ABOUT_BUG_REPORT_ROW_TAG),
-    AboutLinkEntry(R.drawable.ic_rate, R.string.about_rateUrl, ABOUT_RATE_ROW_TAG),
-    AboutLinkEntry(R.drawable.ic_legal, R.string.about_legal, ABOUT_LEGAL_ROW_TAG),
-)
+private val TOP_LINK_ENTRIES =
+    listOf(
+        AboutLinkEntry(
+            R.drawable.ic_source_code,
+            R.string.about_projectUrl,
+            ABOUT_SOURCE_CODE_ROW_TAG,
+        ),
+        AboutLinkEntry(
+            R.drawable.ic_bug_report_24dp,
+            R.string.about_issuesUrl,
+            ABOUT_BUG_REPORT_ROW_TAG,
+        ),
+        AboutLinkEntry(R.drawable.ic_rate, R.string.about_rateUrl, ABOUT_RATE_ROW_TAG),
+        AboutLinkEntry(R.drawable.ic_legal, R.string.about_legal, ABOUT_LEGAL_ROW_TAG),
+    )
 
-private val LICENSE_ENTRIES = listOf(
-    LicenseEntry(R.string.about_license_app, R.string.app_name, "LICENSE.txt", ABOUT_LICENSE_APP_ROW_TAG),
-    LicenseEntry(
-        R.string.about_license_rhyming_dictionary,
-        R.string.about_license_rhyming_dictionary,
-        "LICENSE-rhyming-dictionary.txt",
-        ABOUT_LICENSE_RHYMER_ROW_TAG,
-    ),
-    LicenseEntry(
-        R.string.about_license_thesaurus,
-        R.string.about_license_thesaurus,
-        "LICENSE-thesaurus-wordnet.txt",
-        ABOUT_LICENSE_THESAURUS_ROW_TAG,
-    ),
-    LicenseEntry(
-        R.string.about_license_dictionary,
-        R.string.about_license_dictionary,
-        "LICENSE-dictionary-wordnet.txt",
-        ABOUT_LICENSE_DICTIONARY_ROW_TAG,
-    ),
-    LicenseEntry(
-        R.string.about_license_google_ngram_dataset,
-        R.string.about_license_google_ngram_dataset,
-        "LICENSE-google-ngram-dataset.txt",
-        ABOUT_LICENSE_GOOGLE_NGRAM_ROW_TAG,
-    ),
-)
+private val LICENSE_ENTRIES =
+    listOf(
+        LicenseEntry(
+            R.string.about_license_app,
+            R.string.app_name,
+            "LICENSE.txt",
+            ABOUT_LICENSE_APP_ROW_TAG,
+        ),
+        LicenseEntry(
+            R.string.about_license_rhyming_dictionary,
+            R.string.about_license_rhyming_dictionary,
+            "LICENSE-rhyming-dictionary.txt",
+            ABOUT_LICENSE_RHYMER_ROW_TAG,
+        ),
+        LicenseEntry(
+            R.string.about_license_thesaurus,
+            R.string.about_license_thesaurus,
+            "LICENSE-thesaurus-wordnet.txt",
+            ABOUT_LICENSE_THESAURUS_ROW_TAG,
+        ),
+        LicenseEntry(
+            R.string.about_license_dictionary,
+            R.string.about_license_dictionary,
+            "LICENSE-dictionary-wordnet.txt",
+            ABOUT_LICENSE_DICTIONARY_ROW_TAG,
+        ),
+        LicenseEntry(
+            R.string.about_license_google_ngram_dataset,
+            R.string.about_license_google_ngram_dataset,
+            "LICENSE-google-ngram-dataset.txt",
+            ABOUT_LICENSE_GOOGLE_NGRAM_ROW_TAG,
+        ),
+    )
 
 private val PRIVACY_POLICY_ENTRY =
-    AboutLinkEntry(R.drawable.ic_bullet, R.string.about_privacy_policy, ABOUT_PRIVACY_POLICY_ROW_TAG, isSubItem = true)
+    AboutLinkEntry(
+        R.drawable.ic_bullet,
+        R.string.about_privacy_policy,
+        ABOUT_PRIVACY_POLICY_ROW_TAG,
+        isSubItem = true,
+    )
 
-private val SUB_LINK_ENTRIES = listOf(
-    AboutLinkEntry(R.drawable.ic_bullet, R.string.about_license_support_lib, testTag = ABOUT_LICENSE_SUPPORT_TAG, isSubItem = true),
-    AboutLinkEntry(R.drawable.ic_bullet, R.string.about_license_dagger, testTag = ABOUT_LICENSE_DAGGER_TAG, isSubItem = true),
-    AboutLinkEntry(R.drawable.ic_bullet, R.string.about_license_kotlin, testTag=ABOUT_LICENSE_KOTLIN_TAG, isSubItem = true),
-    AboutLinkEntry(R.drawable.ic_bullet, R.string.about_license_material, testTag=ABOUT_LICENSE_MATERIAL_TAG, isSubItem = true),
-    AboutLinkEntry(R.drawable.ic_bullet, R.string.about_porter_stemming_algorithm, testTag=ABOUT_LICENSE_PORTER_STEMMER_TAG, isSubItem = true),
-)
+private val SUB_LINK_ENTRIES =
+    listOf(
+        AboutLinkEntry(
+            R.drawable.ic_bullet,
+            R.string.about_license_support_lib,
+            testTag = ABOUT_LICENSE_SUPPORT_TAG,
+            isSubItem = true,
+        ),
+        AboutLinkEntry(
+            R.drawable.ic_bullet,
+            R.string.about_license_dagger,
+            testTag = ABOUT_LICENSE_DAGGER_TAG,
+            isSubItem = true,
+        ),
+        AboutLinkEntry(
+            R.drawable.ic_bullet,
+            R.string.about_license_kotlin,
+            testTag = ABOUT_LICENSE_KOTLIN_TAG,
+            isSubItem = true,
+        ),
+        AboutLinkEntry(
+            R.drawable.ic_bullet,
+            R.string.about_license_material,
+            testTag = ABOUT_LICENSE_MATERIAL_TAG,
+            isSubItem = true,
+        ),
+        AboutLinkEntry(
+            R.drawable.ic_bullet,
+            R.string.about_porter_stemming_algorithm,
+            testTag = ABOUT_LICENSE_PORTER_STEMMER_TAG,
+            isSubItem = true,
+        ),
+    )
 
 /**
  * The about screen: app version, copyright, links, and license entries.
  *
- * URLs and email addresses in the text are clickable links, like the
- * old `autoLink="all"` TextViews.
+ * URLs and email addresses in the text are clickable links, like the old `autoLink="all"`
+ * TextViews.
  *
  * @param onNavigateUp Called when the up affordance is tapped.
  * @param onOpenLicense Called when a license row is tapped, with the license title and asset file.
@@ -172,7 +218,8 @@ fun AboutScreen(
                     IconButton(onClick = onNavigateUp) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.abc_action_bar_up_description),
+                            contentDescription =
+                                stringResource(R.string.abc_action_bar_up_description),
                         )
                     }
                 },
@@ -180,9 +227,7 @@ fun AboutScreen(
         },
     ) { padding ->
         Box(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
+            modifier = Modifier.padding(padding).fillMaxSize(),
         ) {
             Image(
                 painter = painterResource(R.mipmap.ic_launcher_foreground),
@@ -193,10 +238,8 @@ fun AboutScreen(
                 modifier = Modifier.fillMaxSize(),
             )
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(8.dp)
+                modifier =
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(8.dp),
             ) {
                 Text(
                     text = appVersionText,
@@ -248,8 +291,8 @@ fun AboutScreen(
 }
 
 /**
- * One row of the about screen: an icon followed by text. When [onClick]
- * is set, the whole row is clickable and the text is shown as a link.
+ * One row of the about screen: an icon followed by text. When [onClick] is set, the whole row is
+ * clickable and the text is shown as a link.
  */
 @Composable
 private fun AboutRow(
@@ -263,11 +306,15 @@ private fun AboutRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (isSubItem) Modifier.padding(start = 24.dp, top = 8.dp) else Modifier.padding(top = 16.dp))
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).testTag(testTag),
-
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .then(
+                    if (isSubItem) Modifier.padding(start = 24.dp, top = 8.dp)
+                    else Modifier.padding(top = 16.dp),
+                )
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .testTag(testTag),
     ) {
         Icon(
             painter = painterResource(iconRes),
@@ -277,18 +324,17 @@ private fun AboutRow(
         LinkText(
             text = text,
             style = MaterialTheme.typography.bodySmall,
-            color = if (isLink) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .padding(start = 8.dp)
-                .weight(1f)
+            color =
+                if (isLink) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = 8.dp).weight(1f),
         )
     }
 }
 
 /**
- * Text with URLs and email addresses turned into clickable links, like
- * the old `autoLink="all"` TextViews. Link clicks are handled by [Text]
- * through the local uri handler.
+ * Text with URLs and email addresses turned into clickable links, like the old `autoLink="all"`
+ * TextViews. Link clicks are handled by [Text] through the local uri handler.
  */
 @Composable
 private fun LinkText(
@@ -298,10 +344,11 @@ private fun LinkText(
     modifier: Modifier = Modifier,
 ) {
     val linkColor = MaterialTheme.colorScheme.primary
-    val linkSpanStyle = SpanStyle(
-        color = linkColor,
-        textDecoration = TextDecoration.Underline,
-    )
+    val linkSpanStyle =
+        SpanStyle(
+            color = linkColor,
+            textDecoration = TextDecoration.Underline,
+        )
     val annotatedString = buildAnnotatedString {
         append(text)
         URL_REGEX.findAll(text).forEach { match ->

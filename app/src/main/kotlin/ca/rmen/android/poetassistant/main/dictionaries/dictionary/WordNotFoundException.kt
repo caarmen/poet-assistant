@@ -20,13 +20,13 @@
 package ca.rmen.android.poetassistant.main.dictionaries.dictionary
 
 /**
- * Exception thrown when a word is not found in the dictionary.
- * Replaces the legacy empty-list pattern.
+ * Exception thrown when a word is not found in the dictionary. Replaces the legacy empty-list
+ * pattern.
  *
  * @param word The word that was searched for but not found.
  * @param message Optional custom error message.
  */
 class WordNotFoundException(
     val word: String,
-    message: String = "Word '$word' not found in dictionary"
+    message: String = "Word '$word' not found in dictionary",
 ) : Exception(message)

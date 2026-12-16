@@ -26,12 +26,9 @@ import androidx.room.Query
 
 @Dao
 interface SuggestionDao {
-    @Query("SELECT * FROM SUGGESTION")
-    suspend fun getSuggestions(): Array<Suggestion>
+    @Query("SELECT * FROM SUGGESTION") suspend fun getSuggestions(): Array<Suggestion>
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertAll(suggestion: Suggestion)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(suggestion: Suggestion)
 
-    @Query("DELETE FROM SUGGESTION")
-    suspend fun deleteAll()
+    @Query("DELETE FROM SUGGESTION") suspend fun deleteAll()
 }

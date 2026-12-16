@@ -19,7 +19,6 @@
 
 package ca.rmen.android.poetassistant.main
 
-
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -43,40 +42,63 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class IntegrationTest {
 
-    @JvmField
-    @Rule(order = 0)
-    val hiltTestRule = HiltAndroidRule(this)
+    @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
-    @JvmField
-    @Rule(order = 1)
-    val cleanupTestRule = CleanupTestRule()
+    @JvmField @Rule(order = 1) val cleanupTestRule = CleanupTestRule()
 
-    @JvmField
-    @Rule(order = 2)
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @JvmField @Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun themeTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_theme_title)
-        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
-        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_dark)) and isSelectable()).performClick()
+        composeTestRule
+            .onNode(
+                hasText(composeTestRule.activity.getString(R.string.pref_theme_value_auto)) and
+                    isSelectable(),
+            )
+            .assertIsSelected()
+        composeTestRule
+            .onNode(
+                hasText(composeTestRule.activity.getString(R.string.pref_theme_value_dark)) and
+                    isSelectable(),
+            )
+            .performClick()
         pressBack()
 
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_theme_title)
-        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_dark)) and isSelectable()).assertIsSelected()
-        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).performClick()
+        composeTestRule
+            .onNode(
+                hasText(composeTestRule.activity.getString(R.string.pref_theme_value_dark)) and
+                    isSelectable(),
+            )
+            .assertIsSelected()
+        composeTestRule
+            .onNode(
+                hasText(composeTestRule.activity.getString(R.string.pref_theme_value_auto)) and
+                    isSelectable(),
+            )
+            .performClick()
         pressBack()
 
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_theme_title)
-        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_auto)) and isSelectable()).assertIsSelected()
-        composeTestRule.onNode(hasText(composeTestRule.activity.getString(R.string.pref_theme_value_light)) and isSelectable()).performClick()
+        composeTestRule
+            .onNode(
+                hasText(composeTestRule.activity.getString(R.string.pref_theme_value_auto)) and
+                    isSelectable(),
+            )
+            .assertIsSelected()
+        composeTestRule
+            .onNode(
+                hasText(composeTestRule.activity.getString(R.string.pref_theme_value_light)) and
+                    isSelectable(),
+            )
+            .performClick()
         pressBack()
 
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_theme_title)
     }
-
 }

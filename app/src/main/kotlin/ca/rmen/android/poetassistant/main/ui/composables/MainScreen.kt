@@ -50,8 +50,8 @@ import ca.rmen.android.poetassistant.main.ui.tabBarDisplay
 import ca.rmen.android.poetassistant.navigation.About
 import ca.rmen.android.poetassistant.navigation.AppNavKey
 import ca.rmen.android.poetassistant.navigation.Settings
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
@@ -59,13 +59,14 @@ fun MainScreen(
     onNavigate: (AppNavKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val defaultPages = listOf(
-        Tab.RHYMER,
-        Tab.THESAURUS,
-        Tab.DICTIONARY,
-        Tab.READER,
-        Tab.FAVORITES,
-    )
+    val defaultPages =
+        listOf(
+            Tab.RHYMER,
+            Tab.THESAURUS,
+            Tab.DICTIONARY,
+            Tab.READER,
+            Tab.FAVORITES,
+        )
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     val isLargeScreen: Boolean =
@@ -79,13 +80,18 @@ fun MainScreen(
 
     val search = mainScreenViewModel.search.collectAsStateWithLifecycle()
     var pages by rememberSaveable { mutableStateOf(defaultPages) }
-    val pagerState = rememberPagerState(pageCount = {
-        pages.size
-    }, initialPage = mainScreenViewModel.getSelectedTab().ordinal)
+    val pagerState =
+        rememberPagerState(
+            pageCount = {
+                pages.size
+            },
+            initialPage = mainScreenViewModel.getSelectedTab().ordinal,
+        )
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect { page ->
-            mainScreenViewModel.setSelectedTab(pages[page])
-        }
+        snapshotFlow { pagerState.currentPage }
+            .collect { page ->
+                mainScreenViewModel.setSelectedTab(pages[page])
+            }
     }
     var queryRhymer by rememberSaveable { mutableStateOf<String?>(null) }
     var queryThesaurus by rememberSaveable { mutableStateOf<String?>(null) }
@@ -148,44 +154,47 @@ fun MainScreen(
     }
 
     var readerMenuItems by remember { mutableStateOf(listOf<SearchBarMenuItem>()) }
-    val commonMenuItems = listOf(
-        SearchBarMenuItem(
-            title = stringResource(R.string.action_random_word),
-            onSelected = {
-                mainScreenViewModel.requestRandomWord()
-            }
-        ),
-        SearchBarMenuItem(
-            title = stringResource(R.string.action_settings),
-            onSelected = {
-                onNavigate(Settings)
-            }
-        ),
-        SearchBarMenuItem(
-            title = stringResource(R.string.share),
-            onSelected = ::onShareMenuItemSelected,
-        ),
-        SearchBarMenuItem(
-            title = stringResource(R.string.action_wotd_history),
-            onSelected = {
-                pages = defaultPages + Tab.WOTD
-                coroutineScope.launch {
-                    pagerState.scrollToPage(pages.size - 1)
-                }
-            }
-        ),
-        SearchBarMenuItem(
-            title = stringResource(R.string.action_about),
-            onSelected = {
-                onNavigate(About)
-            }
+    val commonMenuItems =
+        listOf(
+            SearchBarMenuItem(
+                title = stringResource(R.string.action_random_word),
+                onSelected = {
+                    mainScreenViewModel.requestRandomWord()
+                },
+            ),
+            SearchBarMenuItem(
+                title = stringResource(R.string.action_settings),
+                onSelected = {
+                    onNavigate(Settings)
+                },
+            ),
+            SearchBarMenuItem(
+                title = stringResource(R.string.share),
+                onSelected = ::onShareMenuItemSelected,
+            ),
+            SearchBarMenuItem(
+                title = stringResource(R.string.action_wotd_history),
+                onSelected = {
+                    pages = defaultPages + Tab.WOTD
+                    coroutineScope.launch {
+                        pagerState.scrollToPage(pages.size - 1)
+                    }
+                },
+            ),
+            SearchBarMenuItem(
+                title = stringResource(R.string.action_about),
+                onSelected = {
+                    onNavigate(About)
+                },
+            ),
         )
-    )
-    val menuItems = if (pagerState.currentPage == Tab.READER.ordinal) {
-        readerMenuItems + commonMenuItems.filterNot { it.title == stringResource(R.string.share) }
-    } else {
-        commonMenuItems
-    }
+    val menuItems =
+        if (pagerState.currentPage == Tab.READER.ordinal) {
+            readerMenuItems +
+                commonMenuItems.filterNot { it.title == stringResource(R.string.share) }
+        } else {
+            commonMenuItems
+        }
 
     fun onSearchInTab(word: String, tab: Tab) {
         when (tab) {
@@ -209,24 +218,26 @@ fun MainScreen(
     }
 
     LaunchedEffect(search) {
-        snapshotFlow { search.value }.collect { s ->
-            s?.let {
-                when (it) {
-                    is Search.TabSearch -> {
-                        onSearchInTab(it.word, it.tab)
-                    }
+        snapshotFlow { search.value }
+            .collect { s ->
+                s?.let {
+                    when (it) {
+                        is Search.TabSearch -> {
+                            onSearchInTab(it.word, it.tab)
+                        }
 
-                    is Search.GlobalSearch -> {
-                        search(it.word)
-                        pagerState.scrollToPage(Tab.DICTIONARY.ordinal)
+                        is Search.GlobalSearch -> {
+                            search(it.word)
+                            pagerState.scrollToPage(Tab.DICTIONARY.ordinal)
+                        }
                     }
+                    mainScreenViewModel.onDeepLinkProcessed()
                 }
-                mainScreenViewModel.onDeepLinkProcessed()
             }
-        }
     }
 
-    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class) val tabBarDisplay = tabBarDisplay(calculateWindowSizeClass(LocalActivity.current!!))
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+    val tabBarDisplay = tabBarDisplay(calculateWindowSizeClass(LocalActivity.current!!))
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     // Show the search bar again when switching tabs
@@ -251,25 +262,27 @@ fun MainScreen(
         },
         topBar = {
             Box(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.primary)
-                    .windowInsetsPadding(
-                        WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-                    )
+                modifier =
+                    Modifier.background(MaterialTheme.colorScheme.primary)
+                        .windowInsetsPadding(
+                            WindowInsets.systemBars.only(
+                                WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
+                            ),
+                        ),
             ) {
                 Column(
-                    modifier = Modifier
-                        .clipToBounds() // don't draw behind the status bar
-                        .layout { measurable, constraints ->
-                            val placeable = measurable.measure(constraints)
-                            // How far it's allowed to collapse
-                            scrollBehavior.state.heightOffsetLimit = -placeable.height.toFloat()
-                            val offset = scrollBehavior.state.heightOffset.roundToInt()
-                            val height = (placeable.height + offset).coerceAtLeast(0)
-                            layout(placeable.width, height) {
-                                placeable.placeRelative(0, offset)
-                            }
-                        }
+                    modifier =
+                        Modifier.clipToBounds() // don't draw behind the status bar
+                            .layout { measurable, constraints ->
+                                val placeable = measurable.measure(constraints)
+                                // How far it's allowed to collapse
+                                scrollBehavior.state.heightOffsetLimit = -placeable.height.toFloat()
+                                val offset = scrollBehavior.state.heightOffset.roundToInt()
+                                val height = (placeable.height + offset).coerceAtLeast(0)
+                                layout(placeable.width, height) {
+                                    placeable.placeRelative(0, offset)
+                                }
+                            },
                 ) {
                     MainSearchBar(
                         isLargeScreen = isLargeScreen,
@@ -297,9 +310,7 @@ fun MainScreen(
         HorizontalPager(
             state = pagerState,
             beyondViewportPageCount = 5,
-            modifier = Modifier
-                .padding(contentPadding)
-                .testTag(MAIN_PAGER_TAG)
+            modifier = Modifier.padding(contentPadding).testTag(MAIN_PAGER_TAG),
         ) { page ->
             val tab = pages[page]
             MainTabContent(
@@ -341,15 +352,16 @@ fun MainScreen(
 private fun createMenuItems(
     resources: Resources,
     menu: MutableList<SearchBarMenuItem>,
-    items: List<MenuItem>
+    items: List<MenuItem>,
 ): List<SearchBarMenuItem> {
     items.forEach {
         if (it.children.isNotEmpty()) {
-            val subMenu = SearchBarMenuItem(
-                title = resources.getString(it.titleResId),
-                enabled = it.enabled,
-                children = createMenuItems(resources, mutableListOf(), it.children),
-            )
+            val subMenu =
+                SearchBarMenuItem(
+                    title = resources.getString(it.titleResId),
+                    enabled = it.enabled,
+                    children = createMenuItems(resources, mutableListOf(), it.children),
+                )
             menu.add(subMenu)
         } else {
             menu.add(
@@ -357,10 +369,9 @@ private fun createMenuItems(
                     title = resources.getString(it.titleResId),
                     enabled = it.enabled,
                     onSelected = it.onSelected,
-                )
+                ),
             )
         }
     }
     return menu
 }
-

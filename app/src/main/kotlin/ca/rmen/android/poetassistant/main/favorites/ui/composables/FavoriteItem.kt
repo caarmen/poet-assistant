@@ -43,12 +43,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import ca.rmen.android.poetassistant.main.Tab
-import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.common.ui.composables.WordPopupMenu
+import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
 import ca.rmen.android.poetassistant.main.common.ui.composables.Rtd
+import ca.rmen.android.poetassistant.main.common.ui.composables.WordPopupMenu
+import ca.rmen.android.poetassistant.settings.Layout
 import kotlinx.coroutines.launch
 
 const val FAVORITE_ITEM_STAR_TAG = "FavoriteItem_Star_"
@@ -69,39 +69,37 @@ fun FavoriteItem(
     var externalAppMenuItems by remember { mutableStateOf<List<ExternalAppMenuItem>>(emptyList()) }
     val coroutineScope = rememberCoroutineScope()
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .padding(horizontal = 16.dp)
-            .clickable(onClick = {
-                coroutineScope.launch {
-                    externalAppMenuItems = externalAppMenuItemsProducer(word)
-                    showPopupMenu = true
-                }
-            })
-            .testTag("${FAVORITE_ITEM_ROW_TAG}$word"),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .padding(horizontal = 16.dp)
+                .clickable(
+                    onClick = {
+                        coroutineScope.launch {
+                            externalAppMenuItems = externalAppMenuItemsProducer(word)
+                            showPopupMenu = true
+                        }
+                    },
+                )
+                .testTag("${FAVORITE_ITEM_ROW_TAG}$word"),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         // Star icon on the left - clickable to remove from favorites
         IconButton(
             onClick = onToggleFavorite,
-            modifier = Modifier
-                .size(40.dp)
-                .testTag("$FAVORITE_ITEM_STAR_TAG$word")
+            modifier = Modifier.size(40.dp).testTag("$FAVORITE_ITEM_STAR_TAG$word"),
         ) {
             Icon(
                 imageVector = Icons.Filled.Star,
                 contentDescription = stringResource(R.string.content_description_toggle_favorite),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
 
         Box(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 8.dp)
+            modifier = Modifier.weight(1f).padding(start = 8.dp),
         ) {
-
             Text(
                 text = word,
                 style = MaterialTheme.typography.bodyLarge,
@@ -121,7 +119,7 @@ fun FavoriteItem(
                     onSearchInTab(tab)
                     showPopupMenu = false
                 },
-                onExternalAppSelected = { onExternalAppSelected(word, it) }
+                onExternalAppSelected = { onExternalAppSelected(word, it) },
             )
         }
 
@@ -132,8 +130,5 @@ fun FavoriteItem(
                 onSearchInTab = onSearchInTab,
             )
         }
-
     }
-
 }
-

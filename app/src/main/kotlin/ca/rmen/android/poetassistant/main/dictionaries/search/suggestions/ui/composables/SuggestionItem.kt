@@ -34,9 +34,10 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.SuggestionsViewModel.SearchSuggestion
 
 const val SEARCH_SUGGESTION_ITEM_TAG = "Search_SuggestionItem_Tag"
+
 /**
- * One row of the search suggestions dropdown: a leading icon
- * (history or dictionary) and the suggested word.
+ * One row of the search suggestions dropdown: a leading icon (history or dictionary) and the
+ * suggested word.
  *
  * @param suggestion The suggestion to display.
  * @param onClick Callback invoked with the suggested word when the row is clicked.
@@ -53,10 +54,12 @@ fun SuggestionItem(
         leadingContent = {
             Icon(
                 painter = painterResource(suggestion.iconResource),
-                contentDescription = stringResource(R.string.content_description_icon_suggested_word),
+                contentDescription =
+                    stringResource(R.string.content_description_icon_suggested_word),
             )
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = modifier.testTag(SEARCH_SUGGESTION_ITEM_TAG).clickable { onClick(suggestion.word) },
+        modifier =
+            modifier.testTag(SEARCH_SUGGESTION_ITEM_TAG).clickable { onClick(suggestion.word) },
     )
 }

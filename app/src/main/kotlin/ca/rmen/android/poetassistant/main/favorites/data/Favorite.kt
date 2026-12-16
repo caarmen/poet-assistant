@@ -19,18 +19,15 @@
 
 package ca.rmen.android.poetassistant.main.favorites.data
 
+import androidx.annotation.NonNull
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import androidx.annotation.NonNull
 
 @Entity(tableName = "FAVORITE", indices = [Index(value = ["WORD"], unique = true)])
 class Favorite(word: String) {
-    @PrimaryKey
-    @NonNull
-    @ColumnInfo(name = "WORD")
-    private val mWord: String = word
+    @PrimaryKey @NonNull @ColumnInfo(name = "WORD") private val mWord: String = word
 
     fun getWord() = mWord
 }

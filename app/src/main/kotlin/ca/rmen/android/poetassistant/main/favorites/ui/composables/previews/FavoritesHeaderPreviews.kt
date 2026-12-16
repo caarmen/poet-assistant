@@ -13,7 +13,7 @@ fun FavoritesHeaderPreview() {
     AppTheme {
         FavoritesHeader(
             onDeleteAll = {},
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

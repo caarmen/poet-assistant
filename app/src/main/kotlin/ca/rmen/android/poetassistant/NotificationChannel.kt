@@ -26,9 +26,15 @@ import android.os.Build
 object NotificationChannel {
     fun createNotificationChannel(context: Context): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?
+            val notificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?
             if (notificationManager != null) {
-                val channel = android.app.NotificationChannel(context.getString(R.string.app_name), context.getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW)
+                val channel =
+                    android.app.NotificationChannel(
+                        context.getString(R.string.app_name),
+                        context.getString(R.string.app_name),
+                        NotificationManager.IMPORTANCE_LOW,
+                    )
                 notificationManager.createNotificationChannel(channel)
                 return channel.id
             }
