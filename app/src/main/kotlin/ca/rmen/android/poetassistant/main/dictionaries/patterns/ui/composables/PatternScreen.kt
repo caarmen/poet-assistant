@@ -53,7 +53,6 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun PatternScreen(
-    viewModel: PatternScreenViewModel = hiltViewModel(),
     query: String?,
     onQueryConsumed: () -> Unit,
     shareRequested: Boolean,
@@ -61,6 +60,7 @@ fun PatternScreen(
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: suspend (String) -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: PatternScreenViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
