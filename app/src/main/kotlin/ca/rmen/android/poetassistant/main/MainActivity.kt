@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.main.ui.composables.MainScreen
+import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
@@ -58,12 +59,14 @@ open class MainActivityImpl : AppCompatActivity() {
         processIntent(intent)
 
         setContent {
-            MainScreen(
-                mainScreenViewModel = mainScreenViewModel,
-                onStartActivity = { clazz ->
-                    startActivity(Intent(this, clazz))
-                }
-            )
+            AppTheme {
+                MainScreen(
+                    mainScreenViewModel = mainScreenViewModel,
+                    onStartActivity = { clazz ->
+                        startActivity(Intent(this, clazz))
+                    }
+                )
+            }
         }
     }
 }

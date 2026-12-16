@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExpandedDockedSearchBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.SuggestionsViewModel.SearchSuggestion
 import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.ui.composables.SuggestionItem
-import ca.rmen.android.poetassistant.theme.AppTheme
 import kotlinx.coroutines.launch
 
 const val MENU_OVERFLOW_TAG = "Menu_Overflow_Tag"
@@ -88,7 +86,6 @@ data class SearchBarMenuItem(
  * @param onExpandedChange Callback invoked when the expanded state changes.
  * @param modifier The modifier for this composable.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainSearchBarContent(
     isLargeScreen: Boolean,
@@ -121,95 +118,93 @@ fun MainSearchBarContent(
         coroutineScope.launch { searchBarState.animateToCollapsed() }
     }
 
-    AppTheme {
-        val inputField: @Composable (Modifier) -> Unit = { fieldModifier ->
-            SearchBarDefaults.InputField(
-                modifier = fieldModifier,
-                textFieldState = textFieldState,
-                searchBarState = searchBarState,
-                onSearch = { searchTermSelected(textFieldState.text.toString()) },
-                placeholder = { Text(stringResource(R.string.search_hint)) },
-                // M3 pattern: back arrow while expanded, search icon when collapsed.
-                leadingIcon = {
-                    if (expanded) {
-                        IconButton(onClick = { coroutineScope.launch { searchBarState.animateToCollapsed() } }) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.content_description_collapse_search),
-                            )
-                        }
-                    } else {
+    val inputField: @Composable (Modifier) -> Unit = { fieldModifier ->
+        SearchBarDefaults.InputField(
+            modifier = fieldModifier,
+            textFieldState = textFieldState,
+            searchBarState = searchBarState,
+            onSearch = { searchTermSelected(textFieldState.text.toString()) },
+            placeholder = { Text(stringResource(R.string.search_hint)) },
+            // M3 pattern: back arrow while expanded, search icon when collapsed.
+            leadingIcon = {
+                if (expanded) {
+                    IconButton(onClick = { coroutineScope.launch { searchBarState.animateToCollapsed() } }) {
                         Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(R.string.content_description_search),
-                            modifier = Modifier.testTag(SEARCH_ICON_TAG),
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.content_description_collapse_search),
                         )
                     }
-                },
-                // The overflow menu is hidden while the search view is expanded.
-                trailingIcon = {
-                    if (!expanded) {
-                        IconButton(
-                            onClick = { showMenu = true },
-                            modifier = Modifier.testTag(MENU_OVERFLOW_TAG),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = stringResource(R.string.content_description_open_menu),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false },
-                        ) {
-                            MenuContent(
-                                items = menuItems(),
-                                onItemSelected = {
-                                    showMenu = false
-                                },
-                            )
-                        }
-                    }
-                },
-            )
-        }
-        // Collapsed bar in the app bar, with 16dp horizontal margins.
-        SearchBar(
-            state = searchBarState,
-            inputField = {inputField(Modifier)},
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp),
-        )
-
-        val suggestionsContent: @Composable () -> Unit  = {
-            LazyColumn {
-                // A word can appear twice (history + dictionary), so the key
-                // must include the source icon, not just the word.
-                items(suggestions, key = { "${it.word}-${it.iconResource}" }) { suggestion ->
-                    SuggestionItem(
-                        suggestion = suggestion,
-                        onClick = ::searchTermSelected,
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = stringResource(R.string.content_description_search),
+                        modifier = Modifier.testTag(SEARCH_ICON_TAG),
                     )
                 }
+            },
+            // The overflow menu is hidden while the search view is expanded.
+            trailingIcon = {
+                if (!expanded) {
+                    IconButton(
+                        onClick = { showMenu = true },
+                        modifier = Modifier.testTag(MENU_OVERFLOW_TAG),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.content_description_open_menu),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false },
+                    ) {
+                        MenuContent(
+                            items = menuItems(),
+                            onItemSelected = {
+                                showMenu = false
+                            },
+                        )
+                    }
+                }
+            },
+        )
+    }
+    // Collapsed bar in the app bar, with 16dp horizontal margins.
+    SearchBar(
+        state = searchBarState,
+        inputField = {inputField(Modifier)},
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp),
+    )
+
+    val suggestionsContent: @Composable () -> Unit  = {
+        LazyColumn {
+            // A word can appear twice (history + dictionary), so the key
+            // must include the source icon, not just the word.
+            items(suggestions, key = { "${it.word}-${it.iconResource}" }) { suggestion ->
+                SuggestionItem(
+                    suggestion = suggestion,
+                    onClick = ::searchTermSelected,
+                )
             }
         }
-        // Expanded search in its own full-screen window. The input field tag
-        // goes on this instance only, so tests find exactly one node.
-        if (isLargeScreen) {
-            ExpandedDockedSearchBar(
-                state = searchBarState,
-                inputField = { inputField(Modifier.testTag(SEARCH_INPUT_FIELD_TAG)) },
-            ) {
-                suggestionsContent()
-            }
-        } else {
-            ExpandedFullScreenSearchBar(
-                state = searchBarState,
-                inputField = { inputField(Modifier.testTag(SEARCH_INPUT_FIELD_TAG)) },
-            ) {
-                suggestionsContent()
-            }
+    }
+    // Expanded search in its own full-screen window. The input field tag
+    // goes on this instance only, so tests find exactly one node.
+    if (isLargeScreen) {
+        ExpandedDockedSearchBar(
+            state = searchBarState,
+            inputField = { inputField(Modifier.testTag(SEARCH_INPUT_FIELD_TAG)) },
+        ) {
+            suggestionsContent()
+        }
+    } else {
+        ExpandedFullScreenSearchBar(
+            state = searchBarState,
+            inputField = { inputField(Modifier.testTag(SEARCH_INPUT_FIELD_TAG)) },
+        ) {
+            suggestionsContent()
         }
     }
 }
