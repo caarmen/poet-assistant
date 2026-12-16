@@ -14,9 +14,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Dp
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
@@ -42,7 +44,8 @@ fun MainTabBarContent(
                 width = Dp.Unspecified,
                 color = MaterialTheme.colorScheme.onPrimary,
             )
-        }
+        },
+        modifier = modifier,
     ) {
         pages.forEachIndexed { index, tab ->
             val tabLabel = tabName(tab)
@@ -76,7 +79,7 @@ fun MainTabBarContent(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = tabName(pages[selectedTabIndex]),
+                text = tabName(pages[selectedTabIndex]).toUpperCase(LocalLocale.current),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.testTag(TABS_TITLE_STRIP_LABEL_TAG)
