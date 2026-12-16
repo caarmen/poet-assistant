@@ -28,7 +28,6 @@ import androidx.hilt.work.HiltWorkerFactory
 import ca.rmen.android.poetassistant.testsupport.TestTeardownStrategy
 import androidx.lifecycle.ViewModelProvider
 import androidx.datastore.preferences.core.edit
-import androidx.test.espresso.Espresso
 import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.IdlingResource
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
@@ -129,7 +128,6 @@ object ActivityTestRules {
         val entryPoint = EntryPointAccessors.fromApplication(targetContext.applicationContext, ActivityTestRulesEntryPoint::class.java)
         val embeddedDb = entryPoint.embeddedDb()
         embeddedDb.close()
-        Espresso.onIdle()
         // https://github.com/robolectric/robolectric/issues/6251
         try {
             val instance = ViewModelProvider.AndroidViewModelFactory::class.java.getDeclaredField("_instance")

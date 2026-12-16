@@ -29,7 +29,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
-import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -191,7 +190,6 @@ class ATtsTest {
             timeUtteranceCompleted = System.currentTimeMillis()
         }
         speakPoem(composeTestRule)
-        Espresso.onIdle()
         composeTestRule.waitForIdle()
         job.cancel()
         val poemSpeechTime = timeUtteranceCompleted - before
@@ -210,7 +208,6 @@ class ATtsTest {
             timeUtteranceCompleted = System.currentTimeMillis()
         }
         clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_preview_title)
-        Espresso.onIdle()
         composeTestRule.waitForIdle()
         job.cancel()
         val defaultSpeechTime = timeUtteranceCompleted - before

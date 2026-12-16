@@ -119,14 +119,12 @@ class SearchTest {
         checkSearchSuggestions(composeTestRule, "awesome", "awesomely")
 
         Espresso.closeSoftKeyboard()
-        Espresso.onIdle()
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performTextClearance()
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performClick()
         typeQuery(composeTestRule, "carme")
         checkSearchSuggestions(composeTestRule, "carmen", "carmelite")
         Espresso.pressBack()
         Espresso.pressBack()
-        Espresso.onIdle()
 
         composeTestRule.waitForIdle()
         clearSearchHistory(composeTestRule, composeTestRule.activity)

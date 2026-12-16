@@ -39,7 +39,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onChildAt
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.test.espresso.Espresso
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_ITEM_ROW_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_SCREEN_CONTENT_LIST_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_ITEM_STAR_TAG
@@ -138,7 +137,6 @@ object CustomChecks {
 
     fun checkSearchSuggestions(composeTestRule: ComposeTestRule, vararg suggestions: String) {
         composeTestRule.waitForIdle()
-        Espresso.onIdle()
         composeTestRule.waitUntil(timeoutMillis = 15_000) {
             val actualSuggestions = composeTestRule.onAllNodesWithTag(SEARCH_SUGGESTION_ITEM_TAG)
                 .fetchSemanticsNodes()
