@@ -20,14 +20,15 @@
 package ca.rmen.android.poetassistant.shared.main
 
 
-import android.os.SystemClock
 import androidx.appcompat.widget.ActionBarContextView
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTextExactly
+import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.isNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
@@ -159,15 +160,19 @@ class PoemTest {
         composeTestRule.onNodeWithTag(READER_WORD_COUNT_TAG).assertIsNotDisplayed()
         val poemText = "Here is some text"
         typePoem(composeTestRule, poemText)
-        // Need to wait for the debounce to finish
-        SystemClock.sleep(1000)
-        composeTestRule.onNodeWithTag(READER_WORD_COUNT_TAG)
-            .assertIsDisplayed()
-            .assertTextEquals(
-                // "Here is some text" = 4 words, 17 characters
-                formatWordCount(composeTestRule.activity.resources, WordCount(4, 17)),
-            )
-            .performClick()
+
+        // "Here is some text" = 4 words, 17 characters
+        val expectedWordCount =
+            formatWordCount(composeTestRule.activity.resources, WordCount(4, 17))
+        val wordCountWithText =
+            hasTestTag(READER_WORD_COUNT_TAG) and hasTextExactly(expectedWordCount)
+
+        // Wait for the debounced word count to show the final value
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            composeTestRule.onNode(wordCountWithText).isDisplayed()
+        }
+        composeTestRule.onNode(wordCountWithText).performClick()
+
         composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.word_count_help_title))
             .assertIsDisplayed()
         composeTestRule.onNodeWithText(composeTestRule.activity.getString(android.R.string.ok))
@@ -175,8 +180,9 @@ class PoemTest {
         checkTitleStripOrTab(composeTestRule, R.string.tab_reader)
 
         clearPoem(composeTestRule)
-        SystemClock.sleep(1000)
-        composeTestRule.onNodeWithTag(READER_WORD_COUNT_TAG).assertIsNotDisplayed()
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            composeTestRule.onNodeWithTag(READER_WORD_COUNT_TAG).isNotDisplayed()
+        }
     }
 
     private fun assertPopupVisible(label: String) {
