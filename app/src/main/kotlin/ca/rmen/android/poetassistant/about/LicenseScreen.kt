@@ -47,7 +47,7 @@ fun LicenseScreen(
     title: String,
     licenseFile: String,
     modifier: Modifier = Modifier,
-    onBack: () -> Unit = {}
+    onNavigateUp: () -> Unit = {}
 ) {
     val viewModel: LicenseViewModel = hiltViewModel()
     LaunchedEffect(licenseFile) { viewModel.readLicenseText(licenseFile) }
@@ -56,7 +56,7 @@ fun LicenseScreen(
         title = title,
         licenseText = licenseText.value,
         modifier = modifier,
-        onBack = onBack,
+        onNavigateUp = onNavigateUp,
     )
 }
 
@@ -65,7 +65,7 @@ fun LicenseScreenContent(
     title: String,
     licenseText: String,
     modifier: Modifier = Modifier,
-    onBack: () -> Unit = {}
+    onNavigateUp: () -> Unit = {}
 ) {
     val horizontalScrollState = rememberScrollState()
     val verticalScrollState = rememberScrollState()
@@ -76,7 +76,7 @@ fun LicenseScreenContent(
                     Text(stringResource(R.string.license_title))
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onNavigateUp) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.abc_action_bar_up_description),

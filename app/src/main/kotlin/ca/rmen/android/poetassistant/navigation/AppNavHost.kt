@@ -43,7 +43,7 @@ fun AppNavHost(
                 LicenseScreen(
                     title = key.title,
                     licenseFile = key.assetFile,
-                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateUp = { backStack.removeLastOrNull() },
                 )
             }
         },
