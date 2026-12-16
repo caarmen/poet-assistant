@@ -35,7 +35,6 @@ import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MainSearchBar
 import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SearchBarMenuItem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem
-import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import ca.rmen.android.poetassistant.settings.SettingsActivity
 import ca.rmen.android.poetassistant.theme.AppTheme
 import kotlinx.coroutines.launch
@@ -44,7 +43,6 @@ import kotlinx.coroutines.launch
 fun MainScreen(
     mainScreenViewModel: MainScreenViewModel,
     isLargeScreen: Boolean,
-    printPoemUseCase: PrintPoemUseCase,
     onStartActivity: (Class<*>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -252,7 +250,6 @@ fun MainScreen(
                 MainTabContent(
                     isLargeScreen = isLargeScreen,
                     tab = tab,
-                    printPoemUseCase = printPoemUseCase,
                     onQueryDictionaryConsumed = { queryDictionary = null },
                     onQueryPatternConsumed = { queryPattern = null },
                     onQueryRhymerConsumed = { queryRhymer = null },

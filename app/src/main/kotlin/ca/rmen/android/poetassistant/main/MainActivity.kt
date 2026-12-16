@@ -11,18 +11,13 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import ca.rmen.android.poetassistant.Constants
-import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import ca.rmen.android.poetassistant.main.ui.composables.MainScreen
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : MainActivityImpl()
 open class MainActivityImpl : AppCompatActivity() {
-
-    @Inject
-    lateinit var printPoemUseCase: PrintPoemUseCase
 
     private val mainScreenViewModel: MainScreenViewModel by viewModels()
 
@@ -73,7 +68,6 @@ open class MainActivityImpl : AppCompatActivity() {
             MainScreen(
                 mainScreenViewModel = mainScreenViewModel,
                 isLargeScreen = isLargeScreen,
-                printPoemUseCase = printPoemUseCase,
                 onStartActivity = { clazz ->
                     startActivity(Intent(this, clazz))
                 }

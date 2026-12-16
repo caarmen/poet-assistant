@@ -70,7 +70,6 @@ data class MenuItem(
  * Collects the ViewModel state and events, and observes the IME
  * insets.
  *
- * @param printPoemUseCase Use case to print the current poem.
  * @param onMenuChanged Callback to report the current menu items to the
  * caller, so the app bar can render them.
  * @param onSnackbarText Callback to request showing a snackbar message.
@@ -82,7 +81,6 @@ data class MenuItem(
  */
 @Composable
 fun ReaderScreen(
-    printPoemUseCase: PrintPoemUseCase,
     onMenuChanged: (List<MenuItem>) -> Unit,
     onSnackbarText: suspend (String) -> Unit,
     onTtsError: (String) -> Unit,
@@ -90,10 +88,12 @@ fun ReaderScreen(
     modifier: Modifier = Modifier,
 ) {
     val viewModel: ReaderScreenViewModel = hiltViewModel()
+    val printPoemUseCase = remember { PrintPoemUseCase() }
     val context = LocalContext.current
     val localActivity = LocalActivity.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val shareState by viewModel.share.collectAsStateWithLifecycle()
+    val printState by viewModel.print.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsStateWithLifecycle()
     val composableScope = rememberCoroutineScope()
 
@@ -145,6 +145,16 @@ fun ReaderScreen(
         }
     }
 
+    LaunchedEffect(printState) {
+        printState?.let {
+            composableScope.launch {
+                localActivity?.let { activity ->
+                    printPoemUseCase(activity, it.poemName, it.poemContent)
+                }
+            }
+        }
+    }
+
     // Expand the app bar when the keyboard closes.
     val density = LocalDensity.current
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
@@ -178,9 +188,7 @@ fun ReaderScreen(
             }),
             MenuItem(id = R.id.action_print, titleResId = R.string.file_print, enabled=hasPoemText, onSelected = {
                 localActivity?.let {
-                    composableScope.launch {
-                        printPoemUseCase(it, state.textFieldValue.text)
-                    }
+                    viewModel.onPrintPoem()
                 }
             }),
         )),

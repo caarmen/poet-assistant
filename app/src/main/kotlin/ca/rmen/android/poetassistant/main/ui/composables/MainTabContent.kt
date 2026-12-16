@@ -15,7 +15,6 @@ import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FavoritesScreen
 import ca.rmen.android.poetassistant.main.reader.ui.composables.MenuItem
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreen
-import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WotdScreen
 
 const val MAIN_PAGER_TAG = "Main_Pager"
@@ -24,7 +23,6 @@ const val MAIN_PAGER_TAG = "Main_Pager"
 fun MainTabContent(
     isLargeScreen: Boolean,
     tab: Tab,
-    printPoemUseCase: PrintPoemUseCase,
     modifier: Modifier = Modifier,
     onQueryDictionaryConsumed: () -> Unit = {},
     onQueryPatternConsumed: () -> Unit = {},
@@ -99,7 +97,6 @@ fun MainTabContent(
 
             Tab.READER -> {
                 ReaderScreen(
-                    printPoemUseCase = printPoemUseCase,
                     onMenuChanged = onReaderMenuChanged,
                     onSnackbarText = onSnackbarText,
                     onTtsError = {},
