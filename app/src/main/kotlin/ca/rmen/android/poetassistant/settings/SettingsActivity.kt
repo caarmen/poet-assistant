@@ -19,7 +19,6 @@
 
 package ca.rmen.android.poetassistant.settings
 
-import android.media.AudioManager
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -45,7 +44,6 @@ class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        volumeControlStream = AudioManager.STREAM_MUSIC
         setContent {
             AppTheme {
                 SettingsScreen(
