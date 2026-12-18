@@ -96,15 +96,13 @@ android {
     }
 
     buildTypes {
+        val jacocoTaskEnabled =
+            project.gradle.startParameter.taskNames.any {
+                it.contains("jacocoTestReport")
+            }
         debug {
-            enableUnitTestCoverage =
-                project.gradle.startParameter.taskNames.any {
-                    it.contains("jacocoTestReport")
-                }
-            enableAndroidTestCoverage =
-                project.gradle.startParameter.taskNames.any {
-                    it.contains("jacocoTestReport")
-                }
+            enableUnitTestCoverage = jacocoTaskEnabled
+            enableAndroidTestCoverage = jacocoTaskEnabled
             applicationIdSuffix = ".test"
         }
         release {
