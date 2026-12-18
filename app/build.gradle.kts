@@ -90,10 +90,6 @@ android {
             }
         }
     }
-    room {
-        // used by Room, to test migrations
-        schemaDirectory(projectDir.resolve("src/androidTest/schemas").toString())
-    }
 
     buildTypes {
         val jacocoTaskEnabled =
@@ -428,4 +424,9 @@ configurations.all {
 
 ktfmt {
     kotlinLangStyle()
+}
+
+room {
+    // used by Room, to test migrations
+    schemaDirectory("$projectDir/src/androidTest/schemas")
 }
