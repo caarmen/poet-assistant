@@ -121,20 +121,6 @@
     <string name="wotd_setting_system_notification_priority_label_default">Default</string>
     <string name="wotd_setting_system_notification_priority_label_low">Low</string>
     <string name="wotd_setting_system_notification_priority_label_min">Min</string>
-    <string-array name="wotd_setting_system_notification_priority_labels">
-        <item>@string/wotd_setting_system_notification_priority_label_max</item>
-        <item>@string/wotd_setting_system_notification_priority_label_high</item>
-        <item>@string/wotd_setting_system_notification_priority_label_default</item>
-        <item>@string/wotd_setting_system_notification_priority_label_low</item>
-        <item>@string/wotd_setting_system_notification_priority_label_min</item>
-    </string-array>
-    <string-array name="wotd_setting_system_notification_priority_values" translatable="false">
-        <item>max</item>
-        <item>high</item>
-        <item>default</item>
-        <item>low</item>
-        <item>min</item>
-    </string-array>
     <string name="wotd_setting_system_notification_priority_title">Notification priority</string>
     <string name="wotd_setting_system_notification_priority_summary">%s</string>
     <string name="all_rhymes_setting_title">Rhymes without definitions</string>
@@ -168,8 +154,6 @@
     <string name="share_rt_entry">"    %s\n"</string>
     <string name="share_wotd_entry">"%1$s: %2$s\n"</string>
     <string name="share_dictionary_entry">\n%1$s. %2$s</string>
-    <string name="warning_no_space_title">Insufficient storage space</string>
-    <string name="warning_no_space_message">Your device doesn\'t have enough storage space to use Poet Assistant. Try to free up some space.</string>
     <string name="pattern_help_title">Pattern search</string>
     <string name="pattern_help_message"><![CDATA[Use wildcards to search for words with a pattern.<br/>
 <br/>
@@ -197,27 +181,9 @@
     <string name="pref_theme_value_light">Light</string>
     <string name="pref_theme_value_dark">Dark</string>
     <string name="pref_theme_value_auto">Auto</string>
-    <string-array name="pref_theme_titles">
-        <item>@string/pref_theme_value_light</item>
-        <item>@string/pref_theme_value_dark</item>
-        <item>@string/pref_theme_value_auto</item>
-    </string-array>
-    <string-array name="pref_theme_values">
-        <item>Light</item>
-        <item>Dark</item>
-        <item>Auto</item>
-    </string-array>
     <string name="pref_layout_title">Layout</string>
     <string name="pref_layout_value_clean">Clean</string>
     <string name="pref_layout_value_efficient">Efficient</string>
-    <string-array name="pref_layout_titles">
-        <item>@string/pref_layout_value_clean</item>
-        <item>@string/pref_layout_value_efficient</item>
-    </string-array>
-    <string-array name="pref_layout_values">
-        <item>Clean</item>
-        <item>Efficient</item>
-    </string-array>
     <string name="pref_selection_lookup_title">Selection lookup</string>
     <string name="pref_selection_lookup_summary">Enable lookup in the rhymer, thesaurus, and dictionary, when a word is selected (including from other apps).</string>
     <string name="pref_voice_preview_title">Preview</string>
@@ -226,8 +192,6 @@
     <string name="pref_system_tts_settings_title">System voice settings</string>
     <string name="pref_system_tts_settings_description">This will leave Poet Assistant and open the system text-to-speech settings on your device.</string>
     <string name="tts_error"><![CDATA[No voices found! &#128552;]]></string>
-    <string name="tts_error_open_system_settings">Voice settings</string>
-    <string name="tts_error_open_app_settings">Settings</string>
     <string name="reader_word_char_count">%1$s, %2$s</string>
 
     <plurals name="reader_word_count">

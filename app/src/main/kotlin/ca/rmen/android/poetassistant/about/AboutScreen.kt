@@ -202,8 +202,8 @@ private val SUB_LINK_ENTRIES =
 @Composable
 fun AboutScreen(
     onNavigateUp: () -> Unit,
-    onOpenLicense: (title: String, assetFile: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
+    onOpenLicense: (title: String, assetFile: String) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val appVersionText = remember { GetAppVersionTextUseCase()(context) }
@@ -299,10 +299,10 @@ private fun AboutRow(
     @DrawableRes iconRes: Int,
     text: String,
     testTag: String,
+    modifier: Modifier = Modifier,
     isSubItem: Boolean = false,
     isLink: Boolean = false,
     onClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -340,8 +340,8 @@ private fun AboutRow(
 private fun LinkText(
     text: String,
     style: TextStyle,
-    color: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     val linkColor = MaterialTheme.colorScheme.primary
     val linkSpanStyle =

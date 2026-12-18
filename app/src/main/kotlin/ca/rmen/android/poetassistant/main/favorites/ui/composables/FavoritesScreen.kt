@@ -51,12 +51,12 @@ const val CONFIRM_DELETE_DIALOG_CANCEL_BUTTON_TAG =
 
 @Composable
 fun FavoritesScreen(
-    viewModel: FavoritesScreenViewModel = hiltViewModel(),
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: suspend (String) -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: FavoritesScreenViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current

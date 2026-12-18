@@ -50,12 +50,12 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun WotdScreen(
-    viewModel: WotdScreenViewModel = hiltViewModel(),
     shareRequested: Boolean,
     onShareConsumed: () -> Unit,
     onSearchInTab: (String, Tab) -> Unit,
     onSnackbarText: suspend (String) -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: WotdScreenViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
