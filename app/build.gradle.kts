@@ -67,7 +67,7 @@ android {
         applicationId = "ca.rmen.android.poetassistant"
         namespace = "ca.rmen.android.poetassistant"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 113201
         versionName = "1.32.1"
         // setting vectorDrawables.useSupportLibrary = true means pngs won"t be generated at
