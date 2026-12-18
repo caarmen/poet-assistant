@@ -6,7 +6,6 @@ androidxComposeBom = "2026.12.00"
 androidxDataStore = "1.3.0"
 androidxEspresso = "3.7.0"
 androidxLifecycle = "2.11.1"
-androidxPreference = "1.2.1"
 androidxRoom = "2.8.5"
 androidxTestCore = "1.7.0"
 androidxTestExt = "1.3.0"
@@ -51,7 +50,6 @@ androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-p
 androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "androidxLifecycle" }
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "nav3Core" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "nav3Core" }
-androidx-preference= { group = "androidx.preference", name = "preference", version.ref = "androidxPreference" }
 androidx-room-compiler = { group = "androidx.room", name="room-compiler", version.ref = "androidxRoom" }
 androidx-room-runtime = { group = "androidx.room", name="room-runtime", version.ref = "androidxRoom" }
 androidx-room-testing = { group = "androidx.room", name="room-testing", version.ref = "androidxRoom" }
