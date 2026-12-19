@@ -326,8 +326,11 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4.android)
     androidTestImplementation(libs.google.test.parameter.injector)
     androidTestImplementation(libs.hilt.android.testing)
-    androidTestImplementation(libs.robolectric.annotations)
     androidTestImplementation(libs.androidx.work.testing)
+    androidTestCompileOnly(libs.robolectric.annotations)
+    androidTestCompileOnly(libs.robolectric.shadowapi)
+    androidTestCompileOnly(libs.robolectric.shadows.framework)
+    androidTestCompileOnly(libs.robolectric.utils)
     kspAndroidTest(libs.hilt.android.compiler)
 
     androidTestUtil(libs.androidx.test.orchesetrator)

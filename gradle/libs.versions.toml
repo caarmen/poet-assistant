@@ -79,6 +79,9 @@ porter-stemmer = { group = "ca.rmen", name = "porter-stemmer", version.ref = "po
 rhymer = { group = "ca.rmen", name = "rhymer", version.ref = "rhymer" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 robolectric-annotations = { group = "org.robolectric", name = "annotations", version.ref = "robolectric" }
+robolectric-shadowapi = { group = "org.robolectric", name = "shadowapi", version.ref = "robolectric" }
+robolectric-shadows-framework = { group = "org.robolectric", name = "shadows-framework", version.ref = "robolectric" }
+robolectric-utils = { group = "org.robolectric", name = "utils", version.ref = "robolectric" }
 robolectric-simulator = { group = "org.robolectric", name = "simulator", version.ref = "robolectric" }
 kotlin-metadataJvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 
