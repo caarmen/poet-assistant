@@ -217,8 +217,7 @@ fun SettingsScreen(
                     IconButton(onClick = onNavigateUp) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription =
-                                stringResource(R.string.abc_action_bar_up_description),
+                            contentDescription = stringResource(R.string.action_bar_up_description),
                         )
                     }
                 },
