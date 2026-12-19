@@ -75,12 +75,21 @@ constructor(
     }
 
     private fun getLastUpdateTime(): Long =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            application.packageManager
-                .getPackageInfo(application.packageName, PackageManager.PackageInfoFlags.of(0))
-                .lastUpdateTime
-        } else {
-            @Suppress("DEPRECATION")
-            application.packageManager.getPackageInfo(application.packageName, 0).lastUpdateTime
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                application.packageManager
+                    .getPackageInfo(application.packageName, PackageManager.PackageInfoFlags.of(0))
+                    .lastUpdateTime
+            } else {
+                @Suppress("DEPRECATION")
+                application.packageManager.getPackageInfo(application.packageName, 0).lastUpdateTime
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            // Our own package is unknown to the package manager. This should not happen on a
+            // device, but it can happen in unit tests: the Robolectric shadow package manager
+            // does not always have our package registered yet when the migration runs. Return 0
+            // so this path behaves like the path where the package manager reports a last update
+            // time of 0.
+            0L
         }
 }
