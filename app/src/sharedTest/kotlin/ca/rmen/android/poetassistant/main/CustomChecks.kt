@@ -21,7 +21,6 @@ package ca.rmen.android.poetassistant.main
 
 import android.content.ClipboardManager
 import android.content.Context
-import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -43,7 +42,6 @@ import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_SCREEN_CONTENT_LIST_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_ITEM_STAR_TAG
 import ca.rmen.android.poetassistant.R
-import org.fest.reflect.core.Reflection
 import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DICTIONARY_ITEM_ROW_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PATTERNS_SCREEN_CONTENT_EMPTY_TAG
@@ -126,13 +124,6 @@ object CustomChecks {
                     .assertIsDisplayed()
             }
         }
-    }
-
-    fun checkRootViewCount(context: Context, expectedCount: Int) {
-        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        val impl = Reflection.field("mGlobal").ofType(Any::class.java).`in`(windowManager).get()
-        val views = Reflection.field("mViews").ofType(List::class.java).`in`(impl).get() as List<*>
-        assertEquals(expectedCount, views.size)
     }
 
     fun checkSearchSuggestions(composeTestRule: ComposeTestRule, vararg suggestions: String) {

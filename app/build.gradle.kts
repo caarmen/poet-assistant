@@ -41,8 +41,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     buildFeatures {
@@ -67,7 +67,7 @@ android {
         applicationId = "ca.rmen.android.poetassistant"
         namespace = "ca.rmen.android.poetassistant"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 113201
         versionName = "1.32.1"
         // setting vectorDrawables.useSupportLibrary = true means pngs won"t be generated at
@@ -90,21 +90,15 @@ android {
             }
         }
     }
-    room {
-        // used by Room, to test migrations
-        schemaDirectory(projectDir.resolve("src/androidTest/schemas").toString())
-    }
 
     buildTypes {
+        val jacocoTaskEnabled =
+            project.gradle.startParameter.taskNames.any {
+                it.contains("jacocoTestReport")
+            }
         debug {
-            enableUnitTestCoverage =
-                project.gradle.startParameter.taskNames.any {
-                    it.contains("jacocoTestReport")
-                }
-            enableAndroidTestCoverage =
-                project.gradle.startParameter.taskNames.any {
-                    it.contains("jacocoTestReport")
-                }
+            enableUnitTestCoverage = jacocoTaskEnabled
+            enableAndroidTestCoverage = jacocoTaskEnabled
             applicationIdSuffix = ".test"
         }
         release {
@@ -222,7 +216,7 @@ jacoco {
 
 kotlin {
     compilerOptions {
-        jvmTarget = JvmTarget.fromTarget("11")
+        jvmTarget = JvmTarget.fromTarget("17")
     }
 }
 
@@ -281,10 +275,8 @@ dependencies {
     implementation(libs.androidx.compose.material3.windowsizeclass)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androidx.preference)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.google.material)
     implementation(libs.hilt.android)
     implementation(libs.hilt.lifecycle.viewmodel.compose)
     implementation(libs.hilt.work)
@@ -315,7 +307,6 @@ dependencies {
     testImplementation(libs.androidx.test.rules)
     testImplementation(libs.androidx.test.runner)
     testImplementation(libs.androidx.ui.test.junit4.android)
-    testImplementation(libs.fest.reflect)
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -334,7 +325,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.uiautomator)
     androidTestImplementation(libs.androidx.ui.test.junit4.android)
-    androidTestImplementation(libs.fest.reflect)
     androidTestImplementation(libs.google.test.parameter.injector)
     androidTestImplementation(libs.hilt.android.testing)
     androidTestImplementation(libs.robolectric.annotations)
@@ -432,4 +422,9 @@ configurations.all {
 
 ktfmt {
     kotlinLangStyle()
+}
+
+room {
+    // used by Room, to test migrations
+    schemaDirectory("$projectDir/src/androidTest/schemas")
 }
