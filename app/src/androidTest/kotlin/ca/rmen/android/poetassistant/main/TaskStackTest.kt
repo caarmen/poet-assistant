@@ -35,7 +35,6 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.checkTitleStripOrTab
 import ca.rmen.android.poetassistant.main.TestUiUtils.clickPreference
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
-import ca.rmen.android.poetassistant.main.rules.RetryTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.FixMethodOrder
@@ -55,8 +54,6 @@ import org.junit.runners.MethodSorters
 class TaskStackTest {
 
     @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
-
-    @JvmField @Rule(order = 1) val retry = RetryTestRule()
 
     @get:Rule(order = 2) val cleanupTestRule = CleanupTestRule()
 
