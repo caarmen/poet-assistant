@@ -37,7 +37,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.CustomChecks.checkPatterns
-import ca.rmen.android.poetassistant.main.CustomChecks.checkRootViewCount
 import ca.rmen.android.poetassistant.main.CustomChecks.checkSearchSuggestions
 import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestAppUtils.clearSearchHistory
@@ -89,16 +88,16 @@ class SearchTest {
         checkSearchSuggestions(composeTestRule, "heavyset")
 
         typeQuery(composeTestRule, "z")
-        checkRootViewCount(composeTestRule.activity, 2)
+        checkSearchSuggestions(composeTestRule)
     }
 
     @Test
     fun searchHistoryTest() {
         openSearchView(composeTestRule)
-        checkRootViewCount(composeTestRule.activity, 1)
+        checkSearchSuggestions(composeTestRule)
 
         typeQuery(composeTestRule, "carmen")
-        checkRootViewCount(composeTestRule.activity, 2)
+        checkSearchSuggestions(composeTestRule)
 
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performImeAction()
 
@@ -107,7 +106,7 @@ class SearchTest {
         checkSearchSuggestions(composeTestRule, "carmen")
 
         typeQuery(composeTestRule, "benoit")
-        checkRootViewCount(composeTestRule.activity, 2)
+        checkSearchSuggestions(composeTestRule)
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performImeAction()
 
         openSearchView(composeTestRule)
@@ -130,8 +129,8 @@ class SearchTest {
         clearSearchHistory(composeTestRule, composeTestRule.activity)
 
         openSearchView(composeTestRule)
-        checkRootViewCount(composeTestRule.activity, 1)
         composeTestRule.onNodeWithTag(SEARCH_INPUT_FIELD_TAG).performTextClearance()
+        checkSearchSuggestions(composeTestRule)
         typeQuery(composeTestRule, "carme")
         checkSearchSuggestions(composeTestRule, "carmelite")
     }
