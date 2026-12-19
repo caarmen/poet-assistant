@@ -19,6 +19,7 @@
 package ca.rmen.android.poetassistant
 
 import android.app.Application
+import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import ca.rmen.android.poetassistant.di.IODispatcher
@@ -26,6 +27,7 @@ import ca.rmen.android.poetassistant.main.wotd.work.WotdMigration
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -41,8 +43,17 @@ class PoetAssistantApplication : Application(), Configuration.Provider {
 
     @Inject @IODispatcher lateinit var ioDispatcher: CoroutineDispatcher
 
+    companion object {
+        private val TAG = Constants.TAG + PoetAssistantApplication::class.simpleName
+    }
+
     private val scope: CoroutineScope by lazy {
-        CoroutineScope(ioDispatcher)
+        CoroutineScope(
+            ioDispatcher +
+                CoroutineExceptionHandler { _, throwable ->
+                    Log.e(TAG, "WOTD migration failed", throwable)
+                },
+        )
     }
 
     override fun onCreate() {
