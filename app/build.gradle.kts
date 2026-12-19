@@ -299,7 +299,6 @@ dependencies {
     kspTest(libs.hilt.android.compiler)
 
     testImplementation(platform(libs.androidx.compose.bom))
-    testImplementation(libs.androidx.arch.core.testing)
     testImplementation(libs.androidx.test.espresso.contrib)
     testImplementation(libs.androidx.test.espresso.core)
     testImplementation(libs.androidx.test.espresso.intents)
