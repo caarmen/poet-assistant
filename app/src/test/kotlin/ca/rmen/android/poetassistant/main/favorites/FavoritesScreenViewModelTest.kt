@@ -19,7 +19,6 @@
 
 package ca.rmen.android.poetassistant.main.favorites
 
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.UserDb
@@ -53,8 +52,6 @@ import org.robolectric.annotation.Config
 class FavoritesScreenViewModelTest {
 
     @get:Rule(order = 0) val hiltTestRule: HiltAndroidRule = HiltAndroidRule(this)
-
-    @get:Rule(order = 1) val archRule: InstantTaskExecutorRule = InstantTaskExecutorRule()
 
     @Inject lateinit var userDb: UserDb
 
