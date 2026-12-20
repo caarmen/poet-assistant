@@ -28,6 +28,9 @@ import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.di.qualifiers.MainDispatcher
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.SettingsRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.decrementAndFetch
@@ -38,8 +41,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 
-class Tts(
-    private val context: Context,
+@Singleton
+class Tts
+@Inject
+constructor(
+    @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) {

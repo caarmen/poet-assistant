@@ -26,7 +26,7 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
 import ca.rmen.android.poetassistant.main.common.models.Share
 import ca.rmen.android.poetassistant.main.common.usecases.GetProcessTextMenuItemsUseCase
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import ca.rmen.android.poetassistant.main.wotd.usecases.CreateWotdHistoryShareUseCase
 import ca.rmen.android.poetassistant.main.wotd.usecases.GetWotdHistoryUseCase
 import ca.rmen.android.poetassistant.settings.Layout

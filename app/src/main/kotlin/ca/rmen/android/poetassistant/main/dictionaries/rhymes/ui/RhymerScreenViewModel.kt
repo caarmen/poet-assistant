@@ -29,7 +29,7 @@ import ca.rmen.android.poetassistant.main.common.models.Share
 import ca.rmen.android.poetassistant.main.common.usecases.GetProcessTextMenuItemsUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.usecases.CreateRhymerShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.usecases.LookupRhymesUseCase
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import ca.rmen.android.poetassistant.tts.usecases.SpeakTextUseCase

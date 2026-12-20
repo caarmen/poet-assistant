@@ -24,6 +24,9 @@ import android.net.Uri
 import android.text.TextUtils
 import android.util.Log
 import ca.rmen.android.poetassistant.Constants
+import ca.rmen.android.poetassistant.UserDb
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.BufferedReader
 import java.io.BufferedWriter
@@ -31,32 +34,39 @@ import java.io.IOException
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-class FavoritesRepository(
+@Singleton
+class RoomFavoritesRepository
+@Inject
+constructor(
     @ApplicationContext private val context: Context,
-    private val ioDispatcher: CoroutineDispatcher,
-    val favoriteDao: FavoriteDao,
-) {
+    @IODispatcher private val ioDispatcher: CoroutineDispatcher,
+    userDb: UserDb,
+) : FavoritesRepository {
     companion object {
         private val TAG = Constants.TAG + FavoritesRepository::class.java.simpleName
     }
 
-    fun getIsFavoriteFlow(word: String): Flow<Boolean> {
+    private val favoriteDao = userDb.favoriteDao()
+
+    override fun getIsFavoriteFlow(word: String): Flow<Boolean> {
         return favoriteDao.getCountFlow(word).map { count -> count > 0 }
     }
 
-    fun getFavoritesFlow(): Flow<List<Favorite>> = favoriteDao.getFavoritesFlow()
+    override fun getFavoritesFlow(): Flow<List<Favorite>> = favoriteDao.getFavoritesFlow()
 
-    suspend fun getFavorites(): Set<String> {
+    override suspend fun getFavorites(): Set<String> {
         return favoriteDao.getFavorites().map(Favorite::getWord).toSet()
     }
 
     @Throws(IOException::class)
-    suspend fun exportFavorites(uri: Uri) {
+    override suspend fun exportFavorites(uri: Uri) {
         withContext(ioDispatcher) {
             val outputStream =
                 context.contentResolver.openOutputStream(uri)
@@ -71,12 +81,12 @@ class FavoritesRepository(
         }
     }
 
-    suspend fun saveFavorite(word: String, isFavorite: Boolean) {
+    override suspend fun saveFavorite(word: String, isFavorite: Boolean) {
         if (isFavorite) favoriteDao.insert(Favorite(word)) else removeFavorite(word)
     }
 
     @Throws(IOException::class)
-    suspend fun importFavorites(uri: Uri) {
+    override suspend fun importFavorites(uri: Uri) {
         withContext(ioDispatcher) {
             val inputStream =
                 context.contentResolver.openInputStream(uri)
@@ -103,7 +113,7 @@ class FavoritesRepository(
         favoriteDao.delete(Favorite(favorite))
     }
 
-    suspend fun clear() {
+    override suspend fun clear() {
         favoriteDao.deleteAll()
     }
 }

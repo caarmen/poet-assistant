@@ -23,8 +23,8 @@ import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.search.data.Source
-import ca.rmen.android.poetassistant.main.search.data.SuggestionsRepository
+import ca.rmen.android.poetassistant.main.search.Source
+import ca.rmen.android.poetassistant.main.search.SuggestionsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
