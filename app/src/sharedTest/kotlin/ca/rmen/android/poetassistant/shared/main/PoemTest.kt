@@ -253,11 +253,17 @@ class PoemTest {
         getPopupView(label).perform(click())
     }
 
+    /**
+     * Add a no-op magnifier, because the default one causes issues when trying
+     * to access the popup menu items.
+     */
     @Implements(Magnifier::class)
     class MyShadowMagnifier {
+        @Suppress("unused", "EmptyMethod")
         @Implementation fun show(sourceCenterX: Float, sourceCenterY: Float) {}
 
         @Implementation
+        @Suppress("unused", "EmptyMethod")
         fun show(
             sourceCenterX: Float,
             sourceCenterY: Float,
@@ -265,8 +271,10 @@ class PoemTest {
             magnifierCenterY: Float,
         ) {}
 
+        @Suppress("EmptyMethod")
         @Implementation fun update() {}
 
+        @Suppress("EmptyMethod")
         @Implementation fun dismiss() {}
     }
 

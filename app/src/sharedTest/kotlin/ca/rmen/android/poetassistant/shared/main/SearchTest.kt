@@ -139,9 +139,9 @@ class SearchTest {
     fun patternSearchTest() {
         val context: Context = composeTestRule.activity
         search(composeTestRule, "h*llo")
-        checkPatterns(context, composeTestRule, "h*llo", "hello", "hermosillo", "hollo", "hullo")
+        checkPatterns(composeTestRule, "hello", "hermosillo", "hollo", "hullo")
         search(composeTestRule, "h*llz")
-        checkPatterns(context, composeTestRule, "h*llz")
+        checkPatterns(composeTestRule)
         composeTestRule.onNodeWithTag(PATTERN_HEADER_HELP_TAG).assertExists().performClick()
         composeTestRule.onNodeWithText(context.getString(R.string.pattern_help_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(android.R.string.ok)).performClick()
@@ -158,7 +158,8 @@ class SearchTest {
         composeTestRule.waitForIdle()
         search(composeTestRule, "he*o")
         composeTestRule.waitForIdle()
-        checkPatterns(composeTestRule.activity, composeTestRule, "he*o", "hello", "head honcho", "hector hugh munro",
+        checkPatterns(
+            composeTestRule, "hello", "head honcho", "hector hugh munro",
                 "herero", "hereto", "hermosillo", "hero")
         composeTestRule.onNodeWithTag("${PATTERN_ITEM_STAR_TAG}hello").assertIsOn()
     }

@@ -30,6 +30,7 @@ import java.util.Locale
 /**
  * A JUnit {@link TestRule} that implements logic to try a test any number of times before giving up and allowing it to fail.
  */
+@Suppress("unused") // We might need it at some point
 class RetryTestRule(private val retryCount: Int = 3) : TestRule {
 
     companion object {

@@ -85,7 +85,7 @@ object CustomChecks {
             .assertIsDisplayed()
     }
 
-    fun checkPatterns(context: Context, composeTestRule: ComposeTestRule, query: String, vararg patterns: String) {
+    fun checkPatterns(composeTestRule: ComposeTestRule, vararg patterns: String) {
         checkTitleStripOrTab(composeTestRule, R.string.tab_pattern)
         val emptyNode = composeTestRule.onNodeWithTag(PATTERNS_SCREEN_CONTENT_EMPTY_TAG)
         val listNode = composeTestRule.onNodeWithTag(PATTERNS_SCREEN_CONTENT_LIST_TAG)
@@ -108,7 +108,7 @@ object CustomChecks {
             .assertIsOn()
     }
 
-    fun checkAllStarredWords(context: Context, composeTestRule: ComposeTestRule, vararg expectedStarredWords: String) {
+    fun checkAllStarredWords(composeTestRule: ComposeTestRule, vararg expectedStarredWords: String) {
         checkTitleStripOrTab(composeTestRule, R.string.tab_favorites)
         val emptyNode = composeTestRule.onNodeWithTag(FAVORITES_SCREEN_CONTENT_EMPTY_TAG)
         val listNode = composeTestRule.onNodeWithTag(FAVORITES_SCREEN_CONTENT_LIST_TAG)
