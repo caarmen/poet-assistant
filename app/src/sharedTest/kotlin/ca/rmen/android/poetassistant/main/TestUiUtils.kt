@@ -100,6 +100,7 @@ object TestUiUtils {
             .performClick()
     }
 
+    @Suppress("unused") // This is useful sometimes when debugging
     fun captureScreenshot(composeTestRule: ComposeTestRule, path: String) {
         if (Build.FINGERPRINT != "robolectric") return
         val bitmap = composeTestRule.onRoot().captureToImage().asAndroidBitmap()

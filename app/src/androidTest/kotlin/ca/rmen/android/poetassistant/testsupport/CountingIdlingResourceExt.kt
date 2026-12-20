@@ -17,6 +17,8 @@
  * along with Poet Assistant.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+package ca.rmen.android.poetassistant.testsupport
+
 import android.os.Handler
 import android.os.Looper
 import androidx.test.espresso.idling.CountingIdlingResource

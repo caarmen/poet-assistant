@@ -73,7 +73,7 @@ class IntentTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             composeTestRule.waitForIdle()
             scenario.onActivity { activity ->
-                launchNewIntent(activity, Intent.ACTION_VIEW, "poetassistant://query/muffin")
+                launchNewIntent(activity, "poetassistant://query/muffin")
             }
             checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
             checkFirstDefinition(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
@@ -90,7 +90,7 @@ class IntentTest {
     fun onNewIntentViewRhymerTest() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                launchNewIntent(activity, Intent.ACTION_VIEW, "poetassistant://rhymer/muffin")
+                launchNewIntent(activity, "poetassistant://rhymer/muffin")
             }
             checkRhymerOnly(composeTestRule, "mcguffin", "toughen")
         }
@@ -100,7 +100,7 @@ class IntentTest {
     fun onNewIntentViewThesaurusTest() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                launchNewIntent(activity, Intent.ACTION_VIEW, "poetassistant://thesaurus/muffin")
+                launchNewIntent(activity, "poetassistant://thesaurus/muffin")
             }
             checkThesaurusOnly(composeTestRule, "quick bread")
         }
@@ -110,7 +110,7 @@ class IntentTest {
     fun onNewIntentViewDictionaryTest() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                launchNewIntent(activity, Intent.ACTION_VIEW, "poetassistant://dictionary/muffin")
+                launchNewIntent(activity, "poetassistant://dictionary/muffin")
             }
             checkDictionaryOnly(composeTestRule, "a sweet quick bread baked in a cup-shaped pan")
         }
@@ -162,8 +162,8 @@ class IntentTest {
         }
     }
 
-    private fun launchNewIntent(activity: MainActivity, action: String, data: String) {
-        val intent = Intent(action)
+    private fun launchNewIntent(activity: MainActivity, data: String) {
+        val intent = Intent(Intent.ACTION_VIEW)
         intent.setData(Uri.parse(data))
         TestAppUtils.onNewIntent(activity, intent)
     }

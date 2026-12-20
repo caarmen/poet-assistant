@@ -29,6 +29,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 abstract class TestModule {
     @Binds
     @Singleton

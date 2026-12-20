@@ -153,7 +153,7 @@ constructor(
      * A not-found result: the query with no items. The favorite flag of the query word is still
      * observed by the UI.
      */
-    private suspend fun notFoundResult(word: String): Flow<RhymerLookupResult> =
+    private fun notFoundResult(word: String): Flow<RhymerLookupResult> =
         favoritesRepository.getFavoritesFlow().map { favorites ->
             val favoriteWords = favorites.map { it.getWord() }.toSet()
             RhymerLookupResult(

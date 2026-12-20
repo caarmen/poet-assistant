@@ -169,7 +169,6 @@ constructor(
         entries: List<ThesaurusEntry.ThesaurusEntryDetails>,
     ): List<ThesaurusEntry.ThesaurusEntryDetails> {
         return entries
-            .asSequence()
             .groupBy { it.wordType }
             .map { group ->
                 group.value.reduce { acc, entryDetails ->

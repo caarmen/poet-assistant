@@ -31,10 +31,8 @@ class GetWordCountUseCase @Inject constructor() {
     private companion object {
         private const val NON_SPLITTING_PUNCTUATION = "-'’_"
 
-        @Suppress("Annotator")
         private val REGEX_STRIP by lazy { Regex("[$NON_SPLITTING_PUNCTUATION]") }
 
-        @Suppress("Annotator")
         private val REGEX_SPLIT by lazy { Regex("[^$NON_SPLITTING_PUNCTUATION\\p{L}0-9]") }
     }
 

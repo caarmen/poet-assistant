@@ -101,7 +101,7 @@ object TestAppUtils {
     }
 
 
-    fun openThesaurus(composeTestRule: ComposeTestRule, context: Context, entry: String, expectedFirstSynonym: String) {
+    fun openThesaurus(composeTestRule: ComposeTestRule, entry: String, expectedFirstSynonym: String) {
         composeTestRule.onNodeWithTag("${ITEM_THESAURUS_TAG}$entry").performClick()
         CustomChecks.checkFirstSynonym(composeTestRule, expectedFirstSynonym)
         TestUiUtils.checkTitleStripOrTab(composeTestRule, R.string.tab_thesaurus)
@@ -118,7 +118,7 @@ object TestAppUtils {
         TestUiUtils.checkTitleStripOrTab(composeTestRule, R.string.tab_thesaurus)
     }
 
-    fun openDictionary(composeTestRule: ComposeTestRule, context: Context, entry: String, expectedFirstDefinition: String) {
+    fun openDictionary(composeTestRule: ComposeTestRule, entry: String, expectedFirstDefinition: String) {
         // The entry is in the Compose thesaurus list: click its dictionary icon.
         composeTestRule.onNodeWithTag("${ITEM_DICTIONARY_TAG}$entry").performClick()
         TestUiUtils.checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)

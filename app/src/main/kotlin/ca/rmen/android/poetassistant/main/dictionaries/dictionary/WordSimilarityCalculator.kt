@@ -44,7 +44,7 @@ class WordSimilarityCalculator {
      * @return A similarity score between 0.0 (completely different) and 1.0 (identical).
      */
     fun similarityScore(a: String, b: String): Double {
-        val matchingCount = a.zip(b).takeWhile { (char1, char2) -> char1 == char2 }.count()
+        val matchingCount = a.zip(b).takeWhile { [char1, char2] -> char1 == char2 }.count()
         return matchingCount.toDouble() / maxOf(a.length, b.length)
     }
 

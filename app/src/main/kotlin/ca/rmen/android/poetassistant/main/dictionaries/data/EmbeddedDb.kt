@@ -36,6 +36,7 @@ import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.concurrent.withLock
+import kotlin.math.ceil
 import kotlinx.atomicfu.locks.ReentrantLock
 
 @Singleton
@@ -81,7 +82,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
          */
         @VisibleForTesting
         fun getQueryCount(totalArgCount: Int, maxArgCountPerQuery: Int): Int {
-            return Math.ceil(totalArgCount.toDouble() / maxArgCountPerQuery).toInt()
+            return ceil(totalArgCount.toDouble() / maxArgCountPerQuery).toInt()
         }
 
         /**
@@ -133,8 +134,6 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     private var mDb: SQLiteDatabase? = null
     private val lock = ReentrantLock()
     private var mDbRestoreAttemptCount = 0
-
-    fun isLoaded(): Boolean = getDb() != null
 
     private fun getDb(): SQLiteDatabase? {
         open()

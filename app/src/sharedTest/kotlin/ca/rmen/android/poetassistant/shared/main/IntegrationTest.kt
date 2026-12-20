@@ -128,15 +128,15 @@ class IntegrationTest {
     private fun runIntegrationTest(data: IntegrationTestScenario) {
         val context: Context = composeTestRule.activity
         swipeViewPagerLeft(composeTestRule, 4)
-        checkAllStarredWords(context, composeTestRule)
+        checkAllStarredWords(composeTestRule)
         swipeViewPagerRight(composeTestRule, 4)
         search(composeTestRule, data.query)
         checkRhymes(composeTestRule, data.firstRhyme, data.secondRhyme)
-        openThesaurus(composeTestRule, context, data.firstRhyme, data.firstSynonymForFirstRhyme)
-        openDictionary(composeTestRule, context, data.secondSynonymForFirstRhyme, data.firstDefinitionForSecondSynonym)
+        openThesaurus(composeTestRule, data.firstRhyme, data.firstSynonymForFirstRhyme)
+        openDictionary(composeTestRule, data.secondSynonymForFirstRhyme, data.firstDefinitionForSecondSynonym)
         starQueryWord(composeTestRule)
         swipeViewPagerLeft(composeTestRule, 2)
-        checkAllStarredWords(context, composeTestRule, data.secondSynonymForFirstRhyme)
+        checkAllStarredWords(composeTestRule, data.secondSynonymForFirstRhyme)
         swipeViewPagerRight(composeTestRule, 3)
         checkStarredInList(composeTestRule, data.secondSynonymForFirstRhyme)
         addFilter(composeTestRule, context, Tab.THESAURUS, data.thesaurusFilter, data.thesaurusFilterMatch)
@@ -150,16 +150,16 @@ class IntegrationTest {
         // clearing the search history doesn't erase starred words
         clearSearchHistory(composeTestRule, composeTestRule.activity)
         swipeViewPagerLeft(composeTestRule, 1)
-        checkAllStarredWords(context, composeTestRule, data.secondSynonymForFirstRhyme)
+        checkAllStarredWords(composeTestRule, data.secondSynonymForFirstRhyme)
         clearStarredWords(composeTestRule)
-        checkAllStarredWords(context, composeTestRule)
+        checkAllStarredWords(composeTestRule)
     }
 
     private fun runCleanLayoutIntegrationTest(data: IntegrationTestScenario) {
         val context: Context = composeTestRule.activity
         useCleanLayout()
         swipeViewPagerLeft(composeTestRule, 4)
-        checkAllStarredWords(context, composeTestRule)
+        checkAllStarredWords(composeTestRule)
         swipeViewPagerRight(composeTestRule, 4)
         search(composeTestRule, data.query)
         checkRhymes(composeTestRule, data.firstRhyme, data.secondRhyme)
@@ -167,7 +167,7 @@ class IntegrationTest {
         openDictionaryCleanLayout(composeTestRule, context, data.secondSynonymForFirstRhyme, data.firstDefinitionForSecondSynonym)
         starQueryWord(composeTestRule)
         swipeViewPagerLeft(composeTestRule, 2)
-        checkAllStarredWords(context, composeTestRule, data.secondSynonymForFirstRhyme)
+        checkAllStarredWords(composeTestRule, data.secondSynonymForFirstRhyme)
         swipeViewPagerRight(composeTestRule, 3)
         checkStarredInList(composeTestRule, data.secondSynonymForFirstRhyme)
         addFilter(composeTestRule, context, Tab.THESAURUS, data.thesaurusFilter, data.thesaurusFilterMatch)
@@ -181,9 +181,9 @@ class IntegrationTest {
         // clearing the search history doesn't erase starred words
         clearSearchHistory(composeTestRule, composeTestRule.activity)
         swipeViewPagerLeft(composeTestRule, 1)
-        checkAllStarredWords(context, composeTestRule, data.secondSynonymForFirstRhyme)
+        checkAllStarredWords(composeTestRule, data.secondSynonymForFirstRhyme)
         clearStarredWords(composeTestRule)
-        checkAllStarredWords(context, composeTestRule)
+        checkAllStarredWords(composeTestRule)
     }
 
     @Test

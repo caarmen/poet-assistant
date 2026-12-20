@@ -46,5 +46,6 @@ fun MainSearchBar(
             onSearch(it)
         },
         onExpandedChange = onExpandedChange,
+        modifier = modifier,
     )
 }

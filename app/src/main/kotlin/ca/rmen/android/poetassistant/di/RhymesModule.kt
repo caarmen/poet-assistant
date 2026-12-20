@@ -30,6 +30,7 @@ import javax.inject.Singleton
 /** Hilt module for rhymes bindings. Binds the RhymesRepository interface to its implementation. */
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 abstract class RhymesModule {
 
     @Binds

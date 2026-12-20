@@ -19,7 +19,6 @@
 
 package ca.rmen.android.poetassistant.shared.main
 
-import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -78,24 +77,23 @@ class FavoritesTest {
 
     @Test
     fun favoritesTest() {
-        val context: Context = composeTestRule.activity
         search(composeTestRule, "cheesecake")
         starQueryWord(composeTestRule, testTag= RHYMER_HEADER_STAR_TAG)
         composeTestRule.onNodeWithTag("${RHYMER_ITEM_STAR_TAG}ache").performClick()
         swipeViewPagerLeft(composeTestRule, 4)
-        checkAllStarredWords(context, composeTestRule, "cheesecake", "ache")
+        checkAllStarredWords(composeTestRule, "cheesecake", "ache")
         swipeViewPagerRight(composeTestRule, 3)
         unStarQueryWord(composeTestRule, testTag = THESAURUS_HEADER_STAR_TAG)
         swipeViewPagerLeft(composeTestRule, 3)
-        checkAllStarredWords(context, composeTestRule, "ache")
+        checkAllStarredWords(composeTestRule, "ache")
         composeTestRule.onNodeWithTag("${FAVORITE_ITEM_STAR_TAG}ache").performClick()
-        checkAllStarredWords(context, composeTestRule)
+        checkAllStarredWords(composeTestRule)
         swipeViewPagerRight(composeTestRule, 2)
         starQueryWord(composeTestRule)
         swipeViewPagerLeft(composeTestRule, 2)
-        checkAllStarredWords(context, composeTestRule, "cheesecake")
+        checkAllStarredWords(composeTestRule, "cheesecake")
         clearStarredWords(composeTestRule)
-        checkAllStarredWords(context, composeTestRule)
+        checkAllStarredWords(composeTestRule)
     }
 
     @Test

@@ -136,7 +136,11 @@ class LookupThesaurusEntryUseCaseTest {
         val result = useCase("cloudy", "bloody", lookupSettings()).first()
         val words = words(result)
         assertTrue("muddy not in $words", words.contains("muddy"))
-        val rhymes = rhymesRepository.getFlatRhymes("bloody", false, false, false)
+        val rhymes = rhymesRepository.getFlatRhymes("bloody",
+            allRhymesEnabled = false,
+            aoToAaMatchEnabled = false,
+            aorToAoMatchEnabled = false
+        )
         assertTrue(words.all { rhymes.contains(it) })
     }
 

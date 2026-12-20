@@ -100,7 +100,7 @@ constructor(
                 Triple(query, synonymFilter, lookupSettings)
             }
             .distinctUntilChanged()
-            .flatMapLatest { (query, synonymFilter, lookupSettings) ->
+            .flatMapLatest { [query, synonymFilter, lookupSettings] ->
                 if (query.isBlank()) {
                     flowOf(RhymerScreenState.Idle)
                 } else {

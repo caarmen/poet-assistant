@@ -34,6 +34,7 @@ import javax.inject.Singleton
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.decrementAndFetch
+import kotlin.math.max
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -178,12 +179,12 @@ constructor(
 
     private fun setVoiceSpeedFromSettings() {
         mVoiceSpeed = settingsRepository.getVoiceSpeed()
-        mTextToSpeech?.setSpeechRate(Math.max(MIN_VOICE_SPEED, mVoiceSpeed / 100f))
+        mTextToSpeech?.setSpeechRate(max(MIN_VOICE_SPEED, mVoiceSpeed / 100f))
     }
 
     private fun setVoicePitchFromSettings() {
         mVoicePitch = settingsRepository.getVoicePitch()
-        mTextToSpeech?.setPitch(Math.max(MIN_VOICE_PITCH, mVoicePitch / 100f))
+        mTextToSpeech?.setPitch(max(MIN_VOICE_PITCH, mVoicePitch / 100f))
     }
 
     private fun useVoice(textToSpeech: TextToSpeech?, voiceId: String?) {

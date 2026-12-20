@@ -73,7 +73,6 @@ class DbMigrationTest {
         // MigrationTestHelper automatically verifies the schema changes,
         // but you need to validate that the data was migrated properly.
         cursor = migratedDb.query("SELECT * from FAVORITE ORDER BY WORD")
-        checkNotNull(cursor)
         assert(cursor.count == 2)
         cursor.moveToPosition(0)
         assert(cursor.getString(0) == "bye")
@@ -82,7 +81,6 @@ class DbMigrationTest {
         cursor.close()
 
         cursor = migratedDb.query("SELECT * from SUGGESTION ORDER BY WORD")
-        checkNotNull(cursor)
         assert(cursor.count == 2)
         cursor.moveToPosition(0)
         assert(cursor.getString(0) == "cat")

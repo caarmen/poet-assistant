@@ -100,7 +100,7 @@ constructor(
                 Triple(query, rhymeFilter, lookupSettings)
             }
             .distinctUntilChanged()
-            .flatMapLatest { (query, rhymeFilter, lookupSettings) ->
+            .flatMapLatest { [query, rhymeFilter, lookupSettings] ->
                 if (query.isBlank()) {
                     flowOf(ThesaurusScreenState.Idle)
                 } else {
