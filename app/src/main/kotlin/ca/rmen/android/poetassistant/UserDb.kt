@@ -36,31 +36,31 @@ abstract class UserDb : RoomDatabase() {
         @JvmField
         val MIGRATION_1_2 =
             object : Migration(1, 2) {
-                override fun migrate(database: SupportSQLiteDatabase) {
-                    database.execSQL("CREATE TABLE `FAVORITE_TEMP` AS SELECT * FROM `FAVORITE`")
-                    database.execSQL("CREATE TABLE `SUGGESTION_TEMP` AS SELECT * FROM `SUGGESTION`")
-                    database.execSQL("DROP TABLE `FAVORITE`")
-                    database.execSQL("DROP TABLE `SUGGESTION`")
-                    database.execSQL(
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("CREATE TABLE `FAVORITE_TEMP` AS SELECT * FROM `FAVORITE`")
+                    db.execSQL("CREATE TABLE `SUGGESTION_TEMP` AS SELECT * FROM `SUGGESTION`")
+                    db.execSQL("DROP TABLE `FAVORITE`")
+                    db.execSQL("DROP TABLE `SUGGESTION`")
+                    db.execSQL(
                         "CREATE TABLE `FAVORITE` (`WORD` TEXT NOT NULL, PRIMARY KEY(`WORD`))",
                     )
-                    database.execSQL(
+                    db.execSQL(
                         "CREATE TABLE `SUGGESTION` (`WORD` TEXT NOT NULL, PRIMARY KEY(`WORD`))",
                     )
-                    database.execSQL(
+                    db.execSQL(
                         "CREATE UNIQUE INDEX `index_FAVORITE_WORD` ON `FAVORITE` (`WORD`)",
                     )
-                    database.execSQL(
+                    db.execSQL(
                         "CREATE UNIQUE INDEX `index_SUGGESTION_WORD` ON `SUGGESTION` (`WORD`)",
                     )
-                    database.execSQL(
+                    db.execSQL(
                         "INSERT OR IGNORE INTO `FAVORITE` SELECT * FROM `FAVORITE_TEMP`",
                     )
-                    database.execSQL(
+                    db.execSQL(
                         "INSERT OR IGNORE INTO `SUGGESTION` SELECT * FROM `SUGGESTION_TEMP`",
                     )
-                    database.execSQL("DROP TABLE `FAVORITE_TEMP`")
-                    database.execSQL("DROP TABLE `SUGGESTION_TEMP`")
+                    db.execSQL("DROP TABLE `FAVORITE_TEMP`")
+                    db.execSQL("DROP TABLE `SUGGESTION_TEMP`")
                 }
             }
     }
