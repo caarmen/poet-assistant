@@ -21,9 +21,7 @@ package ca.rmen.android.poetassistant.di
 
 import android.os.Handler
 import android.os.Looper
-import androidx.arch.core.executor.ArchTaskExecutor
 import androidx.test.espresso.IdlingRegistry
-import ca.rmen.android.poetassistant.testsupport.CountingIdlingResourceArchTaskExecutor
 import ca.rmen.android.poetassistant.testsupport.CountingIdlingResourceDispatcher
 import dagger.Module
 import dagger.Provides
@@ -61,15 +59,11 @@ class TestThreadingModule {
             Dispatchers.Default,
         )
 
-    private val archExecutor = CountingIdlingResourceArchTaskExecutor()
-
     init {
         // Wait for any tasks from the previous test run, before setting up dispatchers again.
         Dispatchers.setMain(testMainDispatcher)
         IdlingRegistry.getInstance().register(testIODispatcher.getIdlingResource())
         IdlingRegistry.getInstance().register(testMainDispatcher.getIdlingResource())
-        IdlingRegistry.getInstance().register(archExecutor.getIdlingResource())
-        ArchTaskExecutor.getInstance().setDelegate(archExecutor)
     }
 
     @Provides

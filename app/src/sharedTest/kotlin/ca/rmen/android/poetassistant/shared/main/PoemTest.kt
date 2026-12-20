@@ -20,6 +20,13 @@
 package ca.rmen.android.poetassistant.shared.main
 
 
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.os.IBinder
+import android.widget.Magnifier
 import androidx.appcompat.widget.ActionBarContextView
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
@@ -72,6 +79,7 @@ import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import java.util.Locale
 import junit.framework.AssertionFailedError
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.equalToIgnoringCase
@@ -81,7 +89,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.util.Locale
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowInstrumentation
+import org.robolectric.util.ReflectionHelpers
 
 @LargeTest
 @HiltAndroidTest
@@ -102,6 +113,7 @@ class PoemTest {
 
 
     @Test
+    @Config(shadows=[MyShadowMagnifier::class, MyShadowInstrumentation::class])
     fun lookupFromPoemTest() {
         swipeViewPagerLeft(composeTestRule, 3)
         val poemText = "Here is a poem"
@@ -131,6 +143,7 @@ class PoemTest {
     }
 
     @Test
+    @Config(shadows=[MyShadowMagnifier::class])
     fun testLookupSetting() {
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_selection_lookup_title)
@@ -225,7 +238,7 @@ class PoemTest {
                     } catch (_: NoMatchingRootException) {
                         onView(allOf(
                             withContentDescription("More options"),
-                            isDescendantOfA(withClassName(`is`(ActionBarContextView::class.java.name)))))
+                            isDescendantOfA(withClassName(`is`(ActionBarContextView::class.java.name))),),)
                             .perform(click())
                         return onView(withText(equalToIgnoringCase(label)))
                     }
@@ -238,5 +251,68 @@ class PoemTest {
 
     private fun clickPopupView(label: String) {
         getPopupView(label).perform(click())
+    }
+
+    @Implements(Magnifier::class)
+    class MyShadowMagnifier {
+        @Implementation fun show(sourceCenterX: Float, sourceCenterY: Float) {}
+
+        @Implementation
+        fun show(
+            sourceCenterX: Float,
+            sourceCenterY: Float,
+            magnifierCenterX: Float,
+            magnifierCenterY: Float,
+        ) {}
+
+        @Implementation fun update() {}
+
+        @Implementation fun dismiss() {}
+    }
+
+    /**
+     * Shadow to make PROCESS_TEXT action actually call onNewIntent on our activity.
+     * Robolectric doesn't actually open the activity with this intent.
+     * We need to force this in robolectric tests, as our test expects the MainActivity to
+     * receive this intent.
+     *
+     * Note: we get the intent delivered with onNewIntent because the launch mode is
+     * singleTask in the manifest.
+     * See https://developer.android.com/guide/topics/manifest/activity-element#lmode
+     */
+    @Implements(value = Instrumentation::class)
+    class MyShadowInstrumentation : ShadowInstrumentation() {
+        @Implementation
+        override fun execStartActivity(
+            who: Context?,
+            contextThread: IBinder?,
+            token: IBinder?,
+            target: Activity?,
+            intent: Intent?,
+            requestCode: Int,
+            options: Bundle?,
+        ): Instrumentation.ActivityResult? {
+            val result =
+                super.execStartActivity(
+                    who,
+                    contextThread,
+                    token,
+                    target,
+                    intent,
+                    requestCode,
+                    options,
+                )
+            if (target != null && intent?.action == Intent.ACTION_PROCESS_TEXT) {
+                // Note: this shadow only works in the specific tests in this file.
+                // This is not a generic shadow which properly manages launching/updating
+                // activities for all types of startActivity / startActivityForResult invocations.
+                ReflectionHelpers.callInstanceMethod<Activity>(
+                    target,
+                    "onNewIntent",
+                    ReflectionHelpers.ClassParameter(Intent::class.java, intent),
+                )
+            }
+            return result
+        }
     }
 }

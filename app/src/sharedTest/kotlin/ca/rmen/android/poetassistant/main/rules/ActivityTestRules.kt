@@ -26,7 +26,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.hilt.work.HiltWorkerFactory
 import ca.rmen.android.poetassistant.testsupport.TestTeardownStrategy
-import androidx.lifecycle.ViewModelProvider
 import androidx.datastore.preferences.core.edit
 import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.IdlingResource
@@ -128,16 +127,6 @@ object ActivityTestRules {
         val entryPoint = EntryPointAccessors.fromApplication(targetContext.applicationContext, ActivityTestRulesEntryPoint::class.java)
         val embeddedDb = entryPoint.embeddedDb()
         embeddedDb.close()
-        // https://github.com/robolectric/robolectric/issues/6251
-        try {
-            val instance = ViewModelProvider.AndroidViewModelFactory::class.java.getDeclaredField("_instance")
-            instance.isAccessible = true
-            instance.set(null, null)
-        } catch (_: IllegalAccessException) {
-            throw IllegalStateException("Could not clear AndroidViewModelFactory instance")
-        } catch (_: NoSuchFieldException) {
-            throw IllegalStateException("Could not clear AndroidViewModelFactory instance")
-        }
     }
 
     private fun deleteFiles(folder: File) {

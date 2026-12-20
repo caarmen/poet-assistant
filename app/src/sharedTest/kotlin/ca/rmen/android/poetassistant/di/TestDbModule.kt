@@ -27,16 +27,24 @@ import dagger.Provides
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.asExecutor
 
 @TestInstallIn(components = [SingletonComponent::class], replaces = [DbModule::class])
 @Module
 class TestDbModule {
     @Provides
     @Singleton
-    fun providesUserDb(application: Application): UserDb {
+    fun providesUserDb(
+        application: Application,
+        @IODispatcher ioDispatcher: CoroutineDispatcher,
+    ): UserDb {
         return Room.inMemoryDatabaseBuilder(
-            application,
-            UserDb::class.java
-        ).allowMainThreadQueries().build()
+                application,
+                UserDb::class.java,
+            )
+            .setTransactionExecutor(ioDispatcher.asExecutor())
+            .setQueryExecutor(ioDispatcher.asExecutor())
+            .build()
     }
 }

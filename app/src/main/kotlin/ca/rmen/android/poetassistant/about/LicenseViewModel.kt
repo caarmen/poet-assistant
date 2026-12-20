@@ -18,16 +18,11 @@
  */
 package ca.rmen.android.poetassistant.about
 
-import android.app.Application
-import android.util.Log
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ca.rmen.android.poetassistant.Constants
-import ca.rmen.android.poetassistant.di.IODispatcher
+import ca.rmen.android.poetassistant.about.usecases.ReadLicenseFileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.io.IOException
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -36,30 +31,16 @@ import kotlinx.coroutines.launch
 class LicenseViewModel
 @Inject
 constructor(
-    private val application: Application,
-    @IODispatcher private val ioDispatcher: CoroutineDispatcher,
-) : AndroidViewModel(application) {
-
-    companion object {
-        private val TAG = Constants.TAG + LicenseViewModel::class.java.simpleName
-    }
+    private val readLicenseFileUseCase: ReadLicenseFileUseCase,
+) : ViewModel() {
 
     private val _licenseText = MutableStateFlow("")
     val licenseText = _licenseText.asStateFlow()
 
     fun readLicenseText(fileName: String) {
-        viewModelScope.launch(ioDispatcher) {
-            val contents = readFile(fileName)
+        viewModelScope.launch {
+            val contents = readLicenseFileUseCase(fileName)
             _licenseText.value = contents
-        }
-    }
-
-    private fun readFile(fileName: String): String {
-        try {
-            return application.assets.open(fileName).bufferedReader().use { it.readText() }
-        } catch (e: IOException) {
-            Log.e(TAG, "Couldn't read license file $fileName: ${e.message}", e)
-            return ""
         }
     }
 }
