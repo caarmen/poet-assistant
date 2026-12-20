@@ -255,7 +255,7 @@ constructor(
 
         override fun onDone(utteranceId: String) = onUtteranceCompleted(utteranceId)
 
-        @Suppress("OverridingDeprecatedMember")
+        @Deprecated("Deprecated in parent, but forced to implement")
         override fun onError(utteranceId: String) = onUtteranceError(utteranceId)
 
         override fun onError(utteranceId: String, errorCode: Int) {

@@ -20,6 +20,7 @@
 package ca.rmen.android.poetassistant.main.reader.ui.composables
 
 import android.text.Html
+import android.text.Html.FROM_HTML_MODE_COMPACT
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -119,7 +120,7 @@ fun ReaderScreen(
         when (val currentEvent = event) {
             null -> null
             is ReaderScreenViewModel.ReaderEvent.TtsError ->
-                Html.fromHtml(stringResource(R.string.tts_error)).toString()
+                Html.fromHtml(stringResource(R.string.tts_error), FROM_HTML_MODE_COMPACT).toString()
             is ReaderScreenViewModel.ReaderEvent.PoemOpened ->
                 stringResource(R.string.file_opened, currentEvent.fileName ?: "")
             is ReaderScreenViewModel.ReaderEvent.PoemSaved ->

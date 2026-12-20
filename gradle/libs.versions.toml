@@ -23,7 +23,7 @@ kotlin = "2.5.0"
 kotlinSerialization = "2.5.0"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerializationCore = "1.13.0"
-ksp = "2.3.15"
+ksp = "2.3.16"
 ktfmt = "0.29.0"
 nav3Core = "1.2.2"
 porterStemmer = "1.0.0"
@@ -87,7 +87,7 @@ kotlin-metadataJvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", vers
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-benmanes = { id = "com.github.ben-manes.versions", version.ref = "benmanes" }
+benmanes = { id = "io.github.ben-manes.versions", version.ref = "benmanes" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ktfmt = { id = "com.ncorti.ktfmt.gradle", version.ref = "ktfmt" }

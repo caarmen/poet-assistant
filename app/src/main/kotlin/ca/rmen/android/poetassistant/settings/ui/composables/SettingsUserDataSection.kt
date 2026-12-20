@@ -57,7 +57,6 @@ fun SettingsUserDataSection(
     var showConfirmDialog by remember { mutableStateOf(false) }
     Column(modifier = modifier) {
         ListItem(
-            headlineContent = { Text(stringResource(R.string.action_export_favorites)) },
             leadingContent = {
                 Icon(
                     painter = painterResource(R.drawable.ic_settings_export_favorites),
@@ -68,9 +67,10 @@ fun SettingsUserDataSection(
                 Modifier.testTag(SETTINGS_EXPORT_FAVORITES_ROW_TAG).clickable {
                     onExportFavoritesClicked()
                 },
-        )
+        ) {
+            Text(stringResource(R.string.action_export_favorites))
+        }
         ListItem(
-            headlineContent = { Text(stringResource(R.string.action_import_favorites)) },
             leadingContent = {
                 Icon(
                     painter = painterResource(R.drawable.ic_settings_import_favorites),
@@ -81,9 +81,10 @@ fun SettingsUserDataSection(
                 Modifier.testTag(SETTINGS_IMPORT_FAVORITES_ROW_TAG).clickable {
                     onImportFavoritesClicked()
                 },
-        )
+        ) {
+            Text(stringResource(R.string.action_import_favorites))
+        }
         ListItem(
-            headlineContent = { Text(stringResource(R.string.action_clear_search_history)) },
             leadingContent = {
                 Icon(
                     painter = painterResource(R.drawable.ic_settings_clear_search_history),
@@ -94,7 +95,9 @@ fun SettingsUserDataSection(
                 Modifier.testTag(SETTINGS_CLEAR_SEARCH_HISTORY_ROW_TAG).clickable {
                     showConfirmDialog = true
                 },
-        )
+        ) {
+            Text(stringResource(R.string.action_clear_search_history))
+        }
     }
     if (showConfirmDialog) {
         AlertDialog(

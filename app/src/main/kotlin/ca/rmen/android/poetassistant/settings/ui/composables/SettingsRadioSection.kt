@@ -73,10 +73,11 @@ fun <T> SettingsRadioSection(
     var openDialog by remember { mutableStateOf(false) }
     val selectedLabel = choices.firstOrNull { it.value == selectedEntry }?.label.orEmpty()
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = { Text(selectedLabel) },
         modifier = modifier.testTag(testTag).clickable { openDialog = true },
-    )
+    ) {
+        Text(title)
+    }
     if (openDialog) {
         AlertDialog(
             onDismissRequest = { openDialog = false },

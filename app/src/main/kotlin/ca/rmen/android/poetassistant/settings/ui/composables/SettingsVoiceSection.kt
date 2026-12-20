@@ -33,10 +33,10 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -109,7 +109,6 @@ fun SettingsVoiceSection(
             testTag = SETTINGS_VOICE_PITCH_SLIDER_TAG,
         )
         ListItem(
-            headlineContent = { Text(stringResource(R.string.pref_voice_preview_title)) },
             supportingContent = { Text(stringResource(R.string.pref_voice_preview_summary)) },
             leadingContent = {
                 Icon(
@@ -119,10 +118,11 @@ fun SettingsVoiceSection(
             },
             modifier =
                 Modifier.testTag(SETTINGS_VOICE_PREVIEW_ROW_TAG).clickable { onPreviewClicked() },
-        )
+        ) {
+            Text(stringResource(R.string.pref_voice_preview_title))
+        }
         if (showSystemTtsSettingsRow) {
             ListItem(
-                headlineContent = { Text(stringResource(R.string.pref_system_tts_settings_title)) },
                 supportingContent = {
                     Text(stringResource(R.string.pref_system_tts_settings_description))
                 },
@@ -136,7 +136,9 @@ fun SettingsVoiceSection(
                     Modifier.testTag(SETTINGS_SYSTEM_TTS_SETTINGS_ROW_TAG).clickable {
                         onOpenSystemTtsSettings()
                     },
-            )
+            ) {
+                Text(stringResource(R.string.pref_system_tts_settings_title))
+            }
         }
     }
 }
@@ -149,7 +151,6 @@ private fun VoicePickerRow(
 ) {
     var openDialog by remember { mutableStateOf(false) }
     ListItem(
-        headlineContent = { Text(stringResource(R.string.pref_voice_title)) },
         supportingContent = {
             Text(voices.findVoiceLabel(selectedVoiceId))
         },
@@ -160,7 +161,9 @@ private fun VoicePickerRow(
             )
         },
         modifier = Modifier.testTag(SETTINGS_VOICE_ROW_TAG).clickable { openDialog = true },
-    )
+    ) {
+        Text(stringResource(R.string.pref_voice_title))
+    }
     if (openDialog) {
         AlertDialog(
             onDismissRequest = { openDialog = false },
@@ -225,10 +228,15 @@ private fun VoiceSliderRow(
     onValueChanged: (Int) -> Unit,
     testTag: String,
 ) {
-    // Local slider state: commit through the repository setter only
-    // when the drag finishes. The local value resets when
-    // the setting changes externally.
-    var localValue by remember(value) { mutableFloatStateOf(value.toFloat()) }
+
+    val sliderState =
+        remember(value) {
+            SliderState(
+                value = value.toFloat(),
+                trackRange = 0f..200f,
+            )
+        }
+
     // The title on top, the slider full-width below - not in the
     // ListItem trailing slot, which squeezes the title.
     Column(
@@ -240,17 +248,13 @@ private fun VoiceSliderRow(
             modifier = Modifier.padding(bottom = 4.dp),
         )
         Slider(
-            value = localValue,
-            onValueChange = { localValue = it },
-            onValueChangeFinished = {
-                val roundedValue = localValue.roundToInt()
-                // Snap the thumb to the rounded value even when the
-                // write is a no-op (the drag ended on the stored
-                // value).
-                localValue = roundedValue.toFloat()
-                onValueChanged(roundedValue)
+            state = sliderState,
+            onValueChange = { newValue ->
+                sliderState.value = newValue
             },
-            valueRange = 0f..200f,
+            onValueChangeFinished = {
+                onValueChanged(sliderState.value.roundToInt())
+            },
             modifier =
                 Modifier.fillMaxWidth().semantics { contentDescription = title }.testTag(testTag),
         )

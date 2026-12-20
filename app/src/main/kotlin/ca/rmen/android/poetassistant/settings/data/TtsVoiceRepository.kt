@@ -23,6 +23,7 @@ import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import android.text.Html
+import android.text.Html.FROM_HTML_MODE_COMPACT
 import android.util.Log
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
@@ -127,6 +128,7 @@ constructor(
                         country,
                         gender,
                     ),
+                    FROM_HTML_MODE_COMPACT,
                 )
             country.isNotEmpty() ->
                 // We have a country and no gender
@@ -137,16 +139,19 @@ constructor(
                         country,
                         voiceId,
                     ),
+                    FROM_HTML_MODE_COMPACT,
                 )
             gender != null ->
                 // We have a gender but no country
                 Html.fromHtml(
                     context.getString(R.string.pref_voice_value_without_country, language, gender),
+                    FROM_HTML_MODE_COMPACT,
                 )
             else ->
                 // We have neither gender nor country.
                 Html.fromHtml(
                     context.getString(R.string.pref_voice_value_without_country, language, voiceId),
+                    FROM_HTML_MODE_COMPACT,
                 )
         }
     }

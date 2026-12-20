@@ -19,17 +19,17 @@
 
 package ca.rmen.android.poetassistant.settings
 
+import android.app.Application
+import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.ActivityInfo
-import android.content.pm.ApplicationInfo
-import android.content.pm.ResolveInfo
+import android.content.IntentFilter
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import ca.rmen.android.poetassistant.Environment
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
@@ -64,6 +64,7 @@ class SettingsScrreenTest {
 
     @Test
     fun testSystemSettings() {
+        val applicationContext = ApplicationProvider.getApplicationContext<Application>()
         openMenuItem(composeTestRule, R.string.action_settings)
         composeTestRule.waitForIdle()
         composeTestRule
@@ -71,25 +72,22 @@ class SettingsScrreenTest {
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()
-        val nextIntent = Shadows.shadowOf(Environment.getApplication()).nextStartedActivity
+        val nextIntent = Shadows.shadowOf(applicationContext).nextStartedActivity
         Assert.assertNotNull(nextIntent)
         Assert.assertEquals(SYSTEM_TTS_SETTINGS_INTENT, nextIntent.action)
     }
 
-    // https://stackoverflow.com/questions/21638455/add-resolve-info-to-robolectric-package-manager
     private fun mockSystemSettingsApp() {
-        val packageManager = Shadows.shadowOf(Environment.getApplication().packageManager)
-        val intent = Intent(SYSTEM_TTS_SETTINGS_INTENT)
+        val applicationContext = ApplicationProvider.getApplicationContext<Application>()
+        val shadowPackageManager = Shadows.shadowOf(applicationContext.packageManager)
 
-        val info = ResolveInfo()
-        info.isDefault = true
-
-        val applicationInfo = ApplicationInfo()
-        applicationInfo.packageName = "com.example"
-        info.activityInfo = ActivityInfo()
-        info.activityInfo.applicationInfo = applicationInfo
-        info.activityInfo.name = "Example"
-
-        packageManager.addResolveInfoForIntent(intent, info)
+        val componentName = ComponentName("com.example", "com.example.Example")
+        shadowPackageManager.addActivityIfNotPresent(componentName)
+        shadowPackageManager.addIntentFilterForActivity(
+            componentName,
+            IntentFilter(SYSTEM_TTS_SETTINGS_INTENT).apply {
+                addCategory(Intent.CATEGORY_DEFAULT)
+            },
+        )
     }
 }
