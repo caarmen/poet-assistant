@@ -33,6 +33,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestUiUtils.openMenuItem
+import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_SYSTEM_TTS_SETTINGS_ROW_TAG
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -49,7 +50,9 @@ import org.robolectric.annotation.Config
 @Config(application = HiltTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class SettingsScrreenTest {
-    @get:Rule(order = 1) val hiltTestRule = HiltAndroidRule(this)
+    @get:Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1) val cleanupTestRule = CleanupTestRule()
 
     @get:Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
 
