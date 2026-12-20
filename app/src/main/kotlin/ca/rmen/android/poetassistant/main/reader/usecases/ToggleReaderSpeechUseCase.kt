@@ -67,7 +67,7 @@ constructor(
             Result.Stopped
         } else {
             val ttsState = tts.getTtsState()
-            if (ttsState?.currentStatus == TtsState.TtsStatus.INITIALIZED) {
+            if (ttsState.currentStatus == TtsState.TtsStatus.INITIALIZED) {
                 speakTextUseCase(extractTextToSpeak(text, selection))
                 Result.Spoken
             } else {

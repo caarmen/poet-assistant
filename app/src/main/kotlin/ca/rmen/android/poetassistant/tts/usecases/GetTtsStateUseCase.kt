@@ -37,9 +37,9 @@ constructor(
 ) {
 
     /** The flow of TTS state changes. */
-    operator fun invoke(): Flow<TtsState?> = tts.ttsFlow
+    operator fun invoke(): Flow<TtsState> = tts.ttsFlow
 
     /** The current TTS state, for initial UI state. */
-    val current: TtsState?
+    val current: TtsState
         get() = tts.getTtsState()
 }

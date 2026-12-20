@@ -58,9 +58,9 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.timeout
 import kotlinx.coroutines.launch
+import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.lessThan
-import org.junit.Assert.assertThat
 import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
@@ -202,7 +202,7 @@ class ATtsTest {
         val tts = getTts()
         val job = scope.launch {
             tts.ttsFlow
-                .filter { it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
+                .filter { it.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
                 .timeout(30.seconds)
                 .first()
             timeUtteranceCompleted = System.currentTimeMillis()
@@ -221,7 +221,7 @@ class ATtsTest {
         val tts = getTts()
         val job = scope.launch {
             tts.ttsFlow
-                .filter { it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
+                .filter { it.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
                 .timeout(30.seconds)
                 .first()
             timeUtteranceCompleted = System.currentTimeMillis()

@@ -22,12 +22,12 @@ package ca.rmen.android.poetassistant.tts
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import android.text.TextUtils
 import android.util.Log
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.di.qualifiers.MainDispatcher
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.SettingsRepository
+import ca.rmen.android.poetassistant.tts.TtsState.TtsStatus
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,10 +37,11 @@ import kotlin.concurrent.atomics.decrementAndFetch
 import kotlin.math.max
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 @Singleton
 class Tts
@@ -51,69 +52,56 @@ constructor(
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) {
     companion object {
-        private var TAG = Constants.TAG + Tts::class.java.simpleName
+        private val TAG = Constants.TAG + Tts::class.java.simpleName
         private const val PAUSE_DURATION_MS = 500L
         private const val MIN_VOICE_PITCH = 0.25f
         private const val MIN_VOICE_SPEED = 0.25f
     }
 
-    private val scope = CoroutineScope(mainDispatcher)
+    private val scope = CoroutineScope(mainDispatcher + SupervisorJob())
 
-    private var mTextToSpeech: TextToSpeech? = null
-    private var mTtsStatus = TextToSpeech.ERROR
+    private var textToSpeech: TextToSpeech? = null
+    private val readyTextToSpeech: TextToSpeech?
+        get() = textToSpeech.takeIf { ttsStatus == TextToSpeech.SUCCESS }
 
-    // The last voice/speed/pitch applied to the engine. The flow
-    // collectors compare against these to re-apply only what changed.
-    private var mVoice: String? = null
-    private var mVoiceSpeed = 0
-    private var mVoicePitch = 0
+    private var ttsStatus = TextToSpeech.ERROR
 
-    private val mUtteranceListener = UtteranceListener()
-    private val mInitListener = TtsInitListener()
+    private val utteranceListener = UtteranceListener()
 
-    private val collectorJobs = mutableListOf<Job>()
-
-    val ttsFlow: Flow<TtsState?>
-        field = MutableSharedFlow<TtsState?>(replay = 1, extraBufferCapacity = 10)
+    val ttsFlow: Flow<TtsState>
+        field = MutableSharedFlow<TtsState>(replay = 1, extraBufferCapacity = 10)
 
     @OptIn(ExperimentalAtomicApi::class) private val utteranceCount = AtomicInt(0)
 
     init {
-        collectorJobs += scope.launch {
-            settingsRepository.voiceFlow.collect { voice ->
-                if (isReady() && voice != mVoice) useVoiceFromSettings()
-            }
-        }
-        collectorJobs += scope.launch {
-            settingsRepository.voiceSpeedFlow.collect { speed ->
-                if (isReady() && speed != mVoiceSpeed) setVoiceSpeedFromSettings()
-            }
-        }
-        collectorJobs += scope.launch {
-            settingsRepository.voicePitchFlow.collect { pitch ->
-                if (isReady() && pitch != mVoicePitch) setVoicePitchFromSettings()
-            }
-        }
-        init()
+        settingsRepository.voiceFlow
+            .onEach { readyTextToSpeech?.applyVoice(voiceId = it) }
+            .launchIn(scope)
+        settingsRepository.voiceSpeedFlow
+            .onEach { readyTextToSpeech?.applySpeed(percent = it) }
+            .launchIn(scope)
+        settingsRepository.voicePitchFlow
+            .onEach { readyTextToSpeech?.applyPitch(percent = it) }
+            .launchIn(scope)
+        initTextToSpeech()
     }
 
-    private fun init() {
-        Log.v(TAG, "init: initListener = $mInitListener")
+    private fun initTextToSpeech() {
+        Log.v(TAG, "init")
         ttsFlow.tryEmit(
             TtsState(
                 previousStatus = null,
-                currentStatus = TtsState.TtsStatus.INITIALIZED,
-                utteranceId = null,
+                currentStatus = TtsStatus.INITIALIZED,
             ),
         )
-        mTextToSpeech = TextToSpeech(context, mInitListener)
-        mTextToSpeech?.setOnUtteranceProgressListener(mUtteranceListener)
+        textToSpeech =
+            TextToSpeech(context) { status -> onTtsStatus(status) }
+                .apply {
+                    setOnUtteranceProgressListener(utteranceListener)
+                }
     }
 
-    fun getTextToSpeech(): TextToSpeech? {
-        if (isReady()) return mTextToSpeech
-        return null
-    }
+    fun getTextToSpeech(): TextToSpeech? = readyTextToSpeech
 
     /**
      * Force a reinitialization of the TextToSpeech. One use case: if the user changed the default
@@ -122,23 +110,27 @@ constructor(
     fun restart() {
         Log.v(TAG, "restart")
         shutdown()
-        init()
+        initTextToSpeech()
     }
 
-    fun getTtsState(): TtsState? = ttsFlow.replayCache.last()
+    fun getTtsState(): TtsState = ttsFlow.replayCache.last()
 
-    fun isSpeaking(): Boolean = isReady() && mTextToSpeech!!.isSpeaking
+    fun isSpeaking(): Boolean = readyTextToSpeech?.isSpeaking == true
 
     @OptIn(ExperimentalAtomicApi::class)
     fun speak(text: String) {
-        if (!isReady()) return
+        val tts = readyTextToSpeech ?: return
         val splitText = TtsSplitter.split(text)
         utteranceCount.store(splitText.size)
         splitText.forEach {
-            if (TextUtils.isEmpty(it)) {
-                mTextToSpeech?.playSilentUtterance(PAUSE_DURATION_MS, TextToSpeech.QUEUE_ADD, TAG)
+            if (it.isEmpty()) {
+                tts.playSilentUtterance(
+                    PAUSE_DURATION_MS,
+                    TextToSpeech.QUEUE_ADD,
+                    TAG,
+                )
             } else {
-                mTextToSpeech?.speak(it, TextToSpeech.QUEUE_ADD, null, TAG)
+                tts.speak(it, TextToSpeech.QUEUE_ADD, null, TAG)
             }
         }
     }
@@ -148,109 +140,60 @@ constructor(
         coroutineScope: CoroutineScope,
         ioDispatcher: CoroutineDispatcher,
     ) {
-        if (!isReady()) return
+        val tts = readyTextToSpeech ?: return
         val poemAudioExport = PoemAudioExport(context, this)
-        poemAudioExport.speakToFile(mTextToSpeech!!, text, coroutineScope, ioDispatcher)
+        poemAudioExport.speakToFile(tts, text, coroutineScope, ioDispatcher)
     }
 
     fun stop() {
-        mTextToSpeech?.stop()
+        readyTextToSpeech?.stop()
     }
 
     fun shutdown() {
-        collectorJobs.forEach { it.cancel() }
-        collectorJobs.clear()
-        mTextToSpeech?.let {
+        textToSpeech?.let {
             it.setOnUtteranceProgressListener(null)
-            @Suppress("DEPRECATION") it.setOnUtteranceCompletedListener(null)
             it.shutdown()
-            mTtsStatus = TextToSpeech.ERROR
+            ttsStatus = TextToSpeech.ERROR
             ttsFlow.tryEmit(
-                TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.UNINITIALIZED, null),
+                TtsState(TtsStatus.INITIALIZED, TtsStatus.UNINITIALIZED),
             )
-            mTextToSpeech = null
+            textToSpeech = null
         }
     }
 
-    private fun useVoiceFromSettings() {
-        mVoice = settingsRepository.getVoice()
-        useVoice(mTextToSpeech, mVoice)
-    }
+    private fun onTtsStatus(status: Int) {
+        Log.v(TAG, "onInit: status = $status")
+        ttsStatus = status
 
-    private fun setVoiceSpeedFromSettings() {
-        mVoiceSpeed = settingsRepository.getVoiceSpeed()
-        mTextToSpeech?.setSpeechRate(max(MIN_VOICE_SPEED, mVoiceSpeed / 100f))
-    }
-
-    private fun setVoicePitchFromSettings() {
-        mVoicePitch = settingsRepository.getVoicePitch()
-        mTextToSpeech?.setPitch(max(MIN_VOICE_PITCH, mVoicePitch / 100f))
-    }
-
-    private fun useVoice(textToSpeech: TextToSpeech?, voiceId: String?) {
-        if (textToSpeech != null) {
-            try {
-                if (voiceId == null || Settings.VOICE_SYSTEM == voiceId) {
-                    textToSpeech.voice = textToSpeech.defaultVoice
-                    Log.v(TAG, "Using default voice ${textToSpeech.defaultVoice}")
-                } else {
-                    textToSpeech.voice =
-                        textToSpeech.voices
-                            .asSequence()
-                            .filter { voice ->
-                                voiceId == voice.name
-                            }
-                            // If the user changed the tts engine in the system settings, we may not
-                            // find
-                            // the previous voice they selected.
-                            .elementAtOrElse(0) { textToSpeech.defaultVoice }
-                    Log.v(TAG, "Using voice ${textToSpeech.voice}")
-                }
-            } catch (t: Throwable) {
-                // This happens if I choose "SoundAbout TTS" as the preferred engine.
-                // That implementation throws a NullPointerException.
-                Log.w(TAG, "Couldn't load the tts voices: ${t.message}", t)
+        if (status == TextToSpeech.SUCCESS) {
+            readyTextToSpeech?.run {
+                applyVoice(settingsRepository.getVoice())
+                applySpeed(settingsRepository.getVoiceSpeed())
+                applyPitch(settingsRepository.getVoicePitch())
             }
-        }
-    }
-
-    private fun isReady() = mTextToSpeech != null && mTtsStatus == TextToSpeech.SUCCESS
-
-    private inner class TtsInitListener : TextToSpeech.OnInitListener {
-        override fun onInit(status: Int) {
-            Log.v(TAG, "onInit: status = $status")
-            mTtsStatus = status
-            useVoiceFromSettings()
-
-            if (status == TextToSpeech.SUCCESS) {
-                setVoiceSpeedFromSettings()
-                setVoicePitchFromSettings()
-                ttsFlow.tryEmit(
-                    TtsState(
-                        TtsState.TtsStatus.UNINITIALIZED,
-                        TtsState.TtsStatus.INITIALIZED,
-                        null,
-                    ),
-                )
-                ttsFlow.tryEmit(
-                    TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.INITIALIZED, null),
-                )
-            } else {
-                ttsFlow.tryEmit(
-                    TtsState(
-                        TtsState.TtsStatus.UNINITIALIZED,
-                        TtsState.TtsStatus.UNINITIALIZED,
-                        null,
-                    ),
-                )
-            }
+            ttsFlow.tryEmit(
+                TtsState(
+                    TtsStatus.UNINITIALIZED,
+                    TtsStatus.INITIALIZED,
+                ),
+            )
+            ttsFlow.tryEmit(
+                TtsState(TtsStatus.INITIALIZED, TtsStatus.INITIALIZED),
+            )
+        } else {
+            ttsFlow.tryEmit(
+                TtsState(
+                    TtsStatus.UNINITIALIZED,
+                    TtsStatus.UNINITIALIZED,
+                ),
+            )
         }
     }
 
     private inner class UtteranceListener : UtteranceProgressListener() {
         override fun onStart(utteranceId: String) {
             ttsFlow.tryEmit(
-                TtsState(TtsState.TtsStatus.INITIALIZED, TtsState.TtsStatus.SPEAKING, utteranceId),
+                TtsState(TtsStatus.INITIALIZED, TtsStatus.SPEAKING, utteranceId),
             )
         }
 
@@ -260,12 +203,10 @@ constructor(
         override fun onError(utteranceId: String) = onUtteranceError(utteranceId)
 
         override fun onError(utteranceId: String, errorCode: Int) {
-            super.onError(utteranceId, errorCode)
             onUtteranceError(utteranceId)
         }
 
         override fun onStop(utteranceId: String, interrupted: Boolean) {
-            super.onStop(utteranceId, interrupted)
             onUtteranceCompleted(utteranceId)
         }
 
@@ -276,16 +217,15 @@ constructor(
                 utteranceCount.store(0)
                 ttsFlow.tryEmit(
                     TtsState(
-                        TtsState.TtsStatus.SPEAKING,
-                        TtsState.TtsStatus.UTTERANCE_COMPLETE,
+                        TtsStatus.SPEAKING,
+                        TtsStatus.UTTERANCE_COMPLETE,
                         utteranceId,
                     ),
                 )
                 ttsFlow.tryEmit(
                     TtsState(
-                        TtsState.TtsStatus.UTTERANCE_COMPLETE,
-                        TtsState.TtsStatus.INITIALIZED,
-                        null,
+                        TtsStatus.UTTERANCE_COMPLETE,
+                        TtsStatus.INITIALIZED,
                     ),
                 )
             }
@@ -296,18 +236,38 @@ constructor(
             utteranceCount.store(0)
             ttsFlow.tryEmit(
                 TtsState(
-                    TtsState.TtsStatus.SPEAKING,
-                    TtsState.TtsStatus.UTTERANCE_ERROR,
+                    TtsStatus.SPEAKING,
+                    TtsStatus.UTTERANCE_ERROR,
                     utteranceId,
                 ),
             )
             ttsFlow.tryEmit(
                 TtsState(
-                    TtsState.TtsStatus.UTTERANCE_ERROR,
-                    TtsState.TtsStatus.INITIALIZED,
+                    TtsStatus.UTTERANCE_ERROR,
+                    TtsStatus.INITIALIZED,
                     utteranceId,
                 ),
             )
         }
+    }
+
+    private fun TextToSpeech.applyVoice(voiceId: String?) {
+        try {
+            val default = defaultVoice
+            voice =
+                if (voiceId == null || voiceId == Settings.VOICE_SYSTEM) default
+                else voices.firstOrNull { it.name == voiceId } ?: default
+        } catch (t: Throwable) {
+            // Some engines (e.g. SoundAbout TTS) throw an NPE here
+            Log.w(TAG, "Couldn't load the tts voices: ${t.message}", t)
+        }
+    }
+
+    private fun TextToSpeech.applySpeed(percent: Int) {
+        setSpeechRate(max(MIN_VOICE_SPEED, percent / 100f))
+    }
+
+    private fun TextToSpeech.applyPitch(percent: Int) {
+        setPitch(max(MIN_VOICE_PITCH, percent / 100f))
     }
 }

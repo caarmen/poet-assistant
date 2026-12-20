@@ -22,7 +22,7 @@ package ca.rmen.android.poetassistant.tts
 data class TtsState(
     val previousStatus: TtsStatus?,
     val currentStatus: TtsStatus,
-    val utteranceId: String?,
+    val utteranceId: String? = null,
 ) {
     enum class TtsStatus {
         UNINITIALIZED,

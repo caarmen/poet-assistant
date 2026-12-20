@@ -70,13 +70,13 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
             coroutineScope.launch {
                 val ttsState =
                     mTts.ttsFlow.first {
-                        (it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE ||
-                            it?.currentStatus == TtsState.TtsStatus.UTTERANCE_ERROR) &&
+                        (it.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE ||
+                            it.currentStatus == TtsState.TtsStatus.UTTERANCE_ERROR) &&
                             it.utteranceId == TEMP_AUDIO_FILE
                     }
                 val audioFile = getAudioFile()
                 if (
-                    ttsState?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE &&
+                    ttsState.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE &&
                         audioFile != null &&
                         audioFile.exists()
                 )

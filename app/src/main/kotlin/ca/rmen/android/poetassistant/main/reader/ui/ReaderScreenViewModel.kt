@@ -321,10 +321,10 @@ constructor(
      * The play button rules: TTS initialized + non-empty text → play; TTS speaking → stop; anything
      * else → disabled.
      */
-    private fun toPlayButtonState(ttsState: TtsState?, poemText: String): PlayButtonState {
-        return if (ttsState?.currentStatus == TtsState.TtsStatus.INITIALIZED) {
+    private fun toPlayButtonState(ttsState: TtsState, poemText: String): PlayButtonState {
+        return if (ttsState.currentStatus == TtsState.TtsStatus.INITIALIZED) {
             if (poemText.isEmpty()) PlayButtonState.PLAY_DISABLED else PlayButtonState.PLAY_ENABLED
-        } else if (ttsState?.currentStatus == TtsState.TtsStatus.SPEAKING) {
+        } else if (ttsState.currentStatus == TtsState.TtsStatus.SPEAKING) {
             PlayButtonState.STOP
         } else {
             PlayButtonState.PLAY_DISABLED

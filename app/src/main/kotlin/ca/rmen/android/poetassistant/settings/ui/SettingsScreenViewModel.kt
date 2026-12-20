@@ -47,7 +47,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -94,7 +93,7 @@ constructor(
             ) { settings, ttsState, voices ->
                 SettingsScreenState(
                     settings = settings,
-                    isSpeaking = ttsState?.currentStatus == TtsState.TtsStatus.SPEAKING,
+                    isSpeaking = ttsState.currentStatus == TtsState.TtsStatus.SPEAKING,
                     voices = voices,
                 )
             }
@@ -104,7 +103,7 @@ constructor(
                 initialValue =
                     SettingsScreenState(
                         settings = settingsRepository.settingsFlow.value,
-                        isSpeaking = ttsState.value?.currentStatus == TtsState.TtsStatus.SPEAKING,
+                        isSpeaking = ttsState.value.currentStatus == TtsState.TtsStatus.SPEAKING,
                         voices = emptyList(),
                     ),
             )
@@ -129,7 +128,7 @@ constructor(
             // state: when the screen opens with TTS already
             // initialized, the first collected state is that
             // (INITIALIZED, INITIALIZED) state.
-            getTtsStateUseCase().filterNotNull().collect { onTtsState(it) }
+            getTtsStateUseCase().collect { onTtsState(it) }
         }
 
         // WOTD side effect: the settings-flow collector is the single
