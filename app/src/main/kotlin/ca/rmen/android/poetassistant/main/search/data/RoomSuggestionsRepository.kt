@@ -20,29 +20,34 @@
 package ca.rmen.android.poetassistant.main.search.data
 
 import android.text.TextUtils
+import ca.rmen.android.poetassistant.UserDb
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
+import ca.rmen.android.poetassistant.main.search.Entry
+import ca.rmen.android.poetassistant.main.search.Source
+import ca.rmen.android.poetassistant.main.search.SuggestionsRepository
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-enum class Source {
-    HISTORY,
-    DICTIONARY,
-}
-
-data class Entry(val source: Source, val word: String)
-
-class SuggestionsRepository(
-    private val suggestionDao: SuggestionDao,
+@Singleton
+class RoomSuggestionsRepository
+@Inject
+constructor(
+    userDb: UserDb,
     private val embeddedDb: EmbeddedDb,
-    private val ioDispatcher: CoroutineDispatcher,
-) {
+    @IODispatcher private val ioDispatcher: CoroutineDispatcher,
+) : SuggestionsRepository {
 
     companion object {
         private const val MAX_PREFIX_MATCHES = 10
     }
 
-    suspend fun getSuggestions(filter: String?): List<Entry> {
+    private val suggestionDao = userDb.suggestionDao()
+
+    override suspend fun getSuggestions(filter: String?): List<Entry> {
         return withContext(ioDispatcher) {
             val history =
                 suggestionDao
@@ -65,12 +70,12 @@ class SuggestionsRepository(
         }
     }
 
-    suspend fun addSuggestion(suggestion: String) =
+    override suspend fun addSuggestion(suggestion: String) =
         withContext(ioDispatcher) {
             suggestionDao.insertAll(Suggestion(suggestion))
         }
 
-    suspend fun clear() =
+    override suspend fun clear() =
         withContext(ioDispatcher) {
             suggestionDao.deleteAll()
         }
