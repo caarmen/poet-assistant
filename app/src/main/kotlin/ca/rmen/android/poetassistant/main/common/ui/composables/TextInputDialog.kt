@@ -88,5 +88,6 @@ fun TextInputDialog(
             }
         },
         onDismissRequest = onDismiss,
+        modifier = modifier,
     )
 }
