@@ -19,9 +19,10 @@
 
 package ca.rmen.android.poetassistant.main.favorites
 
+import android.app.Application
 import android.net.Uri
 import androidx.room.Room
-import ca.rmen.android.poetassistant.Environment
+import androidx.test.core.app.ApplicationProvider
 import ca.rmen.android.poetassistant.UserDb
 import ca.rmen.android.poetassistant.main.favorites.data.RoomFavoritesRepository
 import java.io.BufferedWriter
@@ -45,9 +46,10 @@ class TestFavoritesRepository {
     @Test
     @Throws(Exception::class)
     fun importTest() = runTest {
+        val applicationContext = ApplicationProvider.getApplicationContext<Application>()
         val db =
             Room.databaseBuilder(
-                    Environment.getApplication(),
+                    applicationContext,
                     UserDb::class.java,
                     "userdata.db",
                 )
@@ -56,15 +58,14 @@ class TestFavoritesRepository {
                 .build()
         val favoritesRepository =
             RoomFavoritesRepository(
-                Environment.getApplication(),
+                applicationContext,
                 StandardTestDispatcher(testScheduler),
                 db,
             )
         var favoriteWords = favoritesRepository.getFavorites()
         assertEquals(0, favoriteWords.size)
         val uri = createFavoritesFile()
-        shadowOf(Environment.getApplication().contentResolver)
-            .registerInputStream(uri, openInputStream(uri))
+        shadowOf(applicationContext.contentResolver).registerInputStream(uri, openInputStream(uri))
         favoritesRepository.importFavorites(uri)
         favoriteWords = favoritesRepository.getFavorites()
         assertEquals(2, favoriteWords.size)
@@ -73,9 +74,9 @@ class TestFavoritesRepository {
 
     @Throws(Exception::class)
     private fun createFavoritesFile(): Uri {
+        val applicationContext = ApplicationProvider.getApplicationContext<Application>()
         ShadowEnvironment.setExternalStorageState(android.os.Environment.MEDIA_MOUNTED)
-        val file =
-            File(Environment.getApplication().getExternalFilesDir(null), "my-favorite-words.txt")
+        val file = File(applicationContext.getExternalFilesDir(null), "my-favorite-words.txt")
         val writer = BufferedWriter(OutputStreamWriter(FileOutputStream(file)))
         writer.write("hello")
         writer.newLine()
