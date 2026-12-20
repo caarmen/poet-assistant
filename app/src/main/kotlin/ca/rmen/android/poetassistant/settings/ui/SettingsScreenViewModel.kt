@@ -127,7 +127,7 @@ constructor(
             // collectors, and the Tts constructor always emits one
             // state: when the screen opens with TTS already
             // initialized, the first collected state is that
-            // (INITIALIZED, INITIALIZED) state.
+            // INITIALIZED state.
             getTtsStateUseCase().collect { onTtsState(it) }
         }
 

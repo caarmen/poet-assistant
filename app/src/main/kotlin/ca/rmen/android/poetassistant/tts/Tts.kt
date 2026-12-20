@@ -90,7 +90,6 @@ constructor(
         Log.v(TAG, "init")
         ttsFlow.tryEmit(
             TtsState(
-                previousStatus = null,
                 currentStatus = TtsStatus.INITIALIZED,
             ),
         )
@@ -155,7 +154,7 @@ constructor(
             it.shutdown()
             ttsStatus = TextToSpeech.ERROR
             ttsFlow.tryEmit(
-                TtsState(TtsStatus.INITIALIZED, TtsStatus.UNINITIALIZED),
+                TtsState(TtsStatus.UNINITIALIZED),
             )
             textToSpeech = null
         }
@@ -173,17 +172,12 @@ constructor(
             }
             ttsFlow.tryEmit(
                 TtsState(
-                    TtsStatus.UNINITIALIZED,
                     TtsStatus.INITIALIZED,
                 ),
-            )
-            ttsFlow.tryEmit(
-                TtsState(TtsStatus.INITIALIZED, TtsStatus.INITIALIZED),
             )
         } else {
             ttsFlow.tryEmit(
                 TtsState(
-                    TtsStatus.UNINITIALIZED,
                     TtsStatus.UNINITIALIZED,
                 ),
             )
@@ -193,7 +187,7 @@ constructor(
     private inner class UtteranceListener : UtteranceProgressListener() {
         override fun onStart(utteranceId: String) {
             ttsFlow.tryEmit(
-                TtsState(TtsStatus.INITIALIZED, TtsStatus.SPEAKING, utteranceId),
+                TtsState(TtsStatus.SPEAKING, utteranceId),
             )
         }
 
@@ -217,14 +211,12 @@ constructor(
                 utteranceCount.store(0)
                 ttsFlow.tryEmit(
                     TtsState(
-                        TtsStatus.SPEAKING,
                         TtsStatus.UTTERANCE_COMPLETE,
                         utteranceId,
                     ),
                 )
                 ttsFlow.tryEmit(
                     TtsState(
-                        TtsStatus.UTTERANCE_COMPLETE,
                         TtsStatus.INITIALIZED,
                     ),
                 )
@@ -236,14 +228,12 @@ constructor(
             utteranceCount.store(0)
             ttsFlow.tryEmit(
                 TtsState(
-                    TtsStatus.SPEAKING,
                     TtsStatus.UTTERANCE_ERROR,
                     utteranceId,
                 ),
             )
             ttsFlow.tryEmit(
                 TtsState(
-                    TtsStatus.UTTERANCE_ERROR,
                     TtsStatus.INITIALIZED,
                     utteranceId,
                 ),
