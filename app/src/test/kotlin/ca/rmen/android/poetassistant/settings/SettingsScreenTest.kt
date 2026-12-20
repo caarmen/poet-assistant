@@ -49,7 +49,7 @@ import org.robolectric.annotation.Config
 @HiltAndroidTest
 @Config(application = HiltTestApplication::class)
 @RunWith(AndroidJUnit4::class)
-class SettingsScrreenTest {
+class SettingsScreenTest {
     @get:Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1) val cleanupTestRule = CleanupTestRule()
