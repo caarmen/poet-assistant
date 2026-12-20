@@ -102,6 +102,7 @@ object ActivityTestRules {
             // This sometimes happens on the first instrumentation test run in the suite
             Log.v(TAG, "Failed to cancel work manager on activity finished")
         }
+        WorkManagerTestInitHelper.closeWorkDatabase()
         cleanup(targetContext)
         val entryPoint = EntryPointAccessors.fromApplication(targetContext.applicationContext, ActivityTestRulesEntryPoint::class.java)
         getInstrumentation().runOnMainSync { entryPoint.tts().shutdown() }
