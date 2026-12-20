@@ -20,6 +20,7 @@
 package ca.rmen.android.poetassistant.main
 
 import android.content.Intent
+import android.graphics.Color.TRANSPARENT
 import android.media.AudioManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -95,6 +96,7 @@ open class MainActivityImpl : ComponentActivity() {
 
         setContent {
             val backStack = backStackFlow.collectAsStateWithLifecycle()
+            val onMainScreen = backStack.value.lastOrNull() == Main
             val theme by mainScreenViewModel.theme.collectAsStateWithLifecycle()
             val darkTheme =
                 when (theme) {
@@ -102,15 +104,25 @@ open class MainActivityImpl : ComponentActivity() {
                     Theme.LIGHT -> false
                     Theme.AUTO -> isSystemInDarkTheme()
                 }
-            DisposableEffect(darkTheme) {
+            DisposableEffect(darkTheme, onMainScreen) {
                 enableEdgeToEdge(
                     statusBarStyle =
-                        if (darkTheme)
-                            SystemBarStyle.light(
-                                android.graphics.Color.TRANSPARENT,
-                                android.graphics.Color.TRANSPARENT,
-                            )
-                        else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+                        when {
+                            onMainScreen && darkTheme ->
+                                SystemBarStyle.light(
+                                    TRANSPARENT,
+                                    TRANSPARENT,
+                                ) // dark icons on light primary
+                            onMainScreen ->
+                                SystemBarStyle.dark(TRANSPARENT) // light icons on dark primary
+                            darkTheme ->
+                                SystemBarStyle.dark(TRANSPARENT) // light icons on dark surface
+                            else ->
+                                SystemBarStyle.light(
+                                    TRANSPARENT,
+                                    TRANSPARENT,
+                                ) // dark icons on light surface
+                        },
                     navigationBarStyle =
                         SystemBarStyle.auto(
                             android.graphics.Color.argb(0xe6, 0xff, 0xff, 0xff),
