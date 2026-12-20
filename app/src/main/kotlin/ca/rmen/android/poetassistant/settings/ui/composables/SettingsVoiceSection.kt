@@ -109,7 +109,6 @@ fun SettingsVoiceSection(
             testTag = SETTINGS_VOICE_PITCH_SLIDER_TAG,
         )
         ListItem(
-            headlineContent = { Text(stringResource(R.string.pref_voice_preview_title)) },
             supportingContent = { Text(stringResource(R.string.pref_voice_preview_summary)) },
             leadingContent = {
                 Icon(
@@ -119,10 +118,11 @@ fun SettingsVoiceSection(
             },
             modifier =
                 Modifier.testTag(SETTINGS_VOICE_PREVIEW_ROW_TAG).clickable { onPreviewClicked() },
-        )
+        ) {
+            Text(stringResource(R.string.pref_voice_preview_title))
+        }
         if (showSystemTtsSettingsRow) {
             ListItem(
-                headlineContent = { Text(stringResource(R.string.pref_system_tts_settings_title)) },
                 supportingContent = {
                     Text(stringResource(R.string.pref_system_tts_settings_description))
                 },
@@ -136,7 +136,9 @@ fun SettingsVoiceSection(
                     Modifier.testTag(SETTINGS_SYSTEM_TTS_SETTINGS_ROW_TAG).clickable {
                         onOpenSystemTtsSettings()
                     },
-            )
+            ) {
+                Text(stringResource(R.string.pref_system_tts_settings_title))
+            }
         }
     }
 }
@@ -149,7 +151,6 @@ private fun VoicePickerRow(
 ) {
     var openDialog by remember { mutableStateOf(false) }
     ListItem(
-        headlineContent = { Text(stringResource(R.string.pref_voice_title)) },
         supportingContent = {
             Text(voices.findVoiceLabel(selectedVoiceId))
         },
@@ -160,7 +161,9 @@ private fun VoicePickerRow(
             )
         },
         modifier = Modifier.testTag(SETTINGS_VOICE_ROW_TAG).clickable { openDialog = true },
-    )
+    ) {
+        Text(stringResource(R.string.pref_voice_title))
+    }
     if (openDialog) {
         AlertDialog(
             onDismissRequest = { openDialog = false },

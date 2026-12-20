@@ -52,7 +52,6 @@ fun SettingsSwitchRow(
     leadingContent: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = description?.let { desc -> { Text(desc) } },
         leadingContent = leadingContent,
         trailingContent = {
@@ -69,5 +68,7 @@ fun SettingsSwitchRow(
                     role = Role.Switch,
                     onValueChange = onCheckedChange,
                 ),
-    )
+    ) {
+        Text(title)
+    }
 }

@@ -50,7 +50,6 @@ fun SuggestionItem(
     modifier: Modifier = Modifier,
 ) {
     ListItem(
-        headlineContent = { Text(suggestion.word) },
         leadingContent = {
             Icon(
                 painter = painterResource(suggestion.iconResource),
@@ -61,5 +60,7 @@ fun SuggestionItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier =
             modifier.testTag(SEARCH_SUGGESTION_ITEM_TAG).clickable { onClick(suggestion.word) },
-    )
+    ) {
+        Text(suggestion.word)
+    }
 }

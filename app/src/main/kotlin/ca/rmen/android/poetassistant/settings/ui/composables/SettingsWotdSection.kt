@@ -95,9 +95,6 @@ private fun WotdNotificationPriorityRow(
 ) {
     var openMenu by remember { mutableStateOf(false) }
     ListItem(
-        headlineContent = {
-            Text(stringResource(R.string.wotd_setting_system_notification_priority_title))
-        },
         supportingContent = {
             Text(stringResource(R.string.wotd_setting_system_notification_priority_summary))
         },
@@ -111,7 +108,9 @@ private fun WotdNotificationPriorityRow(
             Modifier.testTag(SETTINGS_WOTD_NOTIFICATION_PRIORITY_ROW_TAG)
                 .alpha(if (enabled) 1f else 0.38f)
                 .clickable(enabled = enabled) { openMenu = true },
-    )
+    ) {
+        Text(stringResource(R.string.wotd_setting_system_notification_priority_title))
+    }
     Box {
         DropdownMenu(
             expanded = openMenu,
