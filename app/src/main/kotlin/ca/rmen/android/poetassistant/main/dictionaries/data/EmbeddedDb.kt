@@ -135,8 +135,6 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     private val lock = ReentrantLock()
     private var mDbRestoreAttemptCount = 0
 
-    fun isLoaded(): Boolean = getDb() != null
-
     private fun getDb(): SQLiteDatabase? {
         open()
         return mDb
