@@ -32,6 +32,12 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.about.ui.composables.ABOUT_LICENSE_APP_ROW_TAG
+import ca.rmen.android.poetassistant.about.ui.composables.ABOUT_LICENSE_DICTIONARY_ROW_TAG
+import ca.rmen.android.poetassistant.about.ui.composables.ABOUT_LICENSE_GOOGLE_NGRAM_ROW_TAG
+import ca.rmen.android.poetassistant.about.ui.composables.ABOUT_LICENSE_RHYMER_ROW_TAG
+import ca.rmen.android.poetassistant.about.ui.composables.ABOUT_LICENSE_THESAURUS_ROW_TAG
+import ca.rmen.android.poetassistant.about.ui.composables.ABOUT_SOURCE_CODE_ROW_TAG
 import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.TestUiUtils
 import ca.rmen.android.poetassistant.rules.PoetAssistantComposeTestRule

@@ -19,8 +19,8 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.dictionary.data
 
-import ca.rmen.android.poetassistant.di.IODispatcher
-import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryEntry
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryRepository
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.WordNotFoundException

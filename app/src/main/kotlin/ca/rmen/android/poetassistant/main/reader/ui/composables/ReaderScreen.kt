@@ -49,8 +49,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.reader.ReaderScreenViewModel
-import ca.rmen.android.poetassistant.main.reader.data.Poem
+import ca.rmen.android.poetassistant.main.reader.Poem
+import ca.rmen.android.poetassistant.main.reader.ui.ReaderScreenViewModel
 import ca.rmen.android.poetassistant.main.reader.usecases.PrintPoemUseCase
 import kotlinx.coroutines.launch
 

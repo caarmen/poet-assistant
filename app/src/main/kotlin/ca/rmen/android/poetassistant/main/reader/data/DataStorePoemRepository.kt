@@ -29,6 +29,8 @@ import androidx.datastore.preferences.core.edit
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.di.DataStoreRepositoryScope
 import ca.rmen.android.poetassistant.di.PoemDataStore
+import ca.rmen.android.poetassistant.main.reader.Poem
+import ca.rmen.android.poetassistant.main.reader.PoemRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -41,8 +43,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.runBlocking
 
 /**
- * [PoemRepository] backed by Preferences DataStore. The DataStore file and keys are stable across
- * app versions, so a user's poem survives app updates.
+ * [ca.rmen.android.poetassistant.main.reader.PoemRepository] backed by Preferences DataStore. The
+ * DataStore file and keys are stable across app versions, so a user's poem survives app updates.
  */
 @Singleton
 class DataStorePoemRepository

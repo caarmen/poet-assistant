@@ -19,8 +19,8 @@
 
 package ca.rmen.android.poetassistant.main.reader.usecases
 
-import ca.rmen.android.poetassistant.Tts
-import ca.rmen.android.poetassistant.di.IODispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.tts.Tts
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher

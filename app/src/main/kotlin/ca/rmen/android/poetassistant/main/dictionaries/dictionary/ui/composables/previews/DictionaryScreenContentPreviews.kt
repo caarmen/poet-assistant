@@ -22,7 +22,7 @@ package ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryEntry
-import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.DictionaryScreenState
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DictionaryScreenContent
 import ca.rmen.android.poetassistant.theme.AppTheme
 

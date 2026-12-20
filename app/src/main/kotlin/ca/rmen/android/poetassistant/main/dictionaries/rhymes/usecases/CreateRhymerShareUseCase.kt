@@ -22,7 +22,7 @@ package ca.rmen.android.poetassistant.main.dictionaries.rhymes.usecases
 import android.content.Context
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.common.models.Share
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerListItem
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.RhymerListItem
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 

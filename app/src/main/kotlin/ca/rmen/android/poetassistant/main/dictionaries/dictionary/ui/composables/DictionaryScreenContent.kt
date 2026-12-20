@@ -37,7 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.DictionaryScreenState
 
 const val DICTIONARY_SCREEN_CONTENT_EMPTY_TAG = "DictionaryScreen_Empty"
 

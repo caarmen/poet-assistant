@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
-import ca.rmen.android.poetassistant.main.wotd.WotdScreenState
+import ca.rmen.android.poetassistant.main.wotd.ui.WotdScreenState
 import ca.rmen.android.poetassistant.settings.Layout
 
 const val WOTD_SCREEN_CONTENT_EMPTY_TAG = "WotdScreen_Empty"

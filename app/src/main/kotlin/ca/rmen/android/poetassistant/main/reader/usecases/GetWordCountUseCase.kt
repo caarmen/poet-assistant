@@ -19,7 +19,7 @@
 
 package ca.rmen.android.poetassistant.main.reader.usecases
 
-import ca.rmen.android.poetassistant.main.reader.WordCount
+import ca.rmen.android.poetassistant.main.reader.ui.WordCount
 import javax.inject.Inject
 
 /**

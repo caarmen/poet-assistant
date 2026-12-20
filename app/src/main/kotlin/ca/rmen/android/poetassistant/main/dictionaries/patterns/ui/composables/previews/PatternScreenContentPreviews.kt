@@ -23,7 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternEntry
-import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.PatternScreenState
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PatternScreenContent
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.theme.AppTheme

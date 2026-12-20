@@ -22,7 +22,7 @@ package ca.rmen.android.poetassistant.main.dictionaries.thesaurus.usecases
 import android.content.Context
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.common.models.Share
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusListItem
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.ThesaurusListItem
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 

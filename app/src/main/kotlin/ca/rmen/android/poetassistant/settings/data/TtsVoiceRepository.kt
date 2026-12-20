@@ -26,10 +26,11 @@ import android.text.Html
 import android.util.Log
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.Tts
-import ca.rmen.android.poetassistant.di.IODispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.TtsVoice
+import ca.rmen.android.poetassistant.settings.VoiceRepository
+import ca.rmen.android.poetassistant.tts.Tts
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
 import javax.inject.Inject

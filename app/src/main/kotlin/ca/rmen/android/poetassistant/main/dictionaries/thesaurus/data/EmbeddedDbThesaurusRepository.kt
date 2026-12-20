@@ -19,9 +19,10 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.thesaurus.data
 
-import ca.rmen.android.poetassistant.di.IODispatcher
-import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusEntry
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusRepository
 import java.util.Collections.singletonList
 import java.util.Locale
 import javax.inject.Inject

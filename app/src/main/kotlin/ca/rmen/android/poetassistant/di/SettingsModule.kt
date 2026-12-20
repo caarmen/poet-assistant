@@ -19,8 +19,8 @@
 
 package ca.rmen.android.poetassistant.di
 
+import ca.rmen.android.poetassistant.settings.VoiceRepository
 import ca.rmen.android.poetassistant.settings.data.TtsVoiceRepository
-import ca.rmen.android.poetassistant.settings.data.VoiceRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

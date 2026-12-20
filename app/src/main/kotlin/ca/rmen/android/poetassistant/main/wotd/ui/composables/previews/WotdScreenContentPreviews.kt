@@ -21,8 +21,8 @@ package ca.rmen.android.poetassistant.main.wotd.ui.composables.previews
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import ca.rmen.android.poetassistant.main.wotd.WotdHistoryItem
-import ca.rmen.android.poetassistant.main.wotd.WotdScreenState
+import ca.rmen.android.poetassistant.main.wotd.ui.WotdHistoryItem
+import ca.rmen.android.poetassistant.main.wotd.ui.WotdScreenState
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WotdScreenContent
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.theme.AppTheme

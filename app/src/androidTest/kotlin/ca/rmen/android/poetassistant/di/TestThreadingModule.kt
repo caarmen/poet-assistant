@@ -22,6 +22,9 @@ package ca.rmen.android.poetassistant.di
 import android.os.Handler
 import android.os.Looper
 import androidx.test.espresso.IdlingRegistry
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.MainDispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.SerialDispatcher
 import ca.rmen.android.poetassistant.testsupport.CountingIdlingResourceDispatcher
 import dagger.Module
 import dagger.Provides

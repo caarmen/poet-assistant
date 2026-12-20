@@ -22,7 +22,7 @@ package ca.rmen.android.poetassistant.main.common.usecases
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import ca.rmen.android.poetassistant.di.IODispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher

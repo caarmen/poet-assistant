@@ -23,10 +23,10 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.Suggestion
-import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.SuggestionDao
 import ca.rmen.android.poetassistant.main.favorites.data.Favorite
 import ca.rmen.android.poetassistant.main.favorites.data.FavoriteDao
+import ca.rmen.android.poetassistant.main.search.data.Suggestion
+import ca.rmen.android.poetassistant.main.search.data.SuggestionDao
 
 // https://medium.com/google-developers/7-steps-to-room-27a5fe5f99b2
 @Database(entities = [Favorite::class, Suggestion::class], version = 2)

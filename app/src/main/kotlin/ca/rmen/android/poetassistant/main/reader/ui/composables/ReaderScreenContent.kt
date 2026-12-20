@@ -44,8 +44,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.reader.PlayButtonState
-import ca.rmen.android.poetassistant.main.reader.ReaderScreenState
+import ca.rmen.android.poetassistant.main.reader.ui.PlayButtonState
+import ca.rmen.android.poetassistant.main.reader.ui.ReaderScreenState
 
 /**
  * The reader screen content: the play button, the poem text field, and the word count. Kept

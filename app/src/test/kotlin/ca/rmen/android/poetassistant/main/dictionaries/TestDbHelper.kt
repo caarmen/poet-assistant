@@ -19,6 +19,7 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries
 
+import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test

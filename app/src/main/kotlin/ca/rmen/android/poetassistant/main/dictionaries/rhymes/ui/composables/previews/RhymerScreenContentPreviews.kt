@@ -21,8 +21,8 @@ package ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.pr
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerListItem
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.RhymerListItem
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.RhymerScreenState
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RhymerScreenContent
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.theme.AppTheme

@@ -22,7 +22,7 @@ import android.app.Application
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import ca.rmen.android.poetassistant.di.IODispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.main.wotd.work.WotdMigration
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject

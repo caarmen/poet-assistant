@@ -40,7 +40,7 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.EmptyListWithoutQuery
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.ThesaurusScreenState
 import ca.rmen.android.poetassistant.settings.Layout
 
 const val THESAURUS_SCREEN_CONTENT_EMPTY_TAG = "ThesaurusScreen_Empty"

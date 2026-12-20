@@ -3,7 +3,7 @@ package ca.rmen.android.poetassistant.about.usecases
 import android.content.Context
 import android.util.Log
 import ca.rmen.android.poetassistant.Constants
-import ca.rmen.android.poetassistant.di.IODispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import javax.inject.Inject

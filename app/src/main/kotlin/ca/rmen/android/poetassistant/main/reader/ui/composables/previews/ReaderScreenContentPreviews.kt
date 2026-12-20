@@ -22,9 +22,9 @@ package ca.rmen.android.poetassistant.main.reader.ui.composables.previews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
-import ca.rmen.android.poetassistant.main.reader.PlayButtonState
-import ca.rmen.android.poetassistant.main.reader.ReaderScreenState
-import ca.rmen.android.poetassistant.main.reader.WordCount
+import ca.rmen.android.poetassistant.main.reader.ui.PlayButtonState
+import ca.rmen.android.poetassistant.main.reader.ui.ReaderScreenState
+import ca.rmen.android.poetassistant.main.reader.ui.WordCount
 import ca.rmen.android.poetassistant.main.reader.ui.composables.ReaderScreenContent
 import ca.rmen.android.poetassistant.theme.AppTheme
 

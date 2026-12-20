@@ -24,9 +24,9 @@ import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.WordSimilarityCalculator
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymeResult
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerListItem
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymesRepository
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.data.ThesaurusRepository
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.RhymerListItem
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusRepository
 import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow

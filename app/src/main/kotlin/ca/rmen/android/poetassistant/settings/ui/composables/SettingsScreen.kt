@@ -63,9 +63,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.settings.Layout
-import ca.rmen.android.poetassistant.settings.SettingsScreenViewModel
-import ca.rmen.android.poetassistant.settings.SettingsSnackbar
 import ca.rmen.android.poetassistant.settings.Theme
+import ca.rmen.android.poetassistant.settings.ui.SettingsScreenViewModel
+import ca.rmen.android.poetassistant.settings.ui.SettingsSnackbar
 import ca.rmen.android.poetassistant.settings.usecases.OpenAppDetailsSettingsUseCase
 import ca.rmen.android.poetassistant.settings.usecases.OpenSystemTtsSettingsUseCase
 

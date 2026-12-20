@@ -19,12 +19,14 @@
 package ca.rmen.android.poetassistant.di
 
 import android.app.Application
-import ca.rmen.android.poetassistant.Tts
 import ca.rmen.android.poetassistant.UserDb
-import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
-import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.data.SuggestionsRepository
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.MainDispatcher
+import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
 import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.search.data.SuggestionsRepository
 import ca.rmen.android.poetassistant.settings.SettingsRepository
+import ca.rmen.android.poetassistant.tts.Tts
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

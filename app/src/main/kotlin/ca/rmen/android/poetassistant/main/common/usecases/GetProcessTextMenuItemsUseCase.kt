@@ -23,7 +23,7 @@ import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import ca.rmen.android.poetassistant.di.IODispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
