@@ -43,6 +43,7 @@ import kotlinx.coroutines.test.setMain
     replaces = [ThreadingModule::class],
 )
 @Module
+@Suppress("unused")
 class TestThreadingModule {
 
     private val testIODispatcher =

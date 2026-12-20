@@ -21,7 +21,6 @@ package ca.rmen.android.poetassistant.testsupport
 
 import androidx.test.espresso.IdlingResource
 import androidx.test.espresso.idling.CountingIdlingResource
-import decrementDelayed
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 

@@ -84,7 +84,7 @@ class TaskStackTest {
         // Open a deep link
         getInstrumentation()
             .uiAutomation
-            .executeShellCommand("am start -a android.intent.action.VIEW -d " + deepLinkUrl)
+            .executeShellCommand("am start -a android.intent.action.VIEW -d $deepLinkUrl")
 
         // Check the results
         checkTitleStripOrTab(composeTestRule, R.string.tab_dictionary)
