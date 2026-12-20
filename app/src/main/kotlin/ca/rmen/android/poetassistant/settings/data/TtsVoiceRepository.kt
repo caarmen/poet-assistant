@@ -26,18 +26,18 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.TtsVoice
 import ca.rmen.android.poetassistant.settings.VoiceRepository
-import ca.rmen.android.poetassistant.tts.Tts
 import ca.rmen.android.poetassistant.tts.TtsEngineVoice
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Voice enumeration via the TextToSpeech engine owned by [Tts].
+ * Voice enumeration via the TextToSpeech engine owned by [TtsGateway].
  *
- * Obtains the engine through the [Tts.getVoices] accessor: the repository never owns a TextToSpeech
- * instance, so it lists the voices of the same engine which speaks the text.
+ * Obtains the engine through the [TtsGateway.getVoices] accessor: the repository never owns a
+ * TextToSpeech instance, so it lists the voices of the same engine which speaks the text.
  *
  * @param context The application context.
  * @param tts The application-scoped text-to-speech service.
@@ -47,7 +47,7 @@ class TtsVoiceRepository
 @Inject
 constructor(
     @ApplicationContext private val context: Context,
-    private val tts: Tts,
+    private val tts: TtsGateway,
 ) : VoiceRepository {
 
     override suspend fun getVoices(): List<TtsVoice> {

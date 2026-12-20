@@ -20,7 +20,7 @@
 package ca.rmen.android.poetassistant.main.reader.usecases
 
 import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -40,7 +40,7 @@ import kotlinx.coroutines.SupervisorJob
 class SpeakPoemToFileUseCase
 @Inject
 constructor(
-    private val tts: Tts,
+    private val tts: TtsGateway,
     @IODispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
 

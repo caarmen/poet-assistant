@@ -45,7 +45,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class PoemAudioExport(val context: Context, val mTts: Tts) {
+class PoemAudioExport(val context: Context, val mTts: TtsGateway) {
     companion object {
         private val TAG = Constants.TAG + PoemAudioExport::class.java.simpleName
         private const val EXPORT_PROGRESS_NOTIFICATION_ID = 1336

@@ -20,7 +20,7 @@
 package ca.rmen.android.poetassistant.di
 
 import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
@@ -30,7 +30,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 @InstallIn(SingletonComponent::class)
 /** Provide access to dependencies without having easy access to an AndroidEntryPoint */
 interface NonAndroidEntryPoint {
-    fun tts(): Tts
+    fun tts(): TtsGateway
 
     @IODispatcher fun ioDispatcher(): CoroutineDispatcher
 }

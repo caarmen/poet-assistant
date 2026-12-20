@@ -23,7 +23,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 
-interface Tts {
+interface TtsGateway {
     val ttsFlow: Flow<TtsState>
 
     /**

@@ -29,8 +29,8 @@ import ca.rmen.android.poetassistant.di.qualifiers.MainDispatcher
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import ca.rmen.android.poetassistant.tts.PoemAudioExport
-import ca.rmen.android.poetassistant.tts.Tts
 import ca.rmen.android.poetassistant.tts.TtsEngineVoice
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import ca.rmen.android.poetassistant.tts.TtsSplitter
 import ca.rmen.android.poetassistant.tts.TtsState
 import ca.rmen.android.poetassistant.tts.TtsState.TtsStatus
@@ -58,7 +58,7 @@ constructor(
     private val settingsRepository: SettingsRepository,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
     @IODispatcher private val ioDispatcher: CoroutineDispatcher,
-) : Tts {
+) : TtsGateway {
     companion object {
         private val TAG = Constants.TAG + AndroidTtsGateway::class.java.simpleName
         private const val PAUSE_DURATION_MS = 500L

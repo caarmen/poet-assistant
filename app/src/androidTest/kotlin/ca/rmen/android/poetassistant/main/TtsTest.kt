@@ -45,7 +45,7 @@ import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_PITCH_SLIDER_TAG
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_SELECTION_LIST_TAG
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_SPEED_SLIDER_TAG
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import ca.rmen.android.poetassistant.tts.TtsState
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -177,8 +177,8 @@ class TtsTest {
         )
     }
 
-    private fun getTts(): Tts {
-        lateinit var tts: Tts
+    private fun getTts(): TtsGateway {
+        lateinit var tts: TtsGateway
         getInstrumentation().runOnMainSync {
             tts =
                 EntryPointAccessors.fromApplication(

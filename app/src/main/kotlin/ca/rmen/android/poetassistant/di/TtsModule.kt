@@ -19,7 +19,7 @@
 
 package ca.rmen.android.poetassistant.di
 
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import ca.rmen.android.poetassistant.tts.adapter.AndroidTtsGateway
 import dagger.Binds
 import dagger.Module
@@ -37,5 +37,5 @@ abstract class TtsModule {
     @Singleton
     abstract fun bindTtsGateway(
         impl: AndroidTtsGateway,
-    ): Tts
+    ): TtsGateway
 }

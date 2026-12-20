@@ -20,7 +20,7 @@
 package ca.rmen.android.poetassistant.main.reader.usecases
 
 import androidx.compose.ui.text.TextRange
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import ca.rmen.android.poetassistant.tts.TtsState
 import ca.rmen.android.poetassistant.tts.usecases.SpeakTextUseCase
 import javax.inject.Inject
@@ -41,7 +41,7 @@ import javax.inject.Inject
 class ToggleReaderSpeechUseCase
 @Inject
 constructor(
-    private val tts: Tts,
+    private val tts: TtsGateway,
     private val speakTextUseCase: SpeakTextUseCase,
 ) {
 
