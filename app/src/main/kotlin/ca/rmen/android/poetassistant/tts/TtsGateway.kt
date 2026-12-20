@@ -19,8 +19,6 @@
 
 package ca.rmen.android.poetassistant.tts
 
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 
 interface TtsGateway {
@@ -42,8 +40,6 @@ interface TtsGateway {
 
     fun speakToFile(
         text: String,
-        coroutineScope: CoroutineScope,
-        ioDispatcher: CoroutineDispatcher,
     )
 
     fun stop()

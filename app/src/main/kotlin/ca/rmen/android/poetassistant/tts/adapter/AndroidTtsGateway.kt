@@ -66,7 +66,8 @@ constructor(
         private const val MIN_VOICE_SPEED = 0.25f
     }
 
-    private val scope = CoroutineScope(mainDispatcher + SupervisorJob())
+    private val mainScope = CoroutineScope(mainDispatcher + SupervisorJob())
+    private val ioScope = CoroutineScope(ioDispatcher + SupervisorJob())
 
     private var textToSpeech: TextToSpeech? = null
     private val readyTextToSpeech: TextToSpeech?
@@ -84,13 +85,13 @@ constructor(
     init {
         settingsRepository.voiceFlow
             .onEach { readyTextToSpeech?.applyVoice(voiceId = it) }
-            .launchIn(scope)
+            .launchIn(mainScope)
         settingsRepository.voiceSpeedFlow
             .onEach { readyTextToSpeech?.applySpeed(percent = it) }
-            .launchIn(scope)
+            .launchIn(mainScope)
         settingsRepository.voicePitchFlow
             .onEach { readyTextToSpeech?.applyPitch(percent = it) }
-            .launchIn(scope)
+            .launchIn(mainScope)
         initTextToSpeech()
     }
 
@@ -166,14 +167,10 @@ constructor(
         }
     }
 
-    override fun speakToFile(
-        text: String,
-        coroutineScope: CoroutineScope,
-        ioDispatcher: CoroutineDispatcher,
-    ) {
+    override fun speakToFile(text: String) {
         val tts = readyTextToSpeech ?: return
         val poemAudioExport = PoemAudioExport(context, this)
-        poemAudioExport.speakToFile(tts, text, coroutineScope, ioDispatcher)
+        poemAudioExport.speakToFile(tts, text, ioScope, ioDispatcher)
     }
 
     override fun stop() {
