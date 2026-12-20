@@ -37,7 +37,7 @@ class CountingIdlingResourceDispatcher(
             try {
                 block.run()
             } finally {
-                idlingResource.decrementDelayed(20)
+                idlingResource.decrement()
             }
         }
     }
