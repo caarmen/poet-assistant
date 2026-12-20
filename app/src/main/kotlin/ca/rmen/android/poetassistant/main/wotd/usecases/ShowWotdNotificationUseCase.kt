@@ -26,6 +26,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.text.Html
+import android.text.Html.FROM_HTML_MODE_COMPACT
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import ca.rmen.android.poetassistant.Constants
@@ -144,7 +145,7 @@ constructor(
                 ),
             )
         }
-        return Html.fromHtml(builder.toString())
+        return Html.fromHtml(builder.toString(), FROM_HTML_MODE_COMPACT)
     }
 
     private fun buildShareContent(entry: DictionaryEntry): String {

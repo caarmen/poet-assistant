@@ -21,6 +21,7 @@ package ca.rmen.android.poetassistant.main.reader.ui.composables
 
 import android.graphics.Typeface
 import android.text.Html
+import android.text.Html.FROM_HTML_MODE_COMPACT
 import android.text.Spanned
 import android.text.style.StyleSpan
 import androidx.compose.material3.AlertDialog
@@ -68,7 +69,10 @@ private fun rememberWordCountHelpMessage(): AnnotatedString {
     val resources = LocalResources.current
     return remember {
         val spanned =
-            Html.fromHtml(resources.getString(R.string.word_count_help_message)) as Spanned
+            Html.fromHtml(
+                resources.getString(R.string.word_count_help_message),
+                FROM_HTML_MODE_COMPACT,
+            ) as Spanned
         buildAnnotatedString {
             append(spanned.toString())
             spanned.getSpans(0, spanned.length, Any::class.java).forEach { span ->
