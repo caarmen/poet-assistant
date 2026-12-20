@@ -40,7 +40,7 @@ import ca.rmen.android.poetassistant.main.common.ui.composables.ITEM_DICTIONARY_
 import ca.rmen.android.poetassistant.main.common.ui.composables.ITEM_RHYMER_TAG
 import ca.rmen.android.poetassistant.main.common.ui.composables.ITEM_THESAURUS_TAG
 import ca.rmen.android.poetassistant.main.favorites.usecases.CreateFavoritesShareUseCase
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import ca.rmen.android.poetassistant.main.favorites.ui.FavoritesScreenViewModel
 import ca.rmen.android.poetassistant.main.common.usecases.GetProcessTextMenuItemsUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase

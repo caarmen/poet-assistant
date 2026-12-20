@@ -22,7 +22,7 @@ package ca.rmen.android.poetassistant.main.favorites.usecases
 import android.app.Application
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.common.models.Share
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import javax.inject.Inject
 
 /**

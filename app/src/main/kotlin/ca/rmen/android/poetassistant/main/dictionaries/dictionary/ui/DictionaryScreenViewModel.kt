@@ -26,7 +26,7 @@ import ca.rmen.android.poetassistant.main.common.models.Share
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.WordNotFoundException
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.CreateDictionaryShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.usecases.LookupDictionaryEntryUseCase
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import ca.rmen.android.poetassistant.tts.usecases.SpeakTextUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

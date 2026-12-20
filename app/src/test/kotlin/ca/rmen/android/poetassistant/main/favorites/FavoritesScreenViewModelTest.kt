@@ -25,7 +25,6 @@ import ca.rmen.android.poetassistant.UserDb
 import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.main.common.models.Share
 import ca.rmen.android.poetassistant.main.common.usecases.GetProcessTextMenuItemsUseCase
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.main.favorites.ui.FavoritesScreenViewModel
 import ca.rmen.android.poetassistant.main.favorites.usecases.CreateFavoritesShareUseCase
 import ca.rmen.android.poetassistant.settings.Layout

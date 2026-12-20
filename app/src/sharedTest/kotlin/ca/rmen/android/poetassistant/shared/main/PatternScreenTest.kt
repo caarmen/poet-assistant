@@ -58,7 +58,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.P
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PatternScreen
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.usecases.CreatePatternShareUseCase
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.usecases.LookupPatternUseCase
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import ca.rmen.android.poetassistant.rules.PoetAssistantComposeTestRule
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.settings.SettingsRepository

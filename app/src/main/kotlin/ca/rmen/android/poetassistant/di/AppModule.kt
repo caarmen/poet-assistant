@@ -19,10 +19,7 @@
 package ca.rmen.android.poetassistant.di
 
 import android.app.Application
-import ca.rmen.android.poetassistant.UserDb
-import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.di.qualifiers.MainDispatcher
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import ca.rmen.android.poetassistant.tts.Tts
 import dagger.Module
@@ -43,12 +40,4 @@ class AppModule {
         settingsRepository: SettingsRepository,
         @MainDispatcher mainDispatcher: CoroutineDispatcher,
     ): Tts = Tts(application, settingsRepository, mainDispatcher)
-
-    @Provides
-    @Singleton
-    fun providesFavoritesRepository(
-        application: Application,
-        userDb: UserDb,
-        @IODispatcher ioDispatcher: CoroutineDispatcher,
-    ) = FavoritesRepository(application, ioDispatcher, userDb.favoriteDao())
 }

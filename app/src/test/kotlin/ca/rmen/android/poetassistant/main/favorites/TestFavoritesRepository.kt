@@ -23,7 +23,7 @@ import android.net.Uri
 import androidx.room.Room
 import ca.rmen.android.poetassistant.Environment
 import ca.rmen.android.poetassistant.UserDb
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.data.RoomFavoritesRepository
 import java.io.BufferedWriter
 import java.io.File
 import java.io.FileInputStream
@@ -55,10 +55,10 @@ class TestFavoritesRepository {
                 .addMigrations(UserDb.MIGRATION_1_2)
                 .build()
         val favoritesRepository =
-            FavoritesRepository(
+            RoomFavoritesRepository(
                 Environment.getApplication(),
                 StandardTestDispatcher(testScheduler),
-                db.favoriteDao(),
+                db,
             )
         var favoriteWords = favoritesRepository.getFavorites()
         assertEquals(0, favoriteWords.size)

@@ -24,7 +24,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.common.usecases.GetFileDisplayNameUseCase
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import ca.rmen.android.poetassistant.main.search.SuggestionsRepository
 import ca.rmen.android.poetassistant.main.wotd.usecases.SetWotdEnabledUseCase
 import ca.rmen.android.poetassistant.settings.Layout

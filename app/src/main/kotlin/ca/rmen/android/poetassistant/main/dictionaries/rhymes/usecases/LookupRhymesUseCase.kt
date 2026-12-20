@@ -27,7 +27,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymeResult
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymesRepository
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.RhymerListItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusRepository
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

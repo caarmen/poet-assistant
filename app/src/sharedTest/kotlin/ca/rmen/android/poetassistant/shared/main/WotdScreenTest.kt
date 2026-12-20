@@ -44,7 +44,7 @@ import ca.rmen.android.poetassistant.main.common.ui.composables.ITEM_THESAURUS_T
 import ca.rmen.android.poetassistant.main.common.usecases.GetProcessTextMenuItemsUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
+import ca.rmen.android.poetassistant.main.favorites.FavoritesRepository
 import ca.rmen.android.poetassistant.main.wotd.ui.WotdHistoryItem
 import ca.rmen.android.poetassistant.main.wotd.ui.WotdScreenViewModel
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WOTD_ITEM_ROW_TAG
