@@ -98,7 +98,7 @@ fun ReaderScreenContent(
             keyboardOptions =
                 KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
-                    autoCorrect = true,
+                    autoCorrectEnabled = true,
                 ),
             // Multi-line: the text field grows with the poem.
             maxLines = Int.MAX_VALUE,
