@@ -49,9 +49,9 @@ import org.robolectric.annotation.Config
 @Config(application = HiltTestApplication::class)
 @RunWith(AndroidJUnit4::class)
 class SettingsScrreenTest {
-    @Rule(order = 1) @JvmField val hiltTestRule = HiltAndroidRule(this)
+    @get:Rule(order = 1) val hiltTestRule = HiltAndroidRule(this)
 
-    @Rule(order = 2) @JvmField val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     companion object {
         private const val SYSTEM_TTS_SETTINGS_INTENT = "com.android.settings.TTS_SETTINGS"

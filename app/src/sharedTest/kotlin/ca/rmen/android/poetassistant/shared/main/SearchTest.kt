@@ -65,16 +65,13 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 class SearchTest {
 
-    @JvmField
-    @Rule(order = 0)
+    @get:Rule(order = 0)
     val hiltTestRule = HiltAndroidRule(this)
 
-    @JvmField
-    @Rule(order = 1)
+    @get:Rule(order = 1)
     val cleanupTestRule = CleanupTestRule()
 
-    @JvmField
-    @Rule(order = 2)
+    @get:Rule(order = 2)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
 

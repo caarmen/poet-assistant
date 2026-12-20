@@ -48,9 +48,9 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PoemTest {
 
-    @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
+    @get:Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
-    @JvmField @Rule(order = 1) val cleanupTestRule = CleanupTestRule()
+    @get:Rule(order = 1) val cleanupTestRule = CleanupTestRule()
 
     @get:Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
 

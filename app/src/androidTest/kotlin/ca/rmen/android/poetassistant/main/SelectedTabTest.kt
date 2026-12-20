@@ -43,7 +43,7 @@ import org.junit.runners.MethodSorters
 @RunWith(AndroidJUnit4::class)
 class SelectedTabTest {
 
-    @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
+    @get:Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1) val cleanupTestRule = CleanupTestRule()
 
