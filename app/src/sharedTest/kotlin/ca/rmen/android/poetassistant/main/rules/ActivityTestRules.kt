@@ -33,7 +33,7 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import androidx.work.Configuration
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import ca.rmen.android.poetassistant.di.DataStoreScope
 import ca.rmen.android.poetassistant.di.PoemDataStore
 import ca.rmen.android.poetassistant.di.SettingsDataStore
@@ -58,7 +58,7 @@ object ActivityTestRules {
     @EntryPoint
     @InstallIn(SingletonComponent::class)
     interface ActivityTestRulesEntryPoint {
-        fun tts(): Tts
+        fun tts(): TtsGateway
 
         fun embeddedDb(): EmbeddedDb
         fun testTeardownStrategy(): TestTeardownStrategy

@@ -19,7 +19,7 @@
 
 package ca.rmen.android.poetassistant.tts.usecases
 
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import javax.inject.Inject
 
 /**
@@ -31,7 +31,7 @@ import javax.inject.Inject
 class StopTtsUseCase
 @Inject
 constructor(
-    private val tts: Tts,
+    private val tts: TtsGateway,
 ) {
 
     /** Stops any current speech. */

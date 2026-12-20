@@ -45,7 +45,7 @@ import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_PITCH_SLIDER_TAG
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_SELECTION_LIST_TAG
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_SPEED_SLIDER_TAG
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import ca.rmen.android.poetassistant.tts.TtsState
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -58,20 +58,17 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.timeout
 import kotlinx.coroutines.launch
+import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.lessThan
-import org.junit.Assert.assertThat
-import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.junit.runners.MethodSorters
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
-class ATtsTest {
+class TtsTest {
 
     @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
@@ -82,7 +79,7 @@ class ATtsTest {
     val sliderEdgeMargin = 32f
 
     @Test
-    fun aVoiceSelectionTest() {
+    fun voiceSelectionTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_title)
         // We don't know what voices will be available on the device.  Just select the last one.
@@ -180,8 +177,8 @@ class ATtsTest {
         )
     }
 
-    private fun getTts(): Tts {
-        lateinit var tts: Tts
+    private fun getTts(): TtsGateway {
+        lateinit var tts: TtsGateway
         getInstrumentation().runOnMainSync {
             tts =
                 EntryPointAccessors.fromApplication(
@@ -202,7 +199,7 @@ class ATtsTest {
         val tts = getTts()
         val job = scope.launch {
             tts.ttsFlow
-                .filter { it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
+                .filter { it.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
                 .timeout(30.seconds)
                 .first()
             timeUtteranceCompleted = System.currentTimeMillis()
@@ -221,7 +218,7 @@ class ATtsTest {
         val tts = getTts()
         val job = scope.launch {
             tts.ttsFlow
-                .filter { it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
+                .filter { it.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE }
                 .timeout(30.seconds)
                 .first()
             timeUtteranceCompleted = System.currentTimeMillis()

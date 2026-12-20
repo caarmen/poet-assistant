@@ -19,7 +19,7 @@
 
 package ca.rmen.android.poetassistant.tts.usecases
 
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import ca.rmen.android.poetassistant.tts.TtsState
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -33,13 +33,13 @@ import kotlinx.coroutines.flow.Flow
 class GetTtsStateUseCase
 @Inject
 constructor(
-    private val tts: Tts,
+    private val tts: TtsGateway,
 ) {
 
     /** The flow of TTS state changes. */
-    operator fun invoke(): Flow<TtsState?> = tts.ttsFlow
+    operator fun invoke(): Flow<TtsState> = tts.ttsFlow
 
     /** The current TTS state, for initial UI state. */
-    val current: TtsState?
+    val current: TtsState
         get() = tts.getTtsState()
 }

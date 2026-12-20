@@ -21,7 +21,7 @@ package ca.rmen.android.poetassistant.tts.usecases
 
 import android.content.Context
 import androidx.annotation.StringRes
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
@@ -36,7 +36,7 @@ class SpeakTextUseCase
 @Inject
 constructor(
     @ApplicationContext private val context: Context,
-    private val tts: Tts,
+    private val tts: TtsGateway,
 ) {
 
     /**

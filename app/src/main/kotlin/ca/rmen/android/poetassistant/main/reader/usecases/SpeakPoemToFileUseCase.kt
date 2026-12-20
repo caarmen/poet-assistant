@@ -19,32 +19,23 @@
 
 package ca.rmen.android.poetassistant.main.reader.usecases
 
-import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
-import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsGateway
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 
 /**
  * Use case for exporting the poem to an audio file.
  *
- * The use case owns its coroutine scope. The scope is never cancelled: an audio write runs to
- * completion, even if the ViewModel, or the activity is destroyed meanwhile.
+ * An audio write runs to completion, even if the ViewModel, or the activity is destroyed meanwhile.
  *
  * @param tts The text-to-speech service.
- * @param ioDispatcher The coroutine dispatcher for IO operations.
  */
 @Singleton
 class SpeakPoemToFileUseCase
 @Inject
 constructor(
-    private val tts: Tts,
-    @IODispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val tts: TtsGateway,
 ) {
-
-    private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
 
     /**
      * Exports the given poem text to an audio file.
@@ -52,6 +43,6 @@ constructor(
      * @param text The poem text to export.
      */
     operator fun invoke(text: String) {
-        tts.speakToFile(text, scope, ioDispatcher)
+        tts.speakToFile(text)
     }
 }
