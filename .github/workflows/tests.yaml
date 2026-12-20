@@ -68,6 +68,8 @@ jobs:
           paths: |
             ${{ github.workspace }}/app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
           token: ${{ secrets.GITHUB_TOKEN }}
+          update-comment: true
+          title: Code coverage report
       - name: Archive unit tests
         if: always()
         uses: actions/upload-artifact@v7
