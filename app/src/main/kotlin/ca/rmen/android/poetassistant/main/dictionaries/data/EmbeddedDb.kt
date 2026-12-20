@@ -35,6 +35,8 @@ import java.io.IOException
 import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.concurrent.withLock
+import kotlinx.atomicfu.locks.ReentrantLock
 
 @Singleton
 class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Context) {
@@ -129,7 +131,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     private var mDb: SQLiteDatabase? = null
-    private val mLock = Object()
+    private val lock = ReentrantLock()
     private var mDbRestoreAttemptCount = 0
 
     fun isLoaded(): Boolean = getDb() != null
@@ -214,7 +216,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
                 e,
             )
         }
-        synchronized(mLock) {
+        lock.withLock {
             deleteDb(DB_VERSION)
             mDb = null
             open()
@@ -223,7 +225,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     private fun open() {
-        synchronized(mLock) {
+        lock.withLock {
             if (mDb == null) {
                 Log.v(TAG, "Open db $DB_NAME:$DB_VERSION")
                 copyDb()
