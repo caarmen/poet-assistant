@@ -41,10 +41,13 @@ jobs:
       - name: Run full tests
         if: github.event.pull_request.draft != true
         run: bash scripts/run_full_tests.bash
-      - name: Run screenshot tests
+      - name: Run emulator screenshot tests
         if: github.event.pull_request.draft != true
         run: |
           bash scripts/run_screenshots.sh
+      - name: Collect screenshots
+        if: always() # always run even if the previous step fails
+        run: |
           zip -r screenshots.zip screenshots
       - name: Publish Unit Test Report
         uses: mikepenz/action-junit-report@v6

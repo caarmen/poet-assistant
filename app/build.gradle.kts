@@ -204,6 +204,10 @@ android {
                     "--add-opens=java.desktop/java.awt.font=ALL-UNNAMED",
                     "--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
                 )
+                it.systemProperty(
+                    "screenshots.dir",
+                    rootProject.file("screenshots/robolectric").absolutePath,
+                )
             }
             isIncludeAndroidResources = true
         }
@@ -324,7 +328,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.uiautomator)
     androidTestImplementation(libs.androidx.ui.test.junit4.android)
-    androidTestImplementation(libs.google.test.parameter.injector)
     androidTestImplementation(libs.hilt.android.testing)
     androidTestImplementation(libs.androidx.work.testing)
     androidTestCompileOnly(libs.robolectric.annotations)

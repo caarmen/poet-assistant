@@ -14,7 +14,6 @@ androidxTestRunner = "1.7.0"
 androidxUiAutomator = "2.4.1"
 androidxWork = "2.12.0"
 benmanes = "0.67.0"
-googleTestParameterInjector = "1.25"
 hilt = "2.61"
 hilt-compose = "1.4.0"
 hilt-work = "1.4.0"
@@ -61,7 +60,6 @@ androidx-test-uiautomator = { group = "androidx.test.uiautomator", name = "uiaut
 androidx-ui-test-junit4-android = { group = "androidx.compose.ui", name = "ui-test-junit4-android", version.ref = "uiTestJunit4Android" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "androidxWork" }
 androidx-work-testing = { group = "androidx.work", name = "work-testing", version.ref = "androidxWork" }
-google-test-parameter-injector = { group = "com.google.testparameterinjector", name = "test-parameter-injector", version.ref = "googleTestParameterInjector" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-android-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 hilt-android-testing= { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }

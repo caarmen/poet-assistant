@@ -16,28 +16,28 @@
  * You should have received a copy of the GNU General Public License
  * along with Poet Assistant.  If not, see <http://www.gnu.org/licenses/>.
  */
-package ca.rmen.android.poetassistant.main
+package ca.rmen.android.poetassistant.shared.main
 
 import android.app.Application
-import android.graphics.Bitmap
+import android.os.Build
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.runner.screenshot.ScreenCapture
-import androidx.test.runner.screenshot.ScreenCaptureProcessor
-import androidx.test.runner.screenshot.Screenshot
 import ca.rmen.android.poetassistant.R
+import ca.rmen.android.poetassistant.main.MainActivity
+import ca.rmen.android.poetassistant.main.TestAppUtils
+import ca.rmen.android.poetassistant.main.TestUiUtils
+import ca.rmen.android.poetassistant.main.TestUiUtils.captureScreenshot
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_STAR_TAG
 import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import ca.rmen.android.poetassistant.settings.Theme
-import com.google.testing.junit.testparameterinjector.TestParameter
-import com.google.testing.junit.testparameterinjector.TestParameterInjector
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
 import java.io.File
-import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -46,53 +46,49 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @LargeTest
 @HiltAndroidTest
-@RunWith(TestParameterInjector::class)
+@RunWith(AndroidJUnit4::class)
+@Config(application = HiltTestApplication::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class ScreenshotTest {
-    enum class ThemePreference(val value: Theme) {
-        LIGHT(Theme.LIGHT),
-        DARK(Theme.DARK),
-    }
-
-    @TestParameter lateinit var themePreference: ThemePreference
 
     private lateinit var deviceScreenshotsFolder: File
 
     @get:Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
-    @JvmField @Rule(order = 1) val cleanupTestRule = CleanupTestRule()
+    @get:Rule(order = 1) val cleanupTestRule = CleanupTestRule()
 
-    @JvmField @Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Inject lateinit var settingsRepository: SettingsRepository
 
     @Before
     fun setup() {
         hiltTestRule.inject()
-        // Set the theme
+    }
+
+    private fun takeScreenshots(theme: Theme) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             runBlocking {
-                settingsRepository.setTheme(themePreference.value)
+                settingsRepository.setTheme(theme)
             }
         }
-
         // Create a fresh folder to store the screenshots
-        deviceScreenshotsFolder =
-            File(
-                ApplicationProvider.getApplicationContext<Application>().getExternalFilesDir(null),
-                "screenshots-${themePreference.value}",
-            )
+        val parentFolder =
+            if (Build.FINGERPRINT == "robolectric") {
+                File(System.getProperty("screenshots.dir") ?: "/tmp/screenshots")
+            } else {
+                ApplicationProvider.getApplicationContext<Application>().getExternalFilesDir(null)
+            }
+        deviceScreenshotsFolder = File(parentFolder, "screenshots-${theme}")
         if (deviceScreenshotsFolder.exists()) {
             deviceScreenshotsFolder.deleteRecursively()
         }
         deviceScreenshotsFolder.mkdirs()
-    }
-
-    @Test
-    fun testTakeScreenshots() {
         starWords(
             "acquiesce",
             "askance",
@@ -122,6 +118,14 @@ class ScreenshotTest {
         takeScreenshot("settings")
     }
 
+    @Config(qualifiers="w360dp-h640dp-xxhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test fun testScreenshotsLight() = takeScreenshots(Theme.LIGHT)
+
+    @Config(qualifiers="w360dp-h640dp-xxhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test fun testScreenshotsDark() = takeScreenshots(Theme.DARK)
+
     private fun starWords(vararg words: String) {
         for (word in words) {
             TestAppUtils.search(composeTestRule, word)
@@ -129,32 +133,10 @@ class ScreenshotTest {
         }
     }
 
-    private inner class Processor : ScreenCaptureProcessor {
-        override fun process(capture: ScreenCapture): String {
-            val deviceFile = File(deviceScreenshotsFolder, "${capture.name}.png")
-            deviceFile.outputStream().use {
-                capture.bitmap.compress(
-                    Bitmap.CompressFormat.PNG,
-                    0,
-                    it,
-                )
-            }
-            return deviceFile.absolutePath
-        }
-    }
-
-    private val processor = Processor()
-
-    // https://stackoverflow.com/questions/38519568/how-to-take-screenshot-at-the-point-where-test-fail-in-espresso
     private fun takeScreenshot(filename: String) {
-        val capture = Screenshot.capture()
-        capture.setName(filename)
-        capture.setFormat(Bitmap.CompressFormat.PNG)
-
-        try {
-            capture.process(setOf(processor))
-        } catch (e: IOException) {
-            e.printStackTrace()
-        }
+        captureScreenshot(
+            composeTestRule,
+            "${deviceScreenshotsFolder.absolutePath}/${filename}.png",
+        )
     }
 }
