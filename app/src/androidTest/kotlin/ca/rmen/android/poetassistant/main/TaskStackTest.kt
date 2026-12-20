@@ -53,7 +53,7 @@ import org.junit.runners.MethodSorters
 @RunWith(AndroidJUnit4::class)
 class TaskStackTest {
 
-    @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
+    @get:Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
     @get:Rule(order = 2) val cleanupTestRule = CleanupTestRule()
 

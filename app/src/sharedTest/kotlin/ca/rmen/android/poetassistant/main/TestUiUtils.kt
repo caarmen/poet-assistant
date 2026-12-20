@@ -22,7 +22,6 @@ package ca.rmen.android.poetassistant.main
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
-import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
@@ -100,9 +99,7 @@ object TestUiUtils {
             .performClick()
     }
 
-    @Suppress("unused") // This is useful sometimes when debugging
     fun captureScreenshot(composeTestRule: ComposeTestRule, path: String) {
-        if (Build.FINGERPRINT != "robolectric") return
         val bitmap = composeTestRule.onRoot().captureToImage().asAndroidBitmap()
         File(path).outputStream().use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)

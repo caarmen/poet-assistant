@@ -20,3 +20,4 @@ app/schemas
 .codex/
 !.codex/config.toml
 plans/
+screenshots/

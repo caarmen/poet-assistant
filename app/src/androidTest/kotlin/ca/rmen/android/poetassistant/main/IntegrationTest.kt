@@ -42,11 +42,11 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class IntegrationTest {
 
-    @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
+    @get:Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
-    @JvmField @Rule(order = 1) val cleanupTestRule = CleanupTestRule()
+    @get:Rule(order = 1) val cleanupTestRule = CleanupTestRule()
 
-    @JvmField @Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 2) val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun themeTest() {
