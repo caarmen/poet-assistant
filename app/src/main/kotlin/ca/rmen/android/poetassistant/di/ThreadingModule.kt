@@ -19,6 +19,9 @@
 
 package ca.rmen.android.poetassistant.di
 
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.MainDispatcher
+import ca.rmen.android.poetassistant.di.qualifiers.SerialDispatcher
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

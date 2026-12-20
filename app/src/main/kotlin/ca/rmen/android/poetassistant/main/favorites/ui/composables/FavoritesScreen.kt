@@ -41,7 +41,7 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.favorites.FavoritesScreenViewModel
+import ca.rmen.android.poetassistant.main.favorites.ui.FavoritesScreenViewModel
 import kotlinx.coroutines.launch
 
 const val CONFIRM_DELETE_DIALOG_CONFIRM_BUTTON_TAG =

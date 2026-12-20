@@ -21,7 +21,7 @@ package ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusListItem
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.ThesaurusListItem
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.ThesaurusItem
 import ca.rmen.android.poetassistant.settings.Layout
 import ca.rmen.android.poetassistant.theme.AppTheme

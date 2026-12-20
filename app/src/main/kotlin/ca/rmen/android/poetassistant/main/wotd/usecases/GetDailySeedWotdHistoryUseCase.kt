@@ -23,7 +23,7 @@ import android.app.Application
 import android.text.format.DateUtils
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryRepository
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.InterestingWords
-import ca.rmen.android.poetassistant.main.wotd.WotdHistoryItem
+import ca.rmen.android.poetassistant.main.wotd.ui.WotdHistoryItem
 import java.util.Calendar
 import java.util.TimeZone
 import javax.inject.Inject

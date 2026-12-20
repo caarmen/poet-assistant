@@ -30,7 +30,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.main.reader.WordCount
+import ca.rmen.android.poetassistant.main.reader.ui.WordCount
 
 const val READER_WORD_COUNT_TAG = "Reader_Word_Count"
 

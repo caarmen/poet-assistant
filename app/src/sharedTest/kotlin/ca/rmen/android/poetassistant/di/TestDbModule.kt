@@ -21,6 +21,7 @@ package ca.rmen.android.poetassistant.di
 
 import android.app.Application
 import androidx.room.Room
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.UserDb
 import dagger.Module
 import dagger.Provides

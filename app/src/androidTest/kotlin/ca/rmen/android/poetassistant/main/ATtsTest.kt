@@ -33,8 +33,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.Tts
-import ca.rmen.android.poetassistant.TtsState
 import ca.rmen.android.poetassistant.di.NonAndroidEntryPoint
 import ca.rmen.android.poetassistant.main.TestAppUtils.clearPoem
 import ca.rmen.android.poetassistant.main.TestAppUtils.speakPoem
@@ -47,6 +45,8 @@ import ca.rmen.android.poetassistant.main.rules.CleanupTestRule
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_PITCH_SLIDER_TAG
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_SELECTION_LIST_TAG
 import ca.rmen.android.poetassistant.settings.ui.composables.SETTINGS_VOICE_SPEED_SLIDER_TAG
+import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsState
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest

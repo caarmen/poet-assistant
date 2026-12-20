@@ -19,8 +19,8 @@
 
 package ca.rmen.android.poetassistant.di
 
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusRepository
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.data.EmbeddedDbThesaurusRepository
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.data.ThesaurusRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

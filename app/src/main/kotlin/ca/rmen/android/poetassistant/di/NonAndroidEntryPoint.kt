@@ -19,7 +19,8 @@
 
 package ca.rmen.android.poetassistant.di
 
-import ca.rmen.android.poetassistant.Tts
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.tts.Tts
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent

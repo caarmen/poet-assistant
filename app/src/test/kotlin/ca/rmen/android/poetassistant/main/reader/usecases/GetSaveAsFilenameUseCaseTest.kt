@@ -19,8 +19,8 @@
 package ca.rmen.android.poetassistant.main.reader.usecases
 
 import android.net.Uri
-import ca.rmen.android.poetassistant.main.reader.data.Poem
-import ca.rmen.android.poetassistant.main.reader.data.PoemRepository
+import ca.rmen.android.poetassistant.main.reader.Poem
+import ca.rmen.android.poetassistant.main.reader.PoemRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals

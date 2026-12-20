@@ -22,7 +22,7 @@ package ca.rmen.android.poetassistant.main.wotd.usecases
 import android.app.Application
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.common.models.Share
-import ca.rmen.android.poetassistant.main.wotd.WotdHistoryItem
+import ca.rmen.android.poetassistant.main.wotd.ui.WotdHistoryItem
 import javax.inject.Inject
 
 /**

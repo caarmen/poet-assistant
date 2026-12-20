@@ -20,9 +20,9 @@
 package ca.rmen.android.poetassistant.main.reader.usecases
 
 import androidx.compose.ui.text.TextRange
-import ca.rmen.android.poetassistant.Tts
-import ca.rmen.android.poetassistant.TtsState
-import ca.rmen.android.poetassistant.main.common.usecases.SpeakTextUseCase
+import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsState
+import ca.rmen.android.poetassistant.tts.usecases.SpeakTextUseCase
 import javax.inject.Inject
 
 /**

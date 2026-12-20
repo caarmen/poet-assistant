@@ -53,7 +53,7 @@ import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
 import ca.rmen.android.poetassistant.main.common.ui.composables.Rtd
 import ca.rmen.android.poetassistant.main.common.ui.composables.WordPopupMenu
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerListItem
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.RhymerListItem
 import ca.rmen.android.poetassistant.settings.Layout
 import kotlinx.coroutines.launch
 

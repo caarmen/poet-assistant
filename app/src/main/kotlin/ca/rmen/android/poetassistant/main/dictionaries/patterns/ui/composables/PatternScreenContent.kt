@@ -43,7 +43,7 @@ import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
-import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.PatternScreenState
 import ca.rmen.android.poetassistant.settings.Layout
 
 const val PATTERN_SCREEN_CONTENT_MAX_RESULTS_TAG = "PatternScreenContent_MaxResults"

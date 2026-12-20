@@ -19,10 +19,10 @@
 
 package ca.rmen.android.poetassistant.di
 
+import ca.rmen.android.poetassistant.main.reader.PoemFileRepository
+import ca.rmen.android.poetassistant.main.reader.PoemRepository
 import ca.rmen.android.poetassistant.main.reader.data.ContentResolverPoemFileRepository
 import ca.rmen.android.poetassistant.main.reader.data.DataStorePoemRepository
-import ca.rmen.android.poetassistant.main.reader.data.PoemFileRepository
-import ca.rmen.android.poetassistant.main.reader.data.PoemRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

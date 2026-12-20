@@ -29,7 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryScreenViewModel
+import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.DictionaryScreenViewModel
 
 /**
  * Top-level composable for the Dictionary screen. Observes the ViewModel state and displays the

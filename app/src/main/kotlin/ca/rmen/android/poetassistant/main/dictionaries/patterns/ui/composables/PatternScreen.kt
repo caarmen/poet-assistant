@@ -35,7 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.dictionaries.patterns.PatternScreenViewModel
+import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.PatternScreenViewModel
 import kotlinx.coroutines.launch
 
 /**

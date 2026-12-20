@@ -27,8 +27,8 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymeResult
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymesRepository
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusEntry
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusListItem
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.data.ThesaurusRepository
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.ThesaurusListItem
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusRepository
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.usecases.LookupThesaurusEntryUseCase
 import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
 import ca.rmen.android.poetassistant.main.rules.ActivityTestRules

@@ -19,7 +19,7 @@
 
 package ca.rmen.android.poetassistant.main.wotd.usecases
 
-import ca.rmen.android.poetassistant.main.wotd.WotdHistoryItem
+import ca.rmen.android.poetassistant.main.wotd.ui.WotdHistoryItem
 
 /** Use case for generating the words-of-the-day history. */
 interface GetWotdHistoryUseCase {

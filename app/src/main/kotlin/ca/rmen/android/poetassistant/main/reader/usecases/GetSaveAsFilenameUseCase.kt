@@ -21,8 +21,8 @@ package ca.rmen.android.poetassistant.main.reader.usecases
 
 import android.util.Log
 import ca.rmen.android.poetassistant.Constants
-import ca.rmen.android.poetassistant.main.reader.data.Poem
-import ca.rmen.android.poetassistant.main.reader.data.PoemRepository
+import ca.rmen.android.poetassistant.main.reader.Poem
+import ca.rmen.android.poetassistant.main.reader.PoemRepository
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
 import javax.inject.Inject

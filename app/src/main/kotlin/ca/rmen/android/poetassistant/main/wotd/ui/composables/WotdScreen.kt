@@ -35,7 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.wotd.WotdScreenViewModel
+import ca.rmen.android.poetassistant.main.wotd.ui.WotdScreenViewModel
 import kotlinx.coroutines.launch
 
 /**

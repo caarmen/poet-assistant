@@ -20,8 +20,8 @@
 package ca.rmen.android.poetassistant.main.dictionaries.rhymes.data
 
 import ca.rmen.android.poetassistant.Constants
-import ca.rmen.android.poetassistant.di.IODispatcher
-import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymeResult
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymesRepository
 import ca.rmen.rhymer.RhymeResult as JarRhymeResult

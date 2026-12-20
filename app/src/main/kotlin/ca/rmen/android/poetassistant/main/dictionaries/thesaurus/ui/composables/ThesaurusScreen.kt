@@ -40,8 +40,8 @@ import ca.rmen.android.poetassistant.main.common.ui.composables.TextInputDialog
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusScreenState
-import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusScreenViewModel
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.ThesaurusScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.ThesaurusScreenViewModel
 import kotlinx.coroutines.launch
 
 /**

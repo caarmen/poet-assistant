@@ -40,8 +40,8 @@ import ca.rmen.android.poetassistant.main.common.ui.composables.TextInputDialog
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalSearchUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerScreenState
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerScreenViewModel
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.RhymerScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.RhymerScreenViewModel
 import kotlinx.coroutines.launch
 
 /**

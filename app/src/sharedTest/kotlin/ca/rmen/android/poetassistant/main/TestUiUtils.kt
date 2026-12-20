@@ -42,7 +42,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ApplicationProvider
-import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.MENU_OVERFLOW_TAG
+import ca.rmen.android.poetassistant.main.search.ui.composables.MENU_OVERFLOW_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.MAIN_PAGER_TAG
 import ca.rmen.android.poetassistant.main.ui.composables.TABS_TITLE_STRIP_LABEL_TAG
 import java.io.File

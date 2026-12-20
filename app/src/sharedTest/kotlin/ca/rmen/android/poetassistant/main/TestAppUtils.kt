@@ -56,8 +56,8 @@ import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_FILTER_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_ITEM_ROW_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_SCREEN_CONTENT_LIST_TAG
-import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SEARCH_ICON_TAG
-import ca.rmen.android.poetassistant.main.dictionaries.search.ui.composables.SEARCH_INPUT_FIELD_TAG
+import ca.rmen.android.poetassistant.main.search.ui.composables.SEARCH_ICON_TAG
+import ca.rmen.android.poetassistant.main.search.ui.composables.SEARCH_INPUT_FIELD_TAG
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.CONFIRM_DELETE_DIALOG_CONFIRM_BUTTON_TAG
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FAVORITES_HEADER_DELETE_ALL_TAG
 import ca.rmen.android.poetassistant.main.reader.ui.composables.READER_CLEAR_CONFIRM_BUTTON_TAG

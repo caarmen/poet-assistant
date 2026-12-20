@@ -40,7 +40,7 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.Tab
 import ca.rmen.android.poetassistant.main.common.models.ExternalAppMenuItem
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.EmptyListWithoutQuery
-import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymerScreenState
+import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.RhymerScreenState
 import ca.rmen.android.poetassistant.settings.Layout
 
 const val RHYMER_SCREEN_CONTENT_EMPTY_TAG = "RhymerScreen_Empty"

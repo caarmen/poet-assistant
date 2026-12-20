@@ -23,9 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import ca.rmen.android.poetassistant.about.AboutScreen
-import ca.rmen.android.poetassistant.about.LicenseScreen
-import ca.rmen.android.poetassistant.main.MainScreenViewModel
+import ca.rmen.android.poetassistant.about.ui.composables.AboutScreen
+import ca.rmen.android.poetassistant.about.ui.composables.LicenseScreen
+import ca.rmen.android.poetassistant.main.ui.MainScreenViewModel
 import ca.rmen.android.poetassistant.main.ui.composables.MainScreen
 import ca.rmen.android.poetassistant.settings.ui.composables.SettingsScreen
 

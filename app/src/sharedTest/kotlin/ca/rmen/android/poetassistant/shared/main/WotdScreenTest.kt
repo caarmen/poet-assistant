@@ -45,8 +45,8 @@ import ca.rmen.android.poetassistant.main.common.usecases.GetProcessTextMenuItem
 import ca.rmen.android.poetassistant.main.common.usecases.OpenExternalAppUseCase
 import ca.rmen.android.poetassistant.main.common.usecases.ShareUseCase
 import ca.rmen.android.poetassistant.main.favorites.data.FavoritesRepository
-import ca.rmen.android.poetassistant.main.wotd.WotdHistoryItem
-import ca.rmen.android.poetassistant.main.wotd.WotdScreenViewModel
+import ca.rmen.android.poetassistant.main.wotd.ui.WotdHistoryItem
+import ca.rmen.android.poetassistant.main.wotd.ui.WotdScreenViewModel
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WOTD_ITEM_ROW_TAG
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WOTD_ITEM_STAR_TAG
 import ca.rmen.android.poetassistant.main.wotd.ui.composables.WOTD_SCREEN_CONTENT_EMPTY_TAG

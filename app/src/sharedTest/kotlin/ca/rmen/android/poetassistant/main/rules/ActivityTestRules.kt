@@ -33,11 +33,11 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import androidx.work.Configuration
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
-import ca.rmen.android.poetassistant.Tts
+import ca.rmen.android.poetassistant.tts.Tts
 import ca.rmen.android.poetassistant.di.DataStoreScope
 import ca.rmen.android.poetassistant.di.PoemDataStore
 import ca.rmen.android.poetassistant.di.SettingsDataStore
-import ca.rmen.android.poetassistant.main.dictionaries.EmbeddedDb
+import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
 import ca.rmen.android.poetassistant.settings.usecases.SetSelectionLookupEnabledUseCase
 import ca.rmen.android.poetassistant.main.wotd.work.WotdPeriodicWork
 import dagger.hilt.EntryPoint

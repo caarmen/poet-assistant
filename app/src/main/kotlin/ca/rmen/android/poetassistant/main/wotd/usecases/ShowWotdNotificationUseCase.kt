@@ -29,13 +29,13 @@ import android.text.Html
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import ca.rmen.android.poetassistant.Constants
-import ca.rmen.android.poetassistant.NotificationChannel
 import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryEntry
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.DictionaryRepository
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.InterestingWords
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.WordNotFoundException
+import ca.rmen.android.poetassistant.main.wotd.notification.NotificationChannel
 import ca.rmen.android.poetassistant.settings.SettingsRepository
 import javax.inject.Inject
 

@@ -48,7 +48,7 @@ import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.P
 import ca.rmen.android.poetassistant.main.dictionaries.patterns.ui.composables.PATTERNS_SCREEN_CONTENT_LIST_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_ITEM_ROW_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_SCREEN_CONTENT_LIST_TAG
-import ca.rmen.android.poetassistant.main.dictionaries.search.suggestions.ui.composables.SEARCH_SUGGESTION_ITEM_TAG
+import ca.rmen.android.poetassistant.main.search.ui.composables.SEARCH_SUGGESTION_ITEM_TAG
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FAVORITES_SCREEN_CONTENT_EMPTY_TAG
 import ca.rmen.android.poetassistant.main.favorites.ui.composables.FAVORITES_SCREEN_CONTENT_LIST_TAG
 import org.junit.Assert.assertEquals

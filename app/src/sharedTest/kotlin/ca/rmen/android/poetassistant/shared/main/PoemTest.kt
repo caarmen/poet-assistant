@@ -71,7 +71,7 @@ import ca.rmen.android.poetassistant.main.TestUiUtils.swipeViewPagerLeft
 import ca.rmen.android.poetassistant.main.dictionaries.dictionary.ui.composables.DICTIONARY_HEADER_TEXT_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.ui.composables.RHYMER_HEADER_TEXT_TAG
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ui.composables.THESAURUS_HEADER_TEXT_TAG
-import ca.rmen.android.poetassistant.main.reader.WordCount
+import ca.rmen.android.poetassistant.main.reader.ui.WordCount
 import ca.rmen.android.poetassistant.main.reader.ui.composables.READER_POEM_TEXT_FIELD_TAG
 import ca.rmen.android.poetassistant.main.reader.ui.composables.READER_WORD_COUNT_TAG
 import ca.rmen.android.poetassistant.main.reader.ui.composables.formatWordCount

@@ -19,6 +19,7 @@
 
 package ca.rmen.android.poetassistant
 
+import ca.rmen.android.poetassistant.tts.TtsSplitter
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
