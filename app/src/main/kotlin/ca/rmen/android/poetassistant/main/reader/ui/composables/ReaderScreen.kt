@@ -152,6 +152,7 @@ fun ReaderScreen(
             composableScope.launch {
                 localActivity?.let { activity ->
                     printPoemUseCase(activity, it.poemName, it.poemContent)
+                    viewModel.onPoemPrinted()
                 }
             }
         }
