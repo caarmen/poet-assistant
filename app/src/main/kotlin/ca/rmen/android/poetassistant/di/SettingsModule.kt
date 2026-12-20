@@ -19,7 +19,9 @@
 
 package ca.rmen.android.poetassistant.di
 
+import ca.rmen.android.poetassistant.settings.SettingsRepository
 import ca.rmen.android.poetassistant.settings.VoiceRepository
+import ca.rmen.android.poetassistant.settings.data.DataStoreSettingsRepository
 import ca.rmen.android.poetassistant.settings.data.TtsVoiceRepository
 import dagger.Binds
 import dagger.Module
@@ -40,4 +42,10 @@ abstract class SettingsModule {
     abstract fun bindVoiceRepository(
         impl: TtsVoiceRepository,
     ): VoiceRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSettingsRepository(
+        impl: DataStoreSettingsRepository,
+    ): SettingsRepository
 }
