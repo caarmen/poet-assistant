@@ -61,17 +61,14 @@ import kotlinx.coroutines.launch
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.lessThan
-import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.junit.runners.MethodSorters
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
-class ATtsTest {
+class TtsTest {
 
     @JvmField @Rule(order = 0) val hiltTestRule = HiltAndroidRule(this)
 
@@ -82,7 +79,7 @@ class ATtsTest {
     val sliderEdgeMargin = 32f
 
     @Test
-    fun aVoiceSelectionTest() {
+    fun voiceSelectionTest() {
         openMenuItem(composeTestRule, R.string.action_settings)
         clickPreference(composeTestRule, composeTestRule.activity, R.string.pref_voice_title)
         // We don't know what voices will be available on the device.  Just select the last one.
