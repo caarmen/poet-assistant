@@ -37,10 +37,10 @@ import ca.rmen.android.poetassistant.R
 import ca.rmen.android.poetassistant.main.MainActivity
 import ca.rmen.android.poetassistant.main.wotd.notification.NotificationChannel
 import java.io.File
+import kotlin.math.min
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,16 +66,14 @@ class PoemAudioExport(val context: Context, val mTts: Tts) {
         } else {
             notifyPoemAudioInProgress()
             val textToRead =
-                text.substring(0, Math.min(text.length, TextToSpeech.getMaxSpeechInputLength()))
+                text.substring(0, min(text.length, TextToSpeech.getMaxSpeechInputLength()))
             coroutineScope.launch {
                 val ttsState =
-                    mTts.ttsFlow
-                        .filter {
-                            (it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE ||
-                                it?.currentStatus == TtsState.TtsStatus.UTTERANCE_ERROR) &&
-                                it.utteranceId == TEMP_AUDIO_FILE
-                        }
-                        .first()
+                    mTts.ttsFlow.first {
+                        (it?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE ||
+                            it?.currentStatus == TtsState.TtsStatus.UTTERANCE_ERROR) &&
+                            it.utteranceId == TEMP_AUDIO_FILE
+                    }
                 val audioFile = getAudioFile()
                 if (
                     ttsState?.currentStatus == TtsState.TtsStatus.UTTERANCE_COMPLETE &&

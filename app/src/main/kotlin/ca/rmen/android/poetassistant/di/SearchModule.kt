@@ -30,6 +30,7 @@ import javax.inject.Singleton
 /** Hilt module for search bindings. */
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 abstract class SearchModule {
 
     @Binds

@@ -90,7 +90,7 @@ private data class AboutLinkEntry(
     val isSubItem: Boolean = false,
 )
 
-/** A clickable license row, opening a license asset via [onOpenLicense]. */
+/** A clickable license row */
 private data class LicenseEntry(
     @StringRes val labelRes: Int,
     @StringRes val titleRes: Int,

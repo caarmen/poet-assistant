@@ -30,7 +30,7 @@ import javax.inject.Singleton
 
 @InstallIn(SingletonComponent::class)
 @Module
-class DbModule() {
+class DbModule {
     @Provides
     @Singleton
     fun providesUserDb(application: Application): UserDb {
