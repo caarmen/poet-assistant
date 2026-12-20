@@ -87,7 +87,7 @@ kotlin-metadataJvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", vers
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-benmanes = { id = "com.github.ben-manes.versions", version.ref = "benmanes" }
+benmanes = { id = "io.github.ben-manes.versions", version.ref = "benmanes" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ktfmt = { id = "com.ncorti.ktfmt.gradle", version.ref = "ktfmt" }
