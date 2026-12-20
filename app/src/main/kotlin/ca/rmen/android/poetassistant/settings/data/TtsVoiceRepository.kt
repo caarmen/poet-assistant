@@ -20,34 +20,27 @@
 package ca.rmen.android.poetassistant.settings.data
 
 import android.content.Context
-import android.speech.tts.TextToSpeech
-import android.speech.tts.Voice
 import android.text.Html
 import android.text.Html.FROM_HTML_MODE_COMPACT
-import android.util.Log
-import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.R
-import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.TtsVoice
 import ca.rmen.android.poetassistant.settings.VoiceRepository
 import ca.rmen.android.poetassistant.tts.Tts
+import ca.rmen.android.poetassistant.tts.TtsEngineVoice
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
 
 /**
  * Voice enumeration via the TextToSpeech engine owned by [Tts].
  *
- * Obtains the engine through the [Tts.getTextToSpeech] accessor: the repository never owns a
- * TextToSpeech instance, so it lists the voices of the same engine which speaks the text.
+ * Obtains the engine through the [Tts.getVoices] accessor: the repository never owns a TextToSpeech
+ * instance, so it lists the voices of the same engine which speaks the text.
  *
  * @param context The application context.
  * @param tts The application-scoped text-to-speech service.
- * @param ioDispatcher The dispatcher for the binder call listing the voices.
  */
 @Singleton
 class TtsVoiceRepository
@@ -55,40 +48,20 @@ class TtsVoiceRepository
 constructor(
     @ApplicationContext private val context: Context,
     private val tts: Tts,
-    @IODispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : VoiceRepository {
 
-    companion object {
-        private val TAG = Constants.TAG + TtsVoiceRepository::class.java.simpleName
-    }
-
     override suspend fun getVoices(): List<TtsVoice> {
-        val textToSpeech = tts.getTextToSpeech() ?: return emptyList()
-        val voices =
-            withContext(ioDispatcher) {
-                try {
-                    textToSpeech.voices
-                } catch (t: Throwable) {
-                    // This happens with engines which throw instead of
-                    // listing their voices (e.g. "SoundAbout TTS").
-                    Log.w(TAG, "Couldn't load the tts voices: ${t.message}", t)
-                    null
-                }
-            } ?: return emptyList<TtsVoice>().also { Log.w(TAG, "No voices found") }
-
+        val voices = tts.getVoices()
         val systemVoice =
             TtsVoice(Settings.VOICE_SYSTEM, context.getString(R.string.pref_voice_default))
         val deviceVoices =
             voices
                 .asSequence()
                 .filter { voice ->
-                    !voice.isNetworkConnectionRequired &&
-                        !voice.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) &&
-                        voice.name != null &&
-                        voice.locale != null
+                    !voice.isNetworkRequired && voice.isInstalled
                 }
                 .sortedWith(voiceComparator())
-                .map { voice -> TtsVoice(voice.name, parseVoiceName(voice)) }
+                .map { voice -> TtsVoice(voice.id, parseVoiceName(voice)) }
                 .toList()
         return listOf(systemVoice) + deviceVoices
     }
@@ -100,8 +73,8 @@ constructor(
      *
      * If the voice name doesn't match any of these patterns, the voice name itself is returned.
      */
-    private fun parseVoiceName(voice: Voice): CharSequence {
-        val voiceId = voice.name
+    private fun parseVoiceName(voice: TtsEngineVoice): CharSequence {
+        val voiceId = voice.id
         val tokens = voiceId.split("#")
 
         // convert "female_3" to "Female 3"; the gender is only used
@@ -160,7 +133,7 @@ constructor(
      * Order voices by language and country, putting the voices using the device language and
      * country first; ties are broken by the display name.
      */
-    private fun voiceComparator(): Comparator<Voice> {
+    private fun voiceComparator(): Comparator<TtsEngineVoice> {
         val deviceLanguage = Locale.getDefault().language
         val deviceCountry = Locale.getDefault().country
         return compareBy(

@@ -24,6 +24,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import ca.rmen.android.poetassistant.Constants
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.di.qualifiers.MainDispatcher
 import ca.rmen.android.poetassistant.settings.Settings
 import ca.rmen.android.poetassistant.settings.SettingsRepository
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withContext
 
 @Singleton
 class Tts
@@ -50,6 +52,7 @@ constructor(
     @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
+    @IODispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
     companion object {
         private val TAG = Constants.TAG + Tts::class.java.simpleName
@@ -100,8 +103,6 @@ constructor(
                 }
     }
 
-    fun getTextToSpeech(): TextToSpeech? = readyTextToSpeech
-
     /**
      * Force a reinitialization of the TextToSpeech. One use case: if the user changed the default
      * engine, a restart is required to get the new list of voices.
@@ -113,6 +114,32 @@ constructor(
     }
 
     fun getTtsState(): TtsState = ttsFlow.replayCache.last()
+
+    suspend fun getVoices(): List<TtsEngineVoice> {
+        val tts = readyTextToSpeech ?: return emptyList()
+        return withContext(ioDispatcher) {
+            try {
+                tts.voices
+                    .filter { !it.name.isNullOrBlank() && it.locale != null }
+                    .map {
+                        TtsEngineVoice(
+                            id = it.name,
+                            locale = it.locale,
+                            isNetworkRequired = it.isNetworkConnectionRequired,
+                            isInstalled =
+                                !it.features.contains(
+                                    TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED,
+                                ),
+                        )
+                    }
+            } catch (t: Throwable) {
+                // This happens with engines which throw instead of
+                // listing their voices (e.g. "SoundAbout TTS").
+                Log.w(TAG, "Couldn't load the tts voices: ${t.message}", t)
+                emptyList()
+            }
+        }
+    }
 
     fun isSpeaking(): Boolean = readyTextToSpeech?.isSpeaking == true
 
