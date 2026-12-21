@@ -211,9 +211,6 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
             for (i in 0 until DB_VERSION) {
                 deleteDb(i)
             }
-            deleteOldDbs("rhymes")
-            deleteOldDbs("thesaurus")
-            deleteOldDbs("dictionary")
             var input: InputStream? = null
             var output: FileOutputStream? = null
             try {
@@ -236,20 +233,6 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
                 } catch (e: IOException) {
                     Log.e(TAG, "Couldn't close stream", e)
                 }
-            }
-        }
-    }
-
-    private fun deleteOldDbs(name: String) {
-        // the max version of all the separate dbs
-        // (rhymes, thesaurus, dictionary) was 2.
-        val maxVersion = 2
-        for (i in 0..maxVersion) {
-            val dbFileName: String = if (i == 1) "$name.db" else "$name$i.db"
-            val dbPath = getDbFile(dbFileName)
-            if (dbPath.exists()) {
-                val deleted = dbPath.delete()
-                Log.v(TAG, "deletion of ${dbPath.absolutePath}: $deleted")
             }
         }
     }
