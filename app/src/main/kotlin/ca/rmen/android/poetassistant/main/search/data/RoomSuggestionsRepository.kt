@@ -88,13 +88,13 @@ constructor(
         val orderBy = "word"
         embeddedDb
             .query(
-                true,
-                "word_variants",
-                projection,
-                selection,
-                selectionArgs,
-                orderBy,
-                MAX_PREFIX_MATCHES.toString(),
+                distinct = true,
+                table = "word_variants",
+                projection = projection,
+                selection = selection,
+                selectionArgs = selectionArgs,
+                orderBy = orderBy,
+                limit = MAX_PREFIX_MATCHES.toString(),
             )
             ?.use { cursor ->
                 if (cursor.count > 0) {

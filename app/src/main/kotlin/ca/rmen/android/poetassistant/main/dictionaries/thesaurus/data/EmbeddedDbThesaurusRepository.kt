@@ -53,19 +53,28 @@ constructor(
             val projection = arrayOf("word_type", "synonyms", "antonyms")
             val selection = "word=?"
             val selectionArgs = arrayOf(word)
-            embeddedDb.query("thesaurus", projection, selection, selectionArgs)?.use { cursor ->
-                // No rows: the word has no thesaurus entry. This triggers the
-                // closest-word fallback in the use case.
-                if (cursor.count == 0) return@use null
-                val result = mutableListOf<ThesaurusEntry.ThesaurusEntryDetails>()
-                while (cursor.moveToNext()) {
-                    val wordType = ThesaurusEntry.WordType.valueOf(cursor.getString(0))
-                    val synonyms = split(cursor.getString(1))
-                    val antonyms = split(cursor.getString(2))
-                    result.add(ThesaurusEntry.ThesaurusEntryDetails(wordType, synonyms, antonyms))
+            embeddedDb
+                .query(
+                    table = "thesaurus",
+                    projection = projection,
+                    selection = selection,
+                    selectionArgs = selectionArgs,
+                )
+                ?.use { cursor ->
+                    // No rows: the word has no thesaurus entry. This triggers the
+                    // closest-word fallback in the use case.
+                    if (cursor.count == 0) return@use null
+                    val result = mutableListOf<ThesaurusEntry.ThesaurusEntryDetails>()
+                    while (cursor.moveToNext()) {
+                        val wordType = ThesaurusEntry.WordType.valueOf(cursor.getString(0))
+                        val synonyms = split(cursor.getString(1))
+                        val antonyms = split(cursor.getString(2))
+                        result.add(
+                            ThesaurusEntry.ThesaurusEntryDetails(wordType, synonyms, antonyms),
+                        )
+                    }
+                    ThesaurusEntry(word, result)
                 }
-                ThesaurusEntry(word, result)
-            }
         }
 
     override suspend fun lookupReverseSynonyms(
@@ -83,7 +92,15 @@ constructor(
     override suspend fun getWordsByStem(stem: String): List<String> =
         withContext(ioDispatcher) {
             embeddedDb
-                .query(true, "stems", arrayOf("word"), "stem=?", arrayOf(stem), null, null)
+                .query(
+                    distinct = true,
+                    table="stems",
+                    projection = arrayOf("word"),
+                    selection = "stem=?",
+                    selectionArgs = arrayOf(stem),
+                    orderBy = null,
+                    limit = null,
+                )
                 ?.use { cursor ->
                     buildList {
                         while (cursor.moveToNext()) {
@@ -139,29 +156,36 @@ constructor(
                 selection += " AND word NOT IN " + EmbeddedDb.buildInClause(excludeWords.size)
                 excludeWords.forEach { selectionArgs[i++] = it }
             }
-            embeddedDb.query("thesaurus", projection, selection, selectionArgs)?.use { cursor ->
-                val reverseRelatedWords = mutableListOf<ThesaurusEntry.ThesaurusEntryDetails>()
-                while (cursor.moveToNext()) {
-                    val relatedWord = cursor.getString(0)
-                    val wordType = ThesaurusEntry.WordType.valueOf(cursor.getString(1))
-                    val entryDetails =
-                        if (relationType == RelationType.SYNONYM) {
-                            ThesaurusEntry.ThesaurusEntryDetails(
-                                wordType,
-                                singletonList(relatedWord),
-                                emptyList(),
-                            )
-                        } else {
-                            ThesaurusEntry.ThesaurusEntryDetails(
-                                wordType,
-                                emptyList(),
-                                singletonList(relatedWord),
-                            )
-                        }
-                    reverseRelatedWords.add(entryDetails)
-                }
-                merge(reverseRelatedWords)
-            } ?: emptyList()
+            embeddedDb
+                .query(
+                    table = "thesaurus",
+                    projection = projection,
+                    selection = selection,
+                    selectionArgs = selectionArgs,
+                )
+                ?.use { cursor ->
+                    val reverseRelatedWords = mutableListOf<ThesaurusEntry.ThesaurusEntryDetails>()
+                    while (cursor.moveToNext()) {
+                        val relatedWord = cursor.getString(0)
+                        val wordType = ThesaurusEntry.WordType.valueOf(cursor.getString(1))
+                        val entryDetails =
+                            if (relationType == RelationType.SYNONYM) {
+                                ThesaurusEntry.ThesaurusEntryDetails(
+                                    wordType,
+                                    singletonList(relatedWord),
+                                    emptyList(),
+                                )
+                            } else {
+                                ThesaurusEntry.ThesaurusEntryDetails(
+                                    wordType,
+                                    emptyList(),
+                                    singletonList(relatedWord),
+                                )
+                            }
+                        reverseRelatedWords.add(entryDetails)
+                    }
+                    merge(reverseRelatedWords)
+                } ?: emptyList()
         }
 
     /** Merges entries into one entry per word type: the synonyms and antonyms are unioned. */

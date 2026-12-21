@@ -98,7 +98,12 @@ constructor(
                             EmbeddedDb.buildInClause(queryWords.size) +
                             " AND has_definition=1"
                     embeddedDb
-                        .query("word_variants", arrayOf("word"), selection, queryWords)
+                        .query(
+                            table = "word_variants",
+                            projection = arrayOf("word"),
+                            selection = selection,
+                            selectionArgs = queryWords,
+                        )
                         ?.use { cursor ->
                             while (cursor.moveToNext()) {
                                 add(cursor.getString(0))
@@ -194,25 +199,32 @@ constructor(
             )
         val selection = "word=?"
         val selectionArgs = arrayOf(word)
-        embeddedDb.query("word_variants", projection, selection, selectionArgs)?.use { cursor ->
-            while (cursor.moveToNext()) {
-                var column = 0
-                val variantNumber = cursor.getInt(column++)
-                val lastStressSyllable = cursor.getString(column++)
-                val lastSyllable = cursor.getString(column++)
-                val lastTwoSyllables = cursor.getString(column++)
-                val lastThreeSyllables = cursor.getString(column)
-                result.add(
-                    WordVariant(
-                        variantNumber,
-                        lastStressSyllable,
-                        lastSyllable,
-                        lastTwoSyllables,
-                        lastThreeSyllables,
-                    ),
-                )
+        embeddedDb
+            .query(
+                table = "word_variants",
+                projection = projection,
+                selection = selection,
+                selectionArgs = selectionArgs,
+            )
+            ?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    var column = 0
+                    val variantNumber = cursor.getInt(column++)
+                    val lastStressSyllable = cursor.getString(column++)
+                    val lastSyllable = cursor.getString(column++)
+                    val lastTwoSyllables = cursor.getString(column++)
+                    val lastThreeSyllables = cursor.getString(column)
+                    result.add(
+                        WordVariant(
+                            variantNumber,
+                            lastStressSyllable,
+                            lastSyllable,
+                            lastTwoSyllables,
+                            lastThreeSyllables,
+                        ),
+                    )
+                }
             }
-        }
         return result
     }
 
@@ -246,11 +258,18 @@ constructor(
             selection += "AND has_definition=1"
         }
         val selectionArgs = arrayOf(inputSyllables)
-        embeddedDb.query("word_variants", projection, selection, selectionArgs)?.use { cursor ->
-            while (cursor.moveToNext()) {
-                result.add(cursor.getString(0))
+        embeddedDb
+            .query(
+                table = "word_variants",
+                projection = projection,
+                selection = selection,
+                selectionArgs = selectionArgs,
+            )
+            ?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    result.add(cursor.getString(0))
+                }
             }
-        }
         return result
     }
 }
