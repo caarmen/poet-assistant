@@ -48,19 +48,6 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         private const val MAX_DB_RESTORE_ATTEMPTS = 3
 
         /**
-         * SQLite doesn't support unlimited number of query arguments. If we have to do a mega huge
-         * query, for example with a clause like `WHERE word in (?, ?, ?, ?, ?, ... ?)', with
-         * thousands of `?' args, we will need to perform multiple queries each with a clause of a
-         * subset of the args, and aggregate the results.
-         *
-         * @param totalArgCount the total number of arguments we have in our mega query.
-         * @return the number of smaller queries which must be done.
-         */
-        fun getQueryCount(totalArgCount: Int): Int {
-            return getQueryCount(totalArgCount, MAX_QUERY_ARGUMENT_COUNT)
-        }
-
-        /**
          * @param allArgs the total set of arguments we need to process
          * @return the arguments in the query at index queryNumber (0-based index).
          * @see #getQueryCount(int)
@@ -79,7 +66,10 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
          * @param maxArgCountPerQuery the total number of arguments a single query can allow.
          * @return the number of smaller queries which must be done.
          */
-        fun getQueryCount(totalArgCount: Int, maxArgCountPerQuery: Int): Int {
+        fun getQueryCount(
+            totalArgCount: Int,
+            maxArgCountPerQuery: Int = MAX_QUERY_ARGUMENT_COUNT,
+        ): Int {
             return ceil(totalArgCount.toDouble() / maxArgCountPerQuery).toInt()
         }
 
