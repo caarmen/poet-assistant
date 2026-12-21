@@ -29,9 +29,7 @@ import android.util.Log
 import ca.rmen.android.poetassistant.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
-import java.io.InputStream
 import java.util.concurrent.locks.ReentrantLock
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -181,33 +179,21 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     private fun copyDb() {
-        val dbPath = getDbFile()
-        if (!dbPath.exists()) {
-            Log.v(TAG, "$dbPath not found")
-            deleteDb()
-            var input: InputStream? = null
-            var output: FileOutputStream? = null
-            try {
-                input = context.assets.open(DB_NAME)
-                output = FileOutputStream(dbPath)
-                val buffer = ByteArray(1024)
-                var read = input.read(buffer)
-                while (read > 0) {
-                    output.write(buffer, 0, read)
-                    read = input.read(buffer)
-                }
-                Log.v(TAG, "write $dbPath")
-            } catch (e: IOException) {
-                Log.e(TAG, "Error writing to $dbPath:${e.message}", e)
-                deleteDb()
-            } finally {
-                try {
-                    input?.close()
-                    output?.close()
-                } catch (e: IOException) {
-                    Log.e(TAG, "Couldn't close stream", e)
+        val dbFile = getDbFile()
+        if (dbFile.exists()) return
+
+        Log.v(TAG, "$dbFile not found")
+
+        try {
+            context.assets.open(DB_NAME).use { input ->
+                dbFile.outputStream().use { output ->
+                    input.copyTo(output)
                 }
             }
+            Log.v(TAG, "write $dbFile")
+        } catch (e: IOException) {
+            Log.e(TAG, "Error writing to $dbFile: ${e.message}", e)
+            deleteDb()
         }
     }
 
