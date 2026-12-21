@@ -43,8 +43,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     companion object {
         private val TAG = Constants.TAG + EmbeddedDb::class.java.simpleName
         private const val MAX_QUERY_ARGUMENT_COUNT = 500
-        private const val DB_NAME = "poet_assistant"
-        private const val DB_VERSION = 1
+        private const val DB_NAME = "poet_assistant.db"
         private const val MAX_DB_RESTORE_ATTEMPTS = 3
 
         /**
@@ -158,7 +157,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
             )
         }
         lock.withLock {
-            deleteDb(DB_VERSION)
+            deleteDb()
             db = null
             open()
             dbRestoreAttemptCount++
@@ -168,32 +167,28 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     private fun open() {
         lock.withLock {
             if (db == null) {
-                Log.v(TAG, "Open db $DB_NAME:$DB_VERSION")
+                Log.v(TAG, "Open db $DB_NAME")
                 copyDb()
-                val dbFile = getDbFileName(DB_VERSION)
-                val dbPath = File(context.getDir("databases", Context.MODE_PRIVATE), dbFile)
+                val dbPath = File(context.getDir("databases", Context.MODE_PRIVATE), DB_NAME)
                 try {
                     val flags = SQLiteDatabase.OPEN_READONLY
                     db = SQLiteDatabase.openDatabase(dbPath.absolutePath, null, flags)
                 } catch (e: SQLiteException) {
-                    Log.w(TAG, "Could not open database $DB_NAME:$DB_VERSION: ${e.message}", e)
+                    Log.w(TAG, "Could not open database $DB_NAME: ${e.message}", e)
                 }
             }
         }
     }
 
     private fun copyDb() {
-        val dbFileName = getDbFileName(DB_VERSION)
-        val dbPath = getDbFile(dbFileName)
+        val dbPath = getDbFile()
         if (!dbPath.exists()) {
             Log.v(TAG, "$dbPath not found")
-            for (i in 0 until DB_VERSION) {
-                deleteDb(i)
-            }
+            deleteDb()
             var input: InputStream? = null
             var output: FileOutputStream? = null
             try {
-                input = context.assets.open(dbFileName)
+                input = context.assets.open(DB_NAME)
                 output = FileOutputStream(dbPath)
                 val buffer = ByteArray(1024)
                 var read = input.read(buffer)
@@ -204,7 +199,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
                 Log.v(TAG, "write $dbPath")
             } catch (e: IOException) {
                 Log.e(TAG, "Error writing to $dbPath:${e.message}", e)
-                deleteDb(DB_VERSION)
+                deleteDb()
             } finally {
                 try {
                     input?.close()
@@ -216,22 +211,16 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         }
     }
 
-    private fun getDbFileName(version: Int): String {
-        if (version == 1) return "$DB_NAME.db"
-        return "$DB_NAME$version.db"
-    }
-
-    private fun deleteDb(version: Int) {
-        val dbFileName = getDbFileName(version)
-        val dbPath = getDbFile(dbFileName)
+    private fun deleteDb() {
+        val dbPath = getDbFile()
         if (dbPath.exists()) {
             val deleted = dbPath.delete()
             Log.v(TAG, "deleteDb: deletion of ${dbPath.absolutePath}: $deleted")
         }
     }
 
-    private fun getDbFile(filename: String): File {
+    private fun getDbFile(): File {
         val dbDir = context.getDir("databases", Context.MODE_PRIVATE)
-        return File(dbDir, filename)
+        return File(dbDir, DB_NAME)
     }
 }
