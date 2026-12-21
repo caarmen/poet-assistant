@@ -115,16 +115,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
             }
         }
 
-        fun buildInClause(size: Int): String {
-            val builder = StringBuilder(size * 2 + 1)
-            builder.append('(')
-            for (i in 0 until size) {
-                builder.append('?')
-                if (i != size - 1) builder.append(',')
-            }
-            builder.append(')')
-            return builder.toString()
-        }
+        fun buildInClause(size: Int): String = (0 until size).joinToString(",", "(", ")") { "?" }
     }
 
     private var mDb: SQLiteDatabase? = null
