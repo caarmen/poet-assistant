@@ -21,22 +21,24 @@ package ca.rmen.android.poetassistant.shared.main
 
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ca.rmen.android.poetassistant.main.TestAppUtils.isIntelMac
 import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import java.io.File
+import javax.inject.Inject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.io.File
-import javax.inject.Inject
 
 @HiltAndroidTest
 @Config(application = HiltTestApplication::class)
@@ -64,6 +66,10 @@ class EmbeddedDbCorruptionTest {
 
     @Test
     fun query_onCorruptDb_restoresDbFromAssets() {
+        assumeFalse(
+            "Corrupt db detection works differently on BundledSQLiteDriver vs AndroidSQLiteDriver. BundledSQLiteDriver is used on prod, AndroidSQLiteDriver is used only on macOS Intel",
+            isIntelMac,
+        )
         // Force the initial copy and open.
         assertNotNull(embeddedDb.query("SELECT word FROM stems LIMIT 1") { it.getText(0) })
         embeddedDb.close()

@@ -21,7 +21,9 @@ package ca.rmen.android.poetassistant.di
 
 import android.app.Application
 import androidx.room.Room
+import androidx.sqlite.SQLiteDriver
 import ca.rmen.android.poetassistant.UserDb
+import ca.rmen.android.poetassistant.main.dictionaries.data.ReadOnlyBundledSQLiteDriver
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -42,4 +44,6 @@ class DbModule {
             .addMigrations(UserDb.MIGRATION_1_2)
             .build()
     }
+
+    @Provides @Singleton fun providesSQLiteDriver(): SQLiteDriver = ReadOnlyBundledSQLiteDriver()
 }

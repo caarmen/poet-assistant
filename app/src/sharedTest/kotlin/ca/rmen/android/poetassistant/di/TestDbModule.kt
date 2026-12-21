@@ -21,8 +21,12 @@ package ca.rmen.android.poetassistant.di
 
 import android.app.Application
 import androidx.room.Room
-import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import ca.rmen.android.poetassistant.UserDb
+import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
+import ca.rmen.android.poetassistant.main.TestAppUtils.isIntelMac
+import ca.rmen.android.poetassistant.main.dictionaries.data.ReadOnlyBundledSQLiteDriver
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
@@ -47,5 +51,20 @@ class TestDbModule {
             .setTransactionExecutor(ioDispatcher.asExecutor())
             .setQueryExecutor(ioDispatcher.asExecutor())
             .build()
+    }
+
+    @Provides
+    @Singleton
+    fun providesSQLiteDriver(): SQLiteDriver {
+        // Workaround to be able to run jvm tests on a mac intel machine.
+        // Using The BundledSQLiteDriver on a mac intel machine causes this error:
+        //   Cannot find a suitable SQLite binary for mac os x | x86_64.
+        //   Please file a bug at https://issuetracker.google.com/issues/new?component=460784
+        // Use the AndroidSQLiteDriver in this case
+        return if (isIntelMac) {
+            AndroidSQLiteDriver()
+        } else {
+            ReadOnlyBundledSQLiteDriver()
+        }
     }
 }

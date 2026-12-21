@@ -21,6 +21,7 @@ package ca.rmen.android.poetassistant.main.dictionaries.thesaurus.data
 
 import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
+import ca.rmen.android.poetassistant.main.dictionaries.data.getTextOrNull
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusEntry
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusRepository
 import java.util.Collections.singletonList
@@ -56,8 +57,8 @@ constructor(
                 ) { statement ->
                     ThesaurusEntry.ThesaurusEntryDetails(
                         ThesaurusEntry.WordType.valueOf(statement.getText(0)),
-                        split(statement.getText(1)),
-                        split(statement.getText(2)),
+                        split(statement.getTextOrNull(1)),
+                        split(statement.getTextOrNull(2)),
                     )
                 }
                 ?.let { entries ->
@@ -129,7 +130,7 @@ constructor(
             }
             embeddedDb
                 .query(sql, selectionArgs) { statement ->
-                    val relatedWord = statement.getText(0)
+                    val relatedWord = statement.getTextOrNull(0)
                     val wordType = ThesaurusEntry.WordType.valueOf(statement.getText(1))
                     if (relationType == RelationType.SYNONYM) {
                         ThesaurusEntry.ThesaurusEntryDetails(

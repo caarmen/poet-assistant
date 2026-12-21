@@ -22,6 +22,7 @@ package ca.rmen.android.poetassistant.main.dictionaries.rhymes.data
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.di.qualifiers.IODispatcher
 import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
+import ca.rmen.android.poetassistant.main.dictionaries.data.getTextOrNull
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymeResult
 import ca.rmen.android.poetassistant.main.dictionaries.rhymes.RhymesRepository
 import ca.rmen.rhymer.RhymeResult as JarRhymeResult
@@ -186,10 +187,10 @@ constructor(
         ) { statement ->
             WordVariant(
                 statement.getInt(0),
-                statement.getText(1),
-                statement.getText(2),
-                statement.getText(3),
-                statement.getText(4),
+                statement.getTextOrNull(1),
+                statement.getTextOrNull(2),
+                statement.getTextOrNull(3),
+                statement.getTextOrNull(4),
             )
         } ?: emptyList()
 

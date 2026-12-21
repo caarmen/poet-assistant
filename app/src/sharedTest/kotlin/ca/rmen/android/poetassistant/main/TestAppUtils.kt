@@ -282,4 +282,8 @@ object TestAppUtils {
         activity.processIntent(intent)
     }
 
+    val isIntelMac: Boolean =
+        System.getProperty("os.name").orEmpty().contains("mac", ignoreCase = true) &&
+                System.getProperty("os.arch") == "x86_64"
+
 }

@@ -22,10 +22,10 @@ package ca.rmen.android.poetassistant.main.dictionaries.data
 import android.content.Context
 import android.util.Log
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.SQLiteException
 import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import androidx.sqlite.driver.bundled.SQLITE_OPEN_READONLY
 import ca.rmen.android.poetassistant.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -55,7 +55,12 @@ import kotlin.math.ceil
  *   framework's built-in sqlite, which adds nothing.
  */
 @Singleton
-class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Context) {
+class EmbeddedDb
+@Inject
+constructor(
+    @param:ApplicationContext val context: Context,
+    private val driver: SQLiteDriver,
+) {
     companion object {
         private val TAG = Constants.TAG + EmbeddedDb::class.java.simpleName
         private const val MAX_QUERY_ARGUMENT_COUNT = 500
@@ -113,7 +118,6 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         fun buildInClause(size: Int): String = (0 until size).joinToString(",", "(", ")") { "?" }
     }
 
-    private val driver = BundledSQLiteDriver()
     private var db: SQLiteConnection? = null
     private val lock = ReentrantLock()
     private var dbRestoreAttemptCount = 0
@@ -206,7 +210,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
                 Log.v(TAG, "Open db $DB_NAME")
                 copyDb()
                 try {
-                    db = driver.open(dbFile.absolutePath, SQLITE_OPEN_READONLY)
+                    db = driver.open(dbFile.absolutePath)
                 } catch (e: SQLiteException) {
                     Log.w(TAG, "Could not open database $DB_NAME: ${e.message}", e)
                 }
@@ -249,3 +253,5 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         }
     }
 }
+
+fun SQLiteStatement.getTextOrNull(index: Int): String? = if (isNull(index)) null else getText(index)
