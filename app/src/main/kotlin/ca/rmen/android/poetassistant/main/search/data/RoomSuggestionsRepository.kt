@@ -81,30 +81,14 @@ constructor(
         }
 
     /** @return at most limit words starting with the given prefix */
-    private fun findWordsWithPrefix(prefix: String): Array<String> {
-        val projection = arrayOf("word")
-        val selection = "has_definition=1 AND word LIKE ?"
+    private fun findWordsWithPrefix(prefix: String): List<String> {
         val selectionArgs = arrayOf("$prefix%")
-        val orderBy = "word"
-        embeddedDb
-            .query(
-                distinct = true,
-                table = "word_variants",
-                projection = projection,
-                selection = selection,
-                selectionArgs = selectionArgs,
-                orderBy = orderBy,
-                limit = MAX_PREFIX_MATCHES.toString(),
-            )
-            ?.use { cursor ->
-                if (cursor.count > 0) {
-                    val result = Array(cursor.count) { "" }
-                    while (cursor.moveToNext()) {
-                        result[cursor.position] = cursor.getString(0)
-                    }
-                    return result
-                }
-            }
-        return emptyArray()
+        return embeddedDb.query(
+            sql =
+                "SELECT DISTINCT word FROM word_variants WHERE has_definition=1 AND word LIKE ? ORDER BY word LIMIT $MAX_PREFIX_MATCHES",
+            args = selectionArgs,
+        ) { statement ->
+            statement.getText(0)
+        } ?: emptyList()
     }
 }

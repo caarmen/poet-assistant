@@ -19,13 +19,13 @@
 
 package ca.rmen.android.poetassistant.main.dictionaries.data
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteDatabaseCorruptException
-import android.database.sqlite.SQLiteException
 import android.util.Log
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.SQLiteException
+import androidx.sqlite.SQLiteStatement
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import ca.rmen.android.poetassistant.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -37,22 +37,40 @@ import kotlin.concurrent.withLock
 import kotlin.math.ceil
 
 /**
- * The embedded db is using SQLiteDatabase instead of an ORM like Room or SQLDelight.
+ * Access to the embedded db, via the androidx.sqlite driver API instead of an ORM like Room or
+ * SQLDelight.
  *
  * Room could be interesting, to have consistency in DB apis between the embedded db and the user
  * db. BUT: Room requires tables to have primary keys, which the embedded db doesn't.
  *
  * SQLDelight may be more lenient regarding primary keys, but having two ORMs in the same
- * application may not be optimal. At least SQLiteDatabase is included in Android (no additional
- * library is needed).
+ * application may not be optimal.
+ *
+ * The driver is [BundledSQLiteDriver], not the framework driver. The bundled driver ships its own
+ * sqlite engine. Tradeoff:
+ * - Pro: the same sqlite version on all devices, whatever the Android version or OEM.
+ * - Pro: db code also runs on the JVM in unit tests. See the sqlite-bundled-jvm substitution in
+ *   build.gradle.kts.
+ * - Con: the native library adds about 1.2 MB per ABI to the APK. The previous code used the
+ *   framework's built-in sqlite, which adds nothing.
  */
 @Singleton
-class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Context) {
+class EmbeddedDb
+@Inject
+constructor(
+    @param:ApplicationContext val context: Context,
+    private val driver: SQLiteDriver,
+) {
     companion object {
         private val TAG = Constants.TAG + EmbeddedDb::class.java.simpleName
         private const val MAX_QUERY_ARGUMENT_COUNT = 500
         private const val DB_NAME = "poet_assistant.db"
         private const val MAX_DB_RESTORE_ATTEMPTS = 3
+
+        // SQLite primary result codes
+        private const val SQLITE_CORRUPT = 11
+        private const val SQLITE_NOTADB = 26
+        private val ERROR_CODE_REGEX = Regex("""Error code: (\d+)""")
 
         /**
          * SQLite doesn't support unlimited number of query arguments. If we have to do a mega huge
@@ -100,43 +118,40 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         fun buildInClause(size: Int): String = (0 until size).joinToString(",", "(", ")") { "?" }
     }
 
-    private var db: SQLiteDatabase? = null
+    private var db: SQLiteConnection? = null
     private val lock = ReentrantLock()
     private var dbRestoreAttemptCount = 0
     private val dbDir = context.getDir("databases", Context.MODE_PRIVATE)
     private val dbFile = File(dbDir, DB_NAME)
 
-    private fun getDb(): SQLiteDatabase? {
-        open()
-        return db
-    }
-
-    @SuppressLint("Recycle") // The caller must close the Cursor
-    fun query(
-        table: String,
-        projection: Array<String>,
-        selection: String,
-        selectionArgs: Array<String>,
-        distinct: Boolean = false,
-        orderBy: String? = null,
-        limit: String? = null,
-    ): Cursor? {
-        val db = getDb() ?: return null
-        return try {
-            val cursor = db.query(
-                distinct,
-                table,
-                projection,
-                selection,
-                selectionArgs,
-                null,
-                null,
-                orderBy,
-                limit,
-            )
+    /**
+     * Runs a query and maps each result row.
+     *
+     * The lock is held for the whole query, because a connection must not be used by several
+     * threads at the same time.
+     *
+     * @param mapRow reads the current row. It must not keep a reference to the statement.
+     * @return the mapped rows (empty if there are no results), or null if the db is unavailable.
+     */
+    fun <T> query(
+        sql: String,
+        args: Array<String> = emptyArray(),
+        mapRow: (SQLiteStatement) -> T,
+    ): List<T>? = lock.withLock {
+        val connection = getDb() ?: return@withLock null
+        try {
+            val rows =
+                connection.prepare(sql).use { statement ->
+                    // Bind indexes are 1-based
+                    args.forEachIndexed { index, arg -> statement.bindText(index + 1, arg) }
+                    buildList {
+                        while (statement.step()) add(mapRow(statement))
+                    }
+                }
             dbRestoreAttemptCount = 0
-            cursor
-        } catch (e: SQLiteDatabaseCorruptException) {
+            rows
+        } catch (e: SQLiteException) {
+            if (!isCorruption(e)) throw e
             handleDbCorruptException(e)
             null
         }
@@ -144,19 +159,34 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
 
     fun close() {
         lock.withLock {
-            db?.let {
-                it.close()
-                db = null
-            }
+            db?.close()
+            db = null
         }
     }
 
+    private fun getDb(): SQLiteConnection? {
+        open()
+        return db
+    }
+
     /**
-     * Issue #44 (https://github.com/caarmen/poet-assistant/issues/44): Some users reported an
-     * {@link SQLiteDatabaseCorruptException}. If this happens, we try to recopy the db, up to a
-     * limited number of times, before giving up.
+     * The driver API has no specific exception class for corruption, so we read the result code
+     * from the message. The low byte is the primary result code, also for extended codes.
      */
-    private fun handleDbCorruptException(e: SQLiteDatabaseCorruptException) {
+    private fun isCorruption(e: SQLiteException): Boolean {
+        val code =
+            ERROR_CODE_REGEX.find(e.message.orEmpty())?.groupValues?.get(1)?.toIntOrNull()
+                ?: return false
+        val primaryCode = code and 0xFF
+        return primaryCode == SQLITE_CORRUPT || primaryCode == SQLITE_NOTADB
+    }
+
+    /**
+     * Issue #44 (https://github.com/caarmen/poet-assistant/issues/44): Some users reported a
+     * corrupt database. If this happens, we try to recopy the db, up to a limited number of times,
+     * before giving up.
+     */
+    private fun handleDbCorruptException(e: SQLiteException) {
         Log.v(TAG, "Error querying db ${e.message}", e)
         if (dbRestoreAttemptCount >= MAX_DB_RESTORE_ATTEMPTS) {
             // Make the app crash.  We'll hopefully see if this is actually happening, by receiving
@@ -167,8 +197,8 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
             )
         }
         lock.withLock {
+            close()
             deleteDb()
-            db = null
             open()
             dbRestoreAttemptCount++
         }
@@ -180,8 +210,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
                 Log.v(TAG, "Open db $DB_NAME")
                 copyDb()
                 try {
-                    val flags = SQLiteDatabase.OPEN_READONLY
-                    db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, flags)
+                    db = driver.open(dbFile.absolutePath)
                 } catch (e: SQLiteException) {
                     Log.w(TAG, "Could not open database $DB_NAME: ${e.message}", e)
                 }
@@ -224,3 +253,5 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         }
     }
 }
+
+fun SQLiteStatement.getTextOrNull(index: Int): String? = if (isNull(index)) null else getText(index)

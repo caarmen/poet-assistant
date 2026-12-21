@@ -54,23 +54,17 @@ constructor(
         withContext(ioDispatcher) {
             embeddedDb
                 .query(
-                    table = "dictionary",
-                    projection = arrayOf("part_of_speech", "definition"),
-                    selection = "word=?",
-                    selectionArgs = arrayOf(word),
-                )
-                ?.use { cursor ->
-                    if (cursor.count == 0) throw WordNotFoundException(word)
-                    val result = mutableListOf<DictionaryEntry.DictionaryEntryDetails>()
-                    while (cursor.moveToNext()) {
-                        result.add(
-                            DictionaryEntry.DictionaryEntryDetails(
-                                partOfSpeech = cursor.getString(0),
-                                definition = cursor.getString(1),
-                            ),
-                        )
-                    }
-                    DictionaryEntry(word, result)
+                    sql = "SELECT part_of_speech, definition FROM dictionary WHERE word=?",
+                    args = arrayOf(word),
+                ) { statement ->
+                    DictionaryEntry.DictionaryEntryDetails(
+                        partOfSpeech = statement.getText(0),
+                        definition = statement.getText(1),
+                    )
+                }
+                ?.let { entries ->
+                    if (entries.isEmpty()) throw WordNotFoundException(word)
+                    DictionaryEntry(word, entries)
                 } ?: throw WordNotFoundException(word)
         }
 
@@ -82,21 +76,12 @@ constructor(
      */
     override suspend fun getWordsByStem(stem: String): List<String> =
         withContext(ioDispatcher) {
-            embeddedDb
-                .query(
-                    distinct = true,
-                    table = "stems",
-                    projection = arrayOf("word"),
-                    selection = "stem=?",
-                    selectionArgs = arrayOf(stem),
-                )
-                ?.use { cursor ->
-                    buildList {
-                        while (cursor.moveToNext()) {
-                            add(cursor.getString(0))
-                        }
-                    }
-                } ?: emptyList()
+            embeddedDb.query(
+                sql = "SELECT DISTINCT word FROM stems WHERE stem=?",
+                args = arrayOf(stem),
+            ) { statement ->
+                statement.getText(0)
+            } ?: emptyList()
         }
 
     /**
@@ -108,22 +93,12 @@ constructor(
      */
     override suspend fun findByPattern(pattern: String): List<String> =
         withContext(ioDispatcher) {
-            embeddedDb
-                .query(
-                    distinct = true,
-                    table = "dictionary",
-                    projection = arrayOf("word"),
-                    selection = "word LIKE ?",
-                    selectionArgs = arrayOf(pattern),
-                    orderBy = "word",
-                )
-                ?.use { cursor ->
-                    buildList {
-                        while (cursor.moveToNext()) {
-                            add(cursor.getString(0))
-                        }
-                    }
-                } ?: emptyList()
+            embeddedDb.query(
+                sql = "SELECT DISTINCT word FROM dictionary WHERE word LIKE ? ORDER BY word",
+                args = arrayOf(pattern),
+            ) { statement ->
+                statement.getText(0)
+            } ?: emptyList()
         }
 
     /**
@@ -139,21 +114,12 @@ constructor(
         maxFrequency: Int,
     ): List<String> =
         withContext(ioDispatcher) {
-            embeddedDb
-                .query(
-                    distinct = false,
-                    table = "stems",
-                    projection = arrayOf("word"),
-                    selection = "google_ngram_frequency > ? AND google_ngram_frequency < ?",
-                    selectionArgs = arrayOf(minFrequency.toString(), maxFrequency.toString()),
-                    orderBy = "word ASC",
-                )
-                ?.use { cursor ->
-                    buildList {
-                        while (cursor.moveToNext()) {
-                            add(cursor.getString(0))
-                        }
-                    }
-                } ?: emptyList()
+            embeddedDb.query(
+                sql =
+                    "SELECT word FROM stems WHERE google_ngram_frequency > ? AND google_ngram_frequency < ? ORDER BY word ASC",
+                args = arrayOf(minFrequency.toString(), maxFrequency.toString()),
+            ) { statement ->
+                statement.getText(0)
+            } ?: emptyList()
         }
 }
