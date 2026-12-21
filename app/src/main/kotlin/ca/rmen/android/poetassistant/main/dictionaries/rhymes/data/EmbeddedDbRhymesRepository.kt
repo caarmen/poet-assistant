@@ -93,22 +93,13 @@ constructor(
             buildSet {
                 for (i in 0 until queryCount) {
                     val queryWords = EmbeddedDb.getArgsInQuery(allArgs, i)
-                    val selection =
-                        "word in " +
+                    val sql =
+                        "SELECT word FROM word_variants WHERE word in " +
                             EmbeddedDb.buildInClause(queryWords.size) +
                             " AND has_definition=1"
                     embeddedDb
-                        .query(
-                            table = "word_variants",
-                            projection = arrayOf("word"),
-                            selection = selection,
-                            selectionArgs = queryWords,
-                        )
-                        ?.use { cursor ->
-                            while (cursor.moveToNext()) {
-                                add(cursor.getString(0))
-                            }
-                        }
+                        .query(sql, queryWords) { statement -> statement.getText(0) }
+                        ?.forEach { add(it) }
                 }
             }
         }
@@ -187,46 +178,20 @@ constructor(
         )
 
     /** The pronunciation variants of the given word, from the embedded db. */
-    private fun getWordVariants(word: String): List<WordVariant> {
-        val result = ArrayList<WordVariant>()
-        val projection =
-            arrayOf(
-                "variant_number",
-                "stress_syllables",
-                "last_syllable",
-                "last_two_syllables",
-                "last_three_syllables",
+    private fun getWordVariants(word: String): List<WordVariant> =
+        embeddedDb.query(
+            sql =
+                "SELECT variant_number, stress_syllables, last_syllable, last_two_syllables, last_three_syllables FROM word_variants WHERE word=?",
+            args = arrayOf(word),
+        ) { statement ->
+            WordVariant(
+                statement.getInt(0),
+                statement.getText(1),
+                statement.getText(2),
+                statement.getText(3),
+                statement.getText(4),
             )
-        val selection = "word=?"
-        val selectionArgs = arrayOf(word)
-        embeddedDb
-            .query(
-                table = "word_variants",
-                projection = projection,
-                selection = selection,
-                selectionArgs = selectionArgs,
-            )
-            ?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    var column = 0
-                    val variantNumber = cursor.getInt(column++)
-                    val lastStressSyllable = cursor.getString(column++)
-                    val lastSyllable = cursor.getString(column++)
-                    val lastTwoSyllables = cursor.getString(column++)
-                    val lastThreeSyllables = cursor.getString(column)
-                    result.add(
-                        WordVariant(
-                            variantNumber,
-                            lastStressSyllable,
-                            lastSyllable,
-                            lastTwoSyllables,
-                            lastThreeSyllables,
-                        ),
-                    )
-                }
-            }
-        return result
-    }
+        } ?: emptyList()
 
     /**
      * Queries words matching the given syllables. The match settings transform the syllables
@@ -242,7 +207,6 @@ constructor(
         aorToAoMatchEnabled: Boolean,
     ): SortedSet<String> {
         val result = TreeSet<String>()
-        val projection = arrayOf("word")
         var selectionColumn = columnName
         var inputSyllables = syllables
         if (aorToAoMatchEnabled && syllables.contains("AO")) {
@@ -253,23 +217,13 @@ constructor(
             selectionColumn = String.format(Locale.US, "replace(%s, 'AO', 'AA')", selectionColumn)
             inputSyllables = inputSyllables.replace("AO", "AA")
         }
-        var selection = "$selectionColumn = ? "
+        var sql = "SELECT word FROM word_variants WHERE $selectionColumn = ? "
         if (!allRhymesEnabled) {
-            selection += "AND has_definition=1"
+            sql += "AND has_definition=1"
         }
-        val selectionArgs = arrayOf(inputSyllables)
         embeddedDb
-            .query(
-                table = "word_variants",
-                projection = projection,
-                selection = selection,
-                selectionArgs = selectionArgs,
-            )
-            ?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    result.add(cursor.getString(0))
-                }
-            }
+            .query(sql, arrayOf(inputSyllables)) { statement -> statement.getText(0) }
+            ?.forEach { result.add(it) }
         return result
     }
 }

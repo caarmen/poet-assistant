@@ -50,30 +50,21 @@ constructor(
 
     override suspend fun lookupForward(word: String): ThesaurusEntry? =
         withContext(ioDispatcher) {
-            val projection = arrayOf("word_type", "synonyms", "antonyms")
-            val selection = "word=?"
-            val selectionArgs = arrayOf(word)
             embeddedDb
                 .query(
-                    table = "thesaurus",
-                    projection = projection,
-                    selection = selection,
-                    selectionArgs = selectionArgs,
-                )
-                ?.use { cursor ->
+                    sql = "SELECT word_type, synonyms, antonyms FROM thesaurus WHERE word=?",
+                    args = arrayOf(word),
+                ) { statement ->
+                    ThesaurusEntry.ThesaurusEntryDetails(
+                        ThesaurusEntry.WordType.valueOf(statement.getText(0)),
+                        split(statement.getText(1)),
+                        split(statement.getText(2)),
+                    )
+                }
+                ?.let { entries ->
                     // No rows: the word has no thesaurus entry. This triggers the
                     // closest-word fallback in the use case.
-                    if (cursor.count == 0) return@use null
-                    val result = mutableListOf<ThesaurusEntry.ThesaurusEntryDetails>()
-                    while (cursor.moveToNext()) {
-                        val wordType = ThesaurusEntry.WordType.valueOf(cursor.getString(0))
-                        val synonyms = split(cursor.getString(1))
-                        val antonyms = split(cursor.getString(2))
-                        result.add(
-                            ThesaurusEntry.ThesaurusEntryDetails(wordType, synonyms, antonyms),
-                        )
-                    }
-                    ThesaurusEntry(word, result)
+                    if (entries.isEmpty()) null else ThesaurusEntry(word, entries)
                 }
         }
 
@@ -91,21 +82,12 @@ constructor(
 
     override suspend fun getWordsByStem(stem: String): List<String> =
         withContext(ioDispatcher) {
-            embeddedDb
-                .query(
-                    distinct = true,
-                    table = "stems",
-                    projection = arrayOf("word"),
-                    selection = "stem=?",
-                    selectionArgs = arrayOf(stem),
-                )
-                ?.use { cursor ->
-                    buildList {
-                        while (cursor.moveToNext()) {
-                            add(cursor.getString(0))
-                        }
-                    }
-                } ?: emptyList()
+            embeddedDb.query(
+                sql = "SELECT DISTINCT word FROM stems WHERE stem=?",
+                args = arrayOf(stem),
+            ) { statement ->
+                statement.getText(0)
+            } ?: emptyList()
         }
 
     override suspend fun getFlatSynonyms(
@@ -133,11 +115,10 @@ constructor(
         excludeWords: Set<String>,
     ): List<ThesaurusEntry.ThesaurusEntryDetails> =
         withContext(ioDispatcher) {
-            val projection = arrayOf("word", "word_type")
-            var selection =
+            var sql =
                 String.format(
                     Locale.US,
-                    "(%s = ? OR %S LIKE ? OR %S LIKE ? OR %S LIKE ?) ",
+                    "SELECT word, word_type FROM thesaurus WHERE (%s = ? OR %S LIKE ? OR %S LIKE ? OR %S LIKE ?) ",
                     relationType.columnName,
                     relationType.columnName,
                     relationType.columnName,
@@ -151,39 +132,28 @@ constructor(
             selectionArgs[i++] =
                 String.format(Locale.US, "%%,%s,%%", word) // somewhere in the list of related words
             if (excludeWords.isNotEmpty()) {
-                selection += " AND word NOT IN " + EmbeddedDb.buildInClause(excludeWords.size)
+                sql += " AND word NOT IN " + EmbeddedDb.buildInClause(excludeWords.size)
                 excludeWords.forEach { selectionArgs[i++] = it }
             }
             embeddedDb
-                .query(
-                    table = "thesaurus",
-                    projection = projection,
-                    selection = selection,
-                    selectionArgs = selectionArgs,
-                )
-                ?.use { cursor ->
-                    val reverseRelatedWords = mutableListOf<ThesaurusEntry.ThesaurusEntryDetails>()
-                    while (cursor.moveToNext()) {
-                        val relatedWord = cursor.getString(0)
-                        val wordType = ThesaurusEntry.WordType.valueOf(cursor.getString(1))
-                        val entryDetails =
-                            if (relationType == RelationType.SYNONYM) {
-                                ThesaurusEntry.ThesaurusEntryDetails(
-                                    wordType,
-                                    singletonList(relatedWord),
-                                    emptyList(),
-                                )
-                            } else {
-                                ThesaurusEntry.ThesaurusEntryDetails(
-                                    wordType,
-                                    emptyList(),
-                                    singletonList(relatedWord),
-                                )
-                            }
-                        reverseRelatedWords.add(entryDetails)
+                .query(sql, selectionArgs) { statement ->
+                    val relatedWord = statement.getText(0)
+                    val wordType = ThesaurusEntry.WordType.valueOf(statement.getText(1))
+                    if (relationType == RelationType.SYNONYM) {
+                        ThesaurusEntry.ThesaurusEntryDetails(
+                            wordType,
+                            singletonList(relatedWord),
+                            emptyList(),
+                        )
+                    } else {
+                        ThesaurusEntry.ThesaurusEntryDetails(
+                            wordType,
+                            emptyList(),
+                            singletonList(relatedWord),
+                        )
                     }
-                    merge(reverseRelatedWords)
-                } ?: emptyList()
+                }
+                ?.let { merge(it) } ?: emptyList()
         }
 
     /** Merges entries into one entry per word type: the synonyms and antonyms are unioned. */
