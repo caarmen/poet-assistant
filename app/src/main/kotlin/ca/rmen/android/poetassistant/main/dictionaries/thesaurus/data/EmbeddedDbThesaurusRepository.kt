@@ -24,7 +24,6 @@ import ca.rmen.android.poetassistant.main.dictionaries.data.EmbeddedDb
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusEntry
 import ca.rmen.android.poetassistant.main.dictionaries.thesaurus.ThesaurusRepository
 import java.util.Collections.singletonList
-import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -115,22 +114,15 @@ constructor(
         excludeWords: Set<String>,
     ): List<ThesaurusEntry.ThesaurusEntryDetails> =
         withContext(ioDispatcher) {
+            val col = relationType.columnName
             var sql =
-                String.format(
-                    Locale.US,
-                    "SELECT word, word_type FROM thesaurus WHERE (%s = ? OR %S LIKE ? OR %S LIKE ? OR %S LIKE ?) ",
-                    relationType.columnName,
-                    relationType.columnName,
-                    relationType.columnName,
-                    relationType.columnName,
-                )
+                "SELECT word, word_type FROM thesaurus WHERE ($col = ? OR $col LIKE ? OR $col LIKE ? OR $col LIKE ?) "
             val selectionArgs = Array(4 + excludeWords.size) { "" }
             var i = 0
             selectionArgs[i++] = word // only related word
-            selectionArgs[i++] = String.format(Locale.US, "%s,%%", word) // first related word
-            selectionArgs[i++] = String.format(Locale.US, "%%,%s", word) // last related word
-            selectionArgs[i++] =
-                String.format(Locale.US, "%%,%s,%%", word) // somewhere in the list of related words
+            selectionArgs[i++] = "$word,%" // first related word
+            selectionArgs[i++] = "%,$word" // last related word
+            selectionArgs[i++] = "%,$word,%" // somewhere in the list of related words
             if (excludeWords.isNotEmpty()) {
                 sql += " AND word NOT IN " + EmbeddedDb.buildInClause(excludeWords.size)
                 excludeWords.forEach { selectionArgs[i++] = it }

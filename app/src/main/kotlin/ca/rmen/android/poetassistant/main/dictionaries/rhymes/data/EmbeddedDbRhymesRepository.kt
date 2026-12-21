@@ -210,11 +210,11 @@ constructor(
         var selectionColumn = columnName
         var inputSyllables = syllables
         if (aorToAoMatchEnabled && syllables.contains("AO")) {
-            selectionColumn = String.format(Locale.US, "replace(%s, 'AOR', 'AO')", selectionColumn)
+            selectionColumn = "replace($selectionColumn, 'AOR', 'AO')"
             inputSyllables = inputSyllables.replace("AOR", "AO")
         }
         if (aoToAaMatchEnabled && (syllables.contains("AO") || syllables.contains("AA"))) {
-            selectionColumn = String.format(Locale.US, "replace(%s, 'AO', 'AA')", selectionColumn)
+            selectionColumn = "replace($selectionColumn, 'AO', 'AA')"
             inputSyllables = inputSyllables.replace("AO", "AA")
         }
         var sql = "SELECT word FROM word_variants WHERE $selectionColumn = ? "
