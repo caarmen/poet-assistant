@@ -93,6 +93,8 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     private var db: SQLiteDatabase? = null
     private val lock = ReentrantLock()
     private var dbRestoreAttemptCount = 0
+    private val dbDir = context.getDir("databases", Context.MODE_PRIVATE)
+    private val dbFile = File(dbDir, DB_NAME)
 
     private fun getDb(): SQLiteDatabase? {
         open()
@@ -167,10 +169,9 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
             if (db == null) {
                 Log.v(TAG, "Open db $DB_NAME")
                 copyDb()
-                val dbPath = File(context.getDir("databases", Context.MODE_PRIVATE), DB_NAME)
                 try {
                     val flags = SQLiteDatabase.OPEN_READONLY
-                    db = SQLiteDatabase.openDatabase(dbPath.absolutePath, null, flags)
+                    db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, flags)
                 } catch (e: SQLiteException) {
                     Log.w(TAG, "Could not open database $DB_NAME: ${e.message}", e)
                 }
@@ -179,34 +180,37 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     private fun copyDb() {
-        val dbFile = getDbFile()
         if (dbFile.exists()) return
 
         Log.v(TAG, "$dbFile not found")
 
+        val tmpDbFile = File(dbDir, "${DB_NAME}.tmp")
+
         try {
             context.assets.open(DB_NAME).use { input ->
-                dbFile.outputStream().use { output ->
+                tmpDbFile.outputStream().use { output ->
                     input.copyTo(output)
                 }
             }
-            Log.v(TAG, "write $dbFile")
+            Log.v(TAG, "write $tmpDbFile")
         } catch (e: IOException) {
             Log.e(TAG, "Error writing to $dbFile: ${e.message}", e)
+            deleteDb(tmpDbFile)
+            return
+        }
+        if (!tmpDbFile.renameTo(dbFile)) {
+            Log.e(TAG, "Error renaming $tmpDbFile to $dbFile")
+            deleteDb(tmpDbFile)
             deleteDb()
+        } else {
+            Log.v(TAG, "Successfully wrote db to $dbFile")
         }
     }
 
-    private fun deleteDb() {
-        val dbPath = getDbFile()
-        if (dbPath.exists()) {
-            val deleted = dbPath.delete()
-            Log.v(TAG, "deleteDb: deletion of ${dbPath.absolutePath}: $deleted")
+    private fun deleteDb(file: File = dbFile) {
+        if (file.exists()) {
+            val deleted = file.delete()
+            Log.v(TAG, "deleteDb: deletion of ${file.absolutePath}: $deleted")
         }
-    }
-
-    private fun getDbFile(): File {
-        val dbDir = context.getDir("databases", Context.MODE_PRIVATE)
-        return File(dbDir, DB_NAME)
     }
 }
