@@ -91,13 +91,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
             totalArgCount: Int,
             maxArgCountPerQuery: Int,
             queryNumber: Int,
-        ): Int {
-            var argCountThisQuery = maxArgCountPerQuery
-            val queryCount = getQueryCount(totalArgCount, maxArgCountPerQuery)
-            if (queryNumber == queryCount - 1)
-                argCountThisQuery = totalArgCount % maxArgCountPerQuery
-            return argCountThisQuery
-        }
+        ): Int = minOf(maxArgCountPerQuery, totalArgCount - queryNumber * maxArgCountPerQuery)
 
         /**
          * @param allArgs the total set of arguments we need to process

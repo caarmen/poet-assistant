@@ -87,7 +87,7 @@ class TestDbHelper {
 
     @Test
     fun testArgCountInQuery_exactMultiple() {
-        // Single full batch: the old code returned 0 here.
+        // Single full batch.
         assertEquals(MAX_ARGS_PER_QUERY, EmbeddedDb.getArgCountInQuery(5, MAX_ARGS_PER_QUERY, 0))
         // Two full batches: the old code returned 0 for the last query.
         assertEquals(MAX_ARGS_PER_QUERY, EmbeddedDb.getArgCountInQuery(10, MAX_ARGS_PER_QUERY, 0))
