@@ -26,7 +26,6 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteException
 import android.util.Log
-import androidx.annotation.VisibleForTesting
 import ca.rmen.android.poetassistant.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -80,7 +79,6 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
          * @param maxArgCountPerQuery the total number of arguments a single query can allow.
          * @return the number of smaller queries which must be done.
          */
-        @VisibleForTesting
         fun getQueryCount(totalArgCount: Int, maxArgCountPerQuery: Int): Int {
             return ceil(totalArgCount.toDouble() / maxArgCountPerQuery).toInt()
         }
@@ -89,7 +87,6 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
          * @return the number of arguments in the query at index queryNumber (0-based index).
          * @see #getQueryCount(int, int)
          */
-        @VisibleForTesting
         fun getArgCountInQuery(
             totalArgCount: Int,
             maxArgCountPerQuery: Int,
@@ -107,7 +104,6 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
          * @return the arguments in the query at index queryNumber (0-based index).
          * @see #getQueryCount(int, int)
          */
-        @VisibleForTesting
         fun getArgsInQuery(
             allArgs: Array<String>,
             queryNumber: Int,
