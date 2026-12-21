@@ -134,9 +134,11 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     fun close() {
-        db?.let {
-            it.close()
-            db = null
+        lock.withLock {
+            db?.let {
+                it.close()
+                db = null
+            }
         }
     }
 
