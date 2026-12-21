@@ -20,6 +20,7 @@
 package ca.rmen.android.poetassistant.main
 
 import android.content.Intent
+import android.graphics.Color.TRANSPARENT
 import android.media.AudioManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -29,7 +30,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
 import ca.rmen.android.poetassistant.Constants
@@ -41,6 +46,8 @@ import ca.rmen.android.poetassistant.settings.Theme
 import ca.rmen.android.poetassistant.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 
 @AndroidEntryPoint class MainActivity : MainActivityImpl()
@@ -95,6 +102,7 @@ open class MainActivityImpl : ComponentActivity() {
 
         setContent {
             val backStack = backStackFlow.collectAsStateWithLifecycle()
+            val onMainScreen = backStack.value.lastOrNull() == Main
             val theme by mainScreenViewModel.theme.collectAsStateWithLifecycle()
             val darkTheme =
                 when (theme) {
@@ -102,15 +110,33 @@ open class MainActivityImpl : ComponentActivity() {
                     Theme.LIGHT -> false
                     Theme.AUTO -> isSystemInDarkTheme()
                 }
-            DisposableEffect(darkTheme) {
+            // Debounced: follows the destination only after the nav transition settles
+            var styleOnMain by remember { mutableStateOf(onMainScreen) }
+            LaunchedEffect(onMainScreen) {
+                if (onMainScreen != styleOnMain) {
+                    delay(150.milliseconds) // roughly the midpoint of a 300ms nav transition
+                    styleOnMain = onMainScreen
+                }
+            }
+            DisposableEffect(darkTheme, styleOnMain) {
                 enableEdgeToEdge(
                     statusBarStyle =
-                        if (darkTheme)
-                            SystemBarStyle.light(
-                                android.graphics.Color.TRANSPARENT,
-                                android.graphics.Color.TRANSPARENT,
-                            )
-                        else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+                        when {
+                            styleOnMain && darkTheme ->
+                                SystemBarStyle.light(
+                                    TRANSPARENT,
+                                    TRANSPARENT,
+                                ) // dark icons on light primary
+                            styleOnMain ->
+                                SystemBarStyle.dark(TRANSPARENT) // light icons on dark primary
+                            darkTheme ->
+                                SystemBarStyle.dark(TRANSPARENT) // light icons on dark surface
+                            else ->
+                                SystemBarStyle.light(
+                                    TRANSPARENT,
+                                    TRANSPARENT,
+                                ) // dark icons on light surface
+                        },
                     navigationBarStyle =
                         SystemBarStyle.auto(
                             android.graphics.Color.argb(0xe6, 0xff, 0xff, 0xff),
