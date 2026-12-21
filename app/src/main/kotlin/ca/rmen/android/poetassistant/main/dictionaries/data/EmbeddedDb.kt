@@ -32,11 +32,11 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.util.concurrent.locks.ReentrantLock
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.concurrent.withLock
 import kotlin.math.ceil
-import kotlinx.atomicfu.locks.ReentrantLock
 
 @Singleton
 class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Context) {
