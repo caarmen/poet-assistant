@@ -133,33 +133,9 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         projection: Array<String>,
         selection: String,
         selectionArgs: Array<String>,
-    ): Cursor? {
-        val db = getDb() ?: return null
-        return try {
-            db.query(
-                table,
-                projection,
-                selection,
-                selectionArgs,
-                null,
-                null,
-                null,
-            )
-        } catch (e: SQLiteDatabaseCorruptException) {
-            handleDbCorruptException(e)
-            null
-        }
-    }
-
-    @SuppressLint("Recycle") // The caller must close the Cursor
-    fun query(
-        distinct: Boolean,
-        table: String,
-        projection: Array<String>,
-        selection: String,
-        selectionArgs: Array<String>,
-        orderBy: String?,
-        limit: String?,
+        distinct: Boolean = false,
+        orderBy: String? = null,
+        limit: String? = null,
     ): Cursor? {
         val db = getDb() ?: return null
         return try {

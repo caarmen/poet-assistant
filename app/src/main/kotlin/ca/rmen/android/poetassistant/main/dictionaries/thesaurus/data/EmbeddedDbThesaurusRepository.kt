@@ -94,12 +94,10 @@ constructor(
             embeddedDb
                 .query(
                     distinct = true,
-                    table="stems",
+                    table = "stems",
                     projection = arrayOf("word"),
                     selection = "stem=?",
                     selectionArgs = arrayOf(stem),
-                    orderBy = null,
-                    limit = null,
                 )
                 ?.use { cursor ->
                     buildList {

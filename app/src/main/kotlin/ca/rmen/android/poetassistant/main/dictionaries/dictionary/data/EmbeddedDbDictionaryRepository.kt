@@ -89,8 +89,6 @@ constructor(
                     projection = arrayOf("word"),
                     selection = "stem=?",
                     selectionArgs = arrayOf(stem),
-                    orderBy = null,
-                    limit = null,
                 )
                 ?.use { cursor ->
                     buildList {
@@ -118,7 +116,6 @@ constructor(
                     selection = "word LIKE ?",
                     selectionArgs = arrayOf(pattern),
                     orderBy = "word",
-                    limit = null,
                 )
                 ?.use { cursor ->
                     buildList {
@@ -150,7 +147,6 @@ constructor(
                     selection = "google_ngram_frequency > ? AND google_ngram_frequency < ?",
                     selectionArgs = arrayOf(minFrequency.toString(), maxFrequency.toString()),
                     orderBy = "word ASC",
-                    limit = null,
                 )
                 ?.use { cursor ->
                     buildList {
