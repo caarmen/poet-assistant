@@ -17,6 +17,7 @@
  * along with Poet Assistant.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import com.android.build.api.variant.HasUnitTest
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -237,6 +238,28 @@ androidComponents {
             copyLicenseFilesTask,
             CopyLicenseTask::outputDir,
         )
+
+        // Robolectric cannot load the native library of the bundled sqlite driver
+        // (https://issuetracker.google.com/issues/341381075). Substitute the JVM
+        // artifact in unit tests. It bundles the same sqlite engine with desktop
+        // native libraries.
+        val sqliteAndroid = libs.androidx.sqlite.bundled.asProvider().get()
+        val sqliteJvm = libs.androidx.sqlite.bundled.jvm.get()
+
+        (variant as HasUnitTest).unitTest?.let {
+            with(it.runtimeConfiguration.resolutionStrategy.dependencySubstitution) {
+                substitute(module(sqliteAndroid.module.toString()))
+                    .using(
+                        module(
+                            "${sqliteJvm.module}:${sqliteJvm.versionConstraint.requiredVersion}",
+                        ),
+                    )
+            }
+        }
+
+        dependencies {
+            implementation(libs.androidx.sqlite.bundled)
+        }
     }
 }
 

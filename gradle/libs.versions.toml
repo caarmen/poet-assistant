@@ -51,6 +51,7 @@ androidx-room-runtime = { group = "androidx.room", name="room-runtime", version.
 androidx-room-testing = { group = "androidx.room", name="room-testing", version.ref = "androidxRoom" }
 androidx-sqlite = { group = "androidx.sqlite", name="sqlite", version.ref = "androidxSqlite" }
 androidx-sqlite-bundled = { group = "androidx.sqlite", name="sqlite-bundled", version.ref = "androidxSqlite" }
+androidx-sqlite-bundled-jvm = { group = "androidx.sqlite", name="sqlite-bundled-jvm", version.ref = "androidxSqlite" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
 androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidxEspresso" }
 androidx-test-espresso-contrib = { group = "androidx.test.espresso", name = "espresso-contrib", version.ref = "androidxEspresso" }
