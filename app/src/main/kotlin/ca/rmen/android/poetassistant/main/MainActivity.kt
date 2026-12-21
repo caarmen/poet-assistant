@@ -23,6 +23,7 @@ import android.content.Intent
 import android.graphics.Color.TRANSPARENT
 import android.media.AudioManager
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -37,6 +38,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.serialization.NavBackStackSerializer
+import androidx.savedstate.serialization.decodeFromSavedState
+import androidx.savedstate.serialization.encodeToSavedState
 import ca.rmen.android.poetassistant.Constants
 import ca.rmen.android.poetassistant.main.ui.MainScreenViewModel
 import ca.rmen.android.poetassistant.navigation.AppNavHost
@@ -94,10 +98,16 @@ open class MainActivityImpl : ComponentActivity() {
             else -> null
         }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        saveBackStack(outState)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // initial default; updated below on theme changes
         volumeControlStream = AudioManager.STREAM_MUSIC
+        restoreBackStack(savedInstanceState)
         processIntent(intent)
 
         setContent {
@@ -154,5 +164,36 @@ open class MainActivityImpl : ComponentActivity() {
                 )
             }
         }
+    }
+
+    /** Saves the backstack to the given bundle. */
+    private fun saveBackStack(outState: Bundle) {
+        try {
+            val encoded = encodeToSavedState(backStackSerializer, backStackFlow.value)
+            outState.putBundle(KEY_BACK_STACK, encoded)
+        } catch (e: Exception) {
+            Log.e(TAG, "Couldn't save the back stack", e)
+        }
+    }
+
+    /**
+     * Restores the back stack from the saved instance state.
+     *
+     * @return true if the back stack was restored, false if there was no saved back stack, or if it
+     *   could not be decoded.
+     */
+    private fun restoreBackStack(savedInstanceState: Bundle?) {
+        val bundle = savedInstanceState?.getBundle(KEY_BACK_STACK) ?: return
+        try {
+            backStackFlow.value = decodeFromSavedState(backStackSerializer, bundle)
+        } catch (e: Exception) {
+            Log.e(TAG, "Couldn't restore the back stack", e)
+        }
+    }
+
+    private companion object {
+        private const val KEY_BACK_STACK = "backStack"
+        private val TAG = Constants.TAG + MainActivityImpl::class.java.simpleName
+        private val backStackSerializer = NavBackStackSerializer<AppNavKey>()
     }
 }
