@@ -36,6 +36,16 @@ import javax.inject.Singleton
 import kotlin.concurrent.withLock
 import kotlin.math.ceil
 
+/**
+ * The embedded db is using SQLiteDatabase instead of an ORM like Room or SQLDelight.
+ *
+ * Room could be interesting, to have consistency in DB apis between the embedded db and the user
+ * db. BUT: Room requires tables to have primary keys, which the embedded db doesn't.
+ *
+ * SQLDelight may be more lenient regarding primary keys, but having two ORMs in the same
+ * application may not be optimal. At least SQLiteDatabase is included in Android (no additional
+ * library is needed).
+ */
 @Singleton
 class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Context) {
     companion object {
