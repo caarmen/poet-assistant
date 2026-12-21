@@ -139,7 +139,7 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     ): Cursor? {
         val db = getDb() ?: return null
         return try {
-            db.query(
+            val cursor = db.query(
                 distinct,
                 table,
                 projection,
@@ -150,6 +150,8 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
                 orderBy,
                 limit,
             )
+            dbRestoreAttemptCount = 0
+            cursor
         } catch (e: SQLiteDatabaseCorruptException) {
             handleDbCorruptException(e)
             null
