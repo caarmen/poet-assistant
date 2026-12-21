@@ -6,7 +6,9 @@ androidxDataStore = "1.3.0"
 androidxEspresso = "3.7.0"
 androidxLifecycle = "2.11.1"
 androidxRoom = "2.8.5"
-androidxSqlite = "2.6.2" # https://issuetracker.google.com/issues/582381746
+# Note: this version of androidx sqlite doesn't work on mac x86_64
+# https://issuetracker.google.com/issues/582381746
+androidxSqlite = "2.7.1"
 androidxTestCore = "1.7.0"
 androidxTestExt = "1.3.0"
 androidxTestOrchestrator = "1.6.1"
