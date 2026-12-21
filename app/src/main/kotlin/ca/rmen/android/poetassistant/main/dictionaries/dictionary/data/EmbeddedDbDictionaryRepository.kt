@@ -54,10 +54,10 @@ constructor(
         withContext(ioDispatcher) {
             embeddedDb
                 .query(
-                    "dictionary",
-                    arrayOf("part_of_speech", "definition"),
-                    "word=?",
-                    arrayOf(word),
+                    table = "dictionary",
+                    projection = arrayOf("part_of_speech", "definition"),
+                    selection = "word=?",
+                    selectionArgs = arrayOf(word),
                 )
                 ?.use { cursor ->
                     if (cursor.count == 0) throw WordNotFoundException(word)
@@ -83,7 +83,13 @@ constructor(
     override suspend fun getWordsByStem(stem: String): List<String> =
         withContext(ioDispatcher) {
             embeddedDb
-                .query(true, "stems", arrayOf("word"), "stem=?", arrayOf(stem), null, null)
+                .query(
+                    distinct = true,
+                    table = "stems",
+                    projection = arrayOf("word"),
+                    selection = "stem=?",
+                    selectionArgs = arrayOf(stem),
+                )
                 ?.use { cursor ->
                     buildList {
                         while (cursor.moveToNext()) {
@@ -104,13 +110,12 @@ constructor(
         withContext(ioDispatcher) {
             embeddedDb
                 .query(
-                    true,
-                    "dictionary",
-                    arrayOf("word"),
-                    "word LIKE ?",
-                    arrayOf(pattern),
-                    "word",
-                    null,
+                    distinct = true,
+                    table = "dictionary",
+                    projection = arrayOf("word"),
+                    selection = "word LIKE ?",
+                    selectionArgs = arrayOf(pattern),
+                    orderBy = "word",
                 )
                 ?.use { cursor ->
                     buildList {
@@ -136,13 +141,12 @@ constructor(
         withContext(ioDispatcher) {
             embeddedDb
                 .query(
-                    false,
-                    "stems",
-                    arrayOf("word"),
-                    "google_ngram_frequency > ? AND google_ngram_frequency < ?",
-                    arrayOf(minFrequency.toString(), maxFrequency.toString()),
-                    "word ASC",
-                    null,
+                    distinct = false,
+                    table = "stems",
+                    projection = arrayOf("word"),
+                    selection = "google_ngram_frequency > ? AND google_ngram_frequency < ?",
+                    selectionArgs = arrayOf(minFrequency.toString(), maxFrequency.toString()),
+                    orderBy = "word ASC",
                 )
                 ?.use { cursor ->
                     buildList {

@@ -26,49 +26,33 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteException
 import android.util.Log
-import androidx.annotation.VisibleForTesting
 import ca.rmen.android.poetassistant.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
-import java.io.InputStream
+import java.util.concurrent.locks.ReentrantLock
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.concurrent.withLock
 import kotlin.math.ceil
-import kotlinx.atomicfu.locks.ReentrantLock
 
+/**
+ * The embedded db is using SQLiteDatabase instead of an ORM like Room or SQLDelight.
+ *
+ * Room could be interesting, to have consistency in DB apis between the embedded db and the user
+ * db. BUT: Room requires tables to have primary keys, which the embedded db doesn't.
+ *
+ * SQLDelight may be more lenient regarding primary keys, but having two ORMs in the same
+ * application may not be optimal. At least SQLiteDatabase is included in Android (no additional
+ * library is needed).
+ */
 @Singleton
 class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Context) {
     companion object {
         private val TAG = Constants.TAG + EmbeddedDb::class.java.simpleName
         private const val MAX_QUERY_ARGUMENT_COUNT = 500
-        private const val DB_NAME = "poet_assistant"
-        private const val DB_VERSION = 1
+        private const val DB_NAME = "poet_assistant.db"
         private const val MAX_DB_RESTORE_ATTEMPTS = 3
-
-        /**
-         * SQLite doesn't support unlimited number of query arguments. If we have to do a mega huge
-         * query, for example with a clause like `WHERE word in (?, ?, ?, ?, ?, ... ?)', with
-         * thousands of `?' args, we will need to perform multiple queries each with a clause of a
-         * subset of the args, and aggregate the results.
-         *
-         * @param totalArgCount the total number of arguments we have in our mega query.
-         * @return the number of smaller queries which must be done.
-         */
-        fun getQueryCount(totalArgCount: Int): Int {
-            return getQueryCount(totalArgCount, MAX_QUERY_ARGUMENT_COUNT)
-        }
-
-        /**
-         * @param allArgs the total set of arguments we need to process
-         * @return the arguments in the query at index queryNumber (0-based index).
-         * @see #getQueryCount(int)
-         */
-        fun getArgsInQuery(allArgs: Array<String>, queryNumber: Int): Array<String> {
-            return getArgsInQuery(allArgs, queryNumber, MAX_QUERY_ARGUMENT_COUNT)
-        }
 
         /**
          * SQLite doesn't support unlimited number of query arguments. If we have to do a mega huge
@@ -80,8 +64,10 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
          * @param maxArgCountPerQuery the total number of arguments a single query can allow.
          * @return the number of smaller queries which must be done.
          */
-        @VisibleForTesting
-        fun getQueryCount(totalArgCount: Int, maxArgCountPerQuery: Int): Int {
+        fun getQueryCount(
+            totalArgCount: Int,
+            maxArgCountPerQuery: Int = MAX_QUERY_ARGUMENT_COUNT,
+        ): Int {
             return ceil(totalArgCount.toDouble() / maxArgCountPerQuery).toInt()
         }
 
@@ -89,29 +75,21 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
          * @return the number of arguments in the query at index queryNumber (0-based index).
          * @see #getQueryCount(int, int)
          */
-        @VisibleForTesting
         fun getArgCountInQuery(
             totalArgCount: Int,
             maxArgCountPerQuery: Int,
             queryNumber: Int,
-        ): Int {
-            var argCountThisQuery = maxArgCountPerQuery
-            val queryCount = getQueryCount(totalArgCount, maxArgCountPerQuery)
-            if (queryNumber == queryCount - 1)
-                argCountThisQuery = totalArgCount % maxArgCountPerQuery
-            return argCountThisQuery
-        }
+        ): Int = minOf(maxArgCountPerQuery, totalArgCount - queryNumber * maxArgCountPerQuery)
 
         /**
          * @param allArgs the total set of arguments we need to process
          * @return the arguments in the query at index queryNumber (0-based index).
          * @see #getQueryCount(int, int)
          */
-        @VisibleForTesting
         fun getArgsInQuery(
             allArgs: Array<String>,
             queryNumber: Int,
-            maxArgCount: Int,
+            maxArgCount: Int = MAX_QUERY_ARGUMENT_COUNT,
         ): Array<String> {
             val argCountThisQuery = getArgCountInQuery(allArgs.size, maxArgCount, queryNumber)
             return Array(argCountThisQuery) { i ->
@@ -119,25 +97,18 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
             }
         }
 
-        fun buildInClause(size: Int): String {
-            val builder = StringBuilder(size * 2 + 1)
-            builder.append('(')
-            for (i in 0 until size) {
-                builder.append('?')
-                if (i != size - 1) builder.append(',')
-            }
-            builder.append(')')
-            return builder.toString()
-        }
+        fun buildInClause(size: Int): String = (0 until size).joinToString(",", "(", ")") { "?" }
     }
 
-    private var mDb: SQLiteDatabase? = null
+    private var db: SQLiteDatabase? = null
     private val lock = ReentrantLock()
-    private var mDbRestoreAttemptCount = 0
+    private var dbRestoreAttemptCount = 0
+    private val dbDir = context.getDir("databases", Context.MODE_PRIVATE)
+    private val dbFile = File(dbDir, DB_NAME)
 
     private fun getDb(): SQLiteDatabase? {
         open()
-        return mDb
+        return db
     }
 
     @SuppressLint("Recycle") // The caller must close the Cursor
@@ -146,37 +117,13 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         projection: Array<String>,
         selection: String,
         selectionArgs: Array<String>,
+        distinct: Boolean = false,
+        orderBy: String? = null,
+        limit: String? = null,
     ): Cursor? {
         val db = getDb() ?: return null
         return try {
-            db.query(
-                table,
-                projection,
-                selection,
-                selectionArgs,
-                null,
-                null,
-                null,
-            )
-        } catch (e: SQLiteDatabaseCorruptException) {
-            handleDbCorruptException(e)
-            null
-        }
-    }
-
-    @SuppressLint("Recycle") // The caller must close the Cursor
-    fun query(
-        distinct: Boolean,
-        table: String,
-        projection: Array<String>,
-        selection: String,
-        selectionArgs: Array<String>,
-        orderBy: String?,
-        limit: String?,
-    ): Cursor? {
-        val db = getDb() ?: return null
-        return try {
-            db.query(
+            val cursor = db.query(
                 distinct,
                 table,
                 projection,
@@ -187,6 +134,8 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
                 orderBy,
                 limit,
             )
+            dbRestoreAttemptCount = 0
+            cursor
         } catch (e: SQLiteDatabaseCorruptException) {
             handleDbCorruptException(e)
             null
@@ -194,9 +143,11 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     fun close() {
-        mDb?.let {
-            it.close()
-            mDb = null
+        lock.withLock {
+            db?.let {
+                it.close()
+                db = null
+            }
         }
     }
 
@@ -207,106 +158,69 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
      */
     private fun handleDbCorruptException(e: SQLiteDatabaseCorruptException) {
         Log.v(TAG, "Error querying db ${e.message}", e)
-        if (mDbRestoreAttemptCount >= MAX_DB_RESTORE_ATTEMPTS) {
+        if (dbRestoreAttemptCount >= MAX_DB_RESTORE_ATTEMPTS) {
             // Make the app crash.  We'll hopefully see if this is actually happening, by receiving
             // crash reports.
             throw RuntimeException(
-                "Tried to recover the db $mDbRestoreAttemptCount times. Giving up :(",
+                "Tried to recover the db $dbRestoreAttemptCount times. Giving up :(",
                 e,
             )
         }
         lock.withLock {
-            deleteDb(DB_VERSION)
-            mDb = null
+            deleteDb()
+            db = null
             open()
-            mDbRestoreAttemptCount++
+            dbRestoreAttemptCount++
         }
     }
 
     private fun open() {
         lock.withLock {
-            if (mDb == null) {
-                Log.v(TAG, "Open db $DB_NAME:$DB_VERSION")
+            if (db == null) {
+                Log.v(TAG, "Open db $DB_NAME")
                 copyDb()
-                val dbFile = getDbFileName(DB_VERSION)
-                val dbPath = File(context.getDir("databases", Context.MODE_PRIVATE), dbFile)
                 try {
                     val flags = SQLiteDatabase.OPEN_READONLY
-                    mDb = SQLiteDatabase.openDatabase(dbPath.absolutePath, null, flags)
+                    db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, flags)
                 } catch (e: SQLiteException) {
-                    Log.w(TAG, "Could not open database $DB_NAME:$DB_VERSION: ${e.message}", e)
+                    Log.w(TAG, "Could not open database $DB_NAME: ${e.message}", e)
                 }
             }
         }
     }
 
     private fun copyDb() {
-        val dbFileName = getDbFileName(DB_VERSION)
-        val dbPath = getDbFile(dbFileName)
-        if (!dbPath.exists()) {
-            Log.v(TAG, "$dbPath not found")
-            for (i in 0 until DB_VERSION) {
-                deleteDb(i)
-            }
-            deleteOldDbs("rhymes")
-            deleteOldDbs("thesaurus")
-            deleteOldDbs("dictionary")
-            var input: InputStream? = null
-            var output: FileOutputStream? = null
-            try {
-                input = context.assets.open(dbFileName)
-                output = FileOutputStream(dbPath)
-                val buffer = ByteArray(1024)
-                var read = input.read(buffer)
-                while (read > 0) {
-                    output.write(buffer, 0, read)
-                    read = input.read(buffer)
-                }
-                Log.v(TAG, "write $dbPath")
-            } catch (e: IOException) {
-                Log.e(TAG, "Error writing to $dbPath:${e.message}", e)
-                deleteDb(DB_VERSION)
-            } finally {
-                try {
-                    input?.close()
-                    output?.close()
-                } catch (e: IOException) {
-                    Log.e(TAG, "Couldn't close stream", e)
+        if (dbFile.exists()) return
+
+        Log.v(TAG, "$dbFile not found")
+
+        val tmpDbFile = File(dbDir, "${DB_NAME}.tmp")
+
+        try {
+            context.assets.open(DB_NAME).use { input ->
+                tmpDbFile.outputStream().use { output ->
+                    input.copyTo(output)
                 }
             }
+            Log.v(TAG, "write $tmpDbFile")
+        } catch (e: IOException) {
+            Log.e(TAG, "Error writing to $dbFile: ${e.message}", e)
+            deleteDb(tmpDbFile)
+            return
+        }
+        if (!tmpDbFile.renameTo(dbFile)) {
+            Log.e(TAG, "Error renaming $tmpDbFile to $dbFile")
+            deleteDb(tmpDbFile)
+            deleteDb()
+        } else {
+            Log.v(TAG, "Successfully wrote db to $dbFile")
         }
     }
 
-    private fun deleteOldDbs(name: String) {
-        // the max version of all the separate dbs
-        // (rhymes, thesaurus, dictionary) was 2.
-        val maxVersion = 2
-        for (i in 0..maxVersion) {
-            val dbFileName: String = if (i == 1) "$name.db" else "$name$i.db"
-            val dbPath = getDbFile(dbFileName)
-            if (dbPath.exists()) {
-                val deleted = dbPath.delete()
-                Log.v(TAG, "deletion of ${dbPath.absolutePath}: $deleted")
-            }
+    private fun deleteDb(file: File = dbFile) {
+        if (file.exists()) {
+            val deleted = file.delete()
+            Log.v(TAG, "deleteDb: deletion of ${file.absolutePath}: $deleted")
         }
-    }
-
-    private fun getDbFileName(version: Int): String {
-        if (version == 1) return "$DB_NAME.db"
-        return "$DB_NAME$version.db"
-    }
-
-    private fun deleteDb(version: Int) {
-        val dbFileName = getDbFileName(version)
-        val dbPath = getDbFile(dbFileName)
-        if (dbPath.exists()) {
-            val deleted = dbPath.delete()
-            Log.v(TAG, "deleteDb: deletion of ${dbPath.absolutePath}: $deleted")
-        }
-    }
-
-    private fun getDbFile(filename: String): File {
-        val dbDir = context.getDir("databases", Context.MODE_PRIVATE)
-        return File(dbDir, filename)
     }
 }

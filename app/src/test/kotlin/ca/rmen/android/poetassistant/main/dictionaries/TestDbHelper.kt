@@ -84,4 +84,28 @@ class TestDbHelper {
         val clause = EmbeddedDb.buildInClause(5)
         assertEquals("(?,?,?,?,?)", clause)
     }
+
+    @Test
+    fun testArgCountInQuery_exactMultiple() {
+        // Single full batch.
+        assertEquals(MAX_ARGS_PER_QUERY, EmbeddedDb.getArgCountInQuery(5, MAX_ARGS_PER_QUERY, 0))
+        // Two full batches: the old code returned 0 for the last query.
+        assertEquals(MAX_ARGS_PER_QUERY, EmbeddedDb.getArgCountInQuery(10, MAX_ARGS_PER_QUERY, 0))
+        assertEquals(MAX_ARGS_PER_QUERY, EmbeddedDb.getArgCountInQuery(10, MAX_ARGS_PER_QUERY, 1))
+        // Three full batches.
+        assertEquals(MAX_ARGS_PER_QUERY, EmbeddedDb.getArgCountInQuery(15, MAX_ARGS_PER_QUERY, 2))
+    }
+
+    @Test
+    fun testArgsInQuery_exactMultiple() {
+        val args = arrayOf("a", "b", "c", "d", "e", "f", "g", "h", "i", "j")
+        assertArrayEquals(
+            arrayOf("a", "b", "c", "d", "e"),
+            EmbeddedDb.getArgsInQuery(args, 0, MAX_ARGS_PER_QUERY),
+        )
+        assertArrayEquals(
+            arrayOf("f", "g", "h", "i", "j"),
+            EmbeddedDb.getArgsInQuery(args, 1, MAX_ARGS_PER_QUERY),
+        )
+    }
 }
