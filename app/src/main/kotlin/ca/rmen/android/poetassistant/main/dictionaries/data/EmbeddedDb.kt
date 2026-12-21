@@ -118,13 +118,13 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
         fun buildInClause(size: Int): String = (0 until size).joinToString(",", "(", ")") { "?" }
     }
 
-    private var mDb: SQLiteDatabase? = null
+    private var db: SQLiteDatabase? = null
     private val lock = ReentrantLock()
-    private var mDbRestoreAttemptCount = 0
+    private var dbRestoreAttemptCount = 0
 
     private fun getDb(): SQLiteDatabase? {
         open()
-        return mDb
+        return db
     }
 
     @SuppressLint("Recycle") // The caller must close the Cursor
@@ -157,9 +157,9 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
     }
 
     fun close() {
-        mDb?.let {
+        db?.let {
             it.close()
-            mDb = null
+            db = null
         }
     }
 
@@ -170,32 +170,32 @@ class EmbeddedDb @Inject constructor(@param:ApplicationContext val context: Cont
      */
     private fun handleDbCorruptException(e: SQLiteDatabaseCorruptException) {
         Log.v(TAG, "Error querying db ${e.message}", e)
-        if (mDbRestoreAttemptCount >= MAX_DB_RESTORE_ATTEMPTS) {
+        if (dbRestoreAttemptCount >= MAX_DB_RESTORE_ATTEMPTS) {
             // Make the app crash.  We'll hopefully see if this is actually happening, by receiving
             // crash reports.
             throw RuntimeException(
-                "Tried to recover the db $mDbRestoreAttemptCount times. Giving up :(",
+                "Tried to recover the db $dbRestoreAttemptCount times. Giving up :(",
                 e,
             )
         }
         lock.withLock {
             deleteDb(DB_VERSION)
-            mDb = null
+            db = null
             open()
-            mDbRestoreAttemptCount++
+            dbRestoreAttemptCount++
         }
     }
 
     private fun open() {
         lock.withLock {
-            if (mDb == null) {
+            if (db == null) {
                 Log.v(TAG, "Open db $DB_NAME:$DB_VERSION")
                 copyDb()
                 val dbFile = getDbFileName(DB_VERSION)
                 val dbPath = File(context.getDir("databases", Context.MODE_PRIVATE), dbFile)
                 try {
                     val flags = SQLiteDatabase.OPEN_READONLY
-                    mDb = SQLiteDatabase.openDatabase(dbPath.absolutePath, null, flags)
+                    db = SQLiteDatabase.openDatabase(dbPath.absolutePath, null, flags)
                 } catch (e: SQLiteException) {
                     Log.w(TAG, "Could not open database $DB_NAME:$DB_VERSION: ${e.message}", e)
                 }
