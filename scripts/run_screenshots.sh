@@ -34,6 +34,9 @@ run_tests() {
   base_folder=/storage/emulated/0/Android/data/ca.rmen.android.poetassistant.test/files
   adb -s "${device}" pull "${base_folder}/screenshots-LIGHT" "${screenshots_local_folder}/${device}-light"
   adb -s "${device}" pull "${base_folder}/screenshots-DARK" "${screenshots_local_folder}/${device}-dark"
+
+  # Generate the feature graphic
+  SRC="${screenshots_local_folder}/${device}-light" OUT="${screenshots_local_folder}/${device}-light/feature_graphic.png" ./scripts/make_feature_graphic.sh
 }
 
 device_count=${#devices[@]}
